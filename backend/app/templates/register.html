@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+
+{% block title %}Register - AutoGuardian{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="container">
+        <div class="auth-container">
+            <div class="auth-left">
+                <div class="auth-header">
+                    <a href="{{ url_for('home.index') }}" class="back-link">
+                        <i class="fas fa-arrow-left"></i> Back to Home
+                    </a>
+                    <h1>Create Your Account</h1>
+                    <p>Join AutoGuardian and secure your cloud infrastructure today</p>
+                </div>
+                
+                <form method="POST" action="{{ url_for('auth.register') }}" id="registerForm" class="auth-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="name">
+                                <i class="fas fa-user"></i> Full Name *
+                            </label>
+                            <input type="text" id="name" name="name" required 
+                                   placeholder="Enter your full name" class="form-control">
+                            <div class="form-hint">As it appears officially</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="email">
+                                <i class="fas fa-envelope"></i> Email Address *
+                            </label>
+                            <input type="email" id="email" name="email" required 
+                                   placeholder="you@company.com" class="form-control">
+                            <div class="form-hint">We'll send verification email</div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="password">
+                                <i class="fas fa-lock"></i> Password *
+                            </label>
+                            <div class="password-field">
+                                <input type="password" id="password" name="password" required 
+                                       placeholder="Create a strong password" class="form-control">
+                                <button type="button" class="password-toggle" onclick="togglePassword('password')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="password-strength">
+                                <div class="strength-bar"></div>
+                                <div class="strength-text">Password strength: <span>Weak</span></div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="confirmPassword">
+                                <i class="fas fa-lock"></i> Confirm Password *
+                            </label>
+                            <div class="password-field">
+                                <input type="password" id="confirmPassword" name="confirmPassword" required 
+                                       placeholder="Re-enter your password" class="form-control">
+                                <button type="button" class="password-toggle" onclick="togglePassword('confirmPassword')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="form-hint">Must match the password above</div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="company">
+                            <i class="fas fa-building"></i> Company Name
+                        </label>
+                        <input type="text" id="company" name="company" 
+                               placeholder="Your company/organization name" class="form-control">
+                        <div class="form-hint">Optional - for enterprise features</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-cloud"></i> Select Your Cloud Type *
+                        </label>
+                        <div class="cloud-options">
+                            <label class="cloud-option">
+                                <input type="radio" name="cloud_type" value="private" required 
+                                       {% if request.args.get('type') == 'private' %}checked{% endif %}>
+                                <div class="option-content">
+                                    <div class="option-icon private">
+                                        <i class="fas fa-server"></i>
+                                    </div>
+                                    <div class="option-text">
+                                        <h4>Private Cloud</h4>
+                                        <p>On-premises infrastructure with VMs</p>
+                                    </div>
+                                </div>
+                            </label>
+                            
+                            <label class="cloud-option">
+                                <input type="radio" name="cloud_type" value="public"
+                                       {% if request.args.get('type') == 'public' %}checked{% endif %}>
+                                <div class="option-content">
+                                    <div class="option-icon public">
+                                        <i class="fas fa-cloud"></i>
+                                    </div>
+                                    <div class="option-text">
+                                        <h4>Public Cloud</h4>
+                                        <p>AWS, Azure, Google Cloud Platform</p>
+                                    </div>
+                                </div>
+                            </label>
+                            
+                            <label class="cloud-option">
+                                <input type="radio" name="cloud_type" value="hybrid"
+                                       {% if request.args.get('type') == 'hybrid' %}checked{% endif %}>
+                                <div class="option-content">
+                                    <div class="option-icon hybrid">
+                                        <i class="fas fa-network-wired"></i>
+                                    </div>
+                                    <div class="option-text">
+                                        <h4>Hybrid Cloud</h4>
+                                        <p>Mix of private and public clouds</p>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group terms-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" required>
+                            <span>I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></span>
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary btn-block">
+                        <i class="fas fa-user-plus"></i> Create Account
+                    </button>
+                    
+                    <div class="auth-divider">
+                        <span>Or continue with</span>
+                    </div>
+                    
+                    <div class="social-auth">
+                        <button type="button" class="btn-google">
+                            <i class="fab fa-google"></i> Google
+                        </button>
+                        <button type="button" class="btn-microsoft">
+                            <i class="fab fa-microsoft"></i> Microsoft
+                        </button>
+                    </div>
+                </form>
+                
+                <div class="auth-footer">
+                    <p>Already have an account? <a href="{{ url_for('auth.login') }}">Login here</a></p>
+                </div>
+            </div>
+            
+            <div class="auth-right">
+                <div class="auth-promo">
+                    <div class="promo-content">
+                        <h2>Why Choose AutoGuardian?</h2>
+                        <div class="promo-features">
+                            <div class="promo-feature">
+                                <i class="fas fa-shield-check"></i>
+                                <div>
+                                    <h3>Enterprise Security</h3>
+                                    <p>Bank-level encryption and compliance</p>
+                                </div>
+                            </div>
+                            <div class="promo-feature">
+                                <i class="fas fa-bolt"></i>
+                                <div>
+                                    <h3>Real-time Monitoring</h3>
+                                    <p>Instant alerts and notifications</p>
+                                </div>
+                            </div>
+                            <div class="promo-feature">
+                                <i class="fas fa-robot"></i>
+                                <div>
+                                    <h3>Automated Response</h3>
+                                    <p>AI-powered threat remediation</p>
+                                </div>
+                            </div>
+                            <div class="promo-feature">
+                                <i class="fas fa-chart-line"></i>
+                                <div>
+                                    <h3>Advanced Analytics</h3>
+                                    <p>Detailed reports and insights</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="testimonial">
+                            <p>"AutoGuardian transformed our cloud security. We now have complete visibility and control."</p>
+                            <div class="testimonial-author">
+                                <strong>Sarah Johnson</strong>
+                                <span>CTO, TechCorp</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePassword(fieldId) {
+    const field = document.getElementById(fieldId);
+    const toggle = field.nextElementSibling.querySelector('i');
+    if (field.type === 'password') {
+        field.type = 'text';
+        toggle.classList.remove('fa-eye');
+        toggle.classList.add('fa-eye-slash');
+    } else {
+        field.type = 'password';
+        toggle.classList.remove('fa-eye-slash');
+        toggle.classList.add('fa-eye');
+    }
+}
+
+// Password strength indicator
+document.getElementById('password').addEventListener('input', function(e) {
+    const password = e.target.value;
+    const strengthBar = document.querySelector('.strength-bar');
+    const strengthText = document.querySelector('.strength-text span');
+    
+    let strength = 0;
+    if (password.length >= 8) strength++;
+    if (/[A-Z]/.test(password)) strength++;
+    if (/[0-9]/.test(password)) strength++;
+    if (/[^A-Za-z0-9]/.test(password)) strength++;
+    
+    const colors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6'];
+    const texts = ['Weak', 'Fair', 'Good', 'Strong'];
+    
+    strengthBar.style.width = (strength * 25) + '%';
+    strengthBar.style.backgroundColor = colors[strength] || colors[0];
+    strengthText.textContent = texts[strength] || texts[0];
+    strengthText.style.color = colors[strength] || colors[0];
+});
+</script>
+{% endblock %}

@@ -1,0 +1,456 @@
+<!-- frontend/templates/configure_cloud.html -->
+{% extends "base.html" %}
+
+{% block title %}Configure Cloud - AutoGuardian{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="container">
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+            <div class="header-left">
+                <h1><i class="fas fa-cloud"></i> Configure Cloud Provider</h1>
+                <p class="welcome">Set up your cloud environment for monitoring and security</p>
+            </div>
+            <div class="header-right">
+                <div class="quick-actions">
+                    <a href="{{ url_for('dashboard.dashboard') }}" class="btn-action">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                    <div class="user-dropdown">
+                        <div class="user-avatar">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                        <div class="dropdown-content">
+                            <a href="{{ url_for('auth.logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cloud Type Selection -->
+        <div class="dashboard-grid">
+            <!-- AWS Configuration Card -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3><i class="fab fa-aws" style="color: #FF9900;"></i> Amazon Web Services (AWS)</h3>
+                    <span class="badge {{ 'success' if 'aws' in active_providers else 'warning' }}">
+                        {{ 'Configured' if 'aws' in active_providers else 'Not Configured' }}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('cloud.configure_cloud') }}" id="awsForm">
+                        <input type="hidden" name="provider_type" value="aws">
+                        
+                        <div class="form-group">
+                            <label class="form-label">AWS Access Key ID *</label>
+                            <input type="text" name="aws_access_key" class="form-control" 
+                                   placeholder="AKIAIOSFODNN7EXAMPLE" required
+                                   {% if aws_config %}value="{{ aws_config.access_key_id }}"{% endif %}>
+                            <div class="form-hint">Your AWS Access Key ID</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">AWS Secret Access Key *</label>
+                            <div class="password-field">
+                                <input type="password" name="aws_secret_key" class="form-control" 
+                                       placeholder="wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY" required
+                                       {% if aws_config %}value="{{ aws_config.secret_access_key }}"{% endif %}>
+                                <button type="button" class="password-toggle" onclick="togglePassword(this)">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="form-hint">Your AWS Secret Access Key (stored encrypted)</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">AWS Region</label>
+                            <select name="aws_region" class="form-control">
+                                <option value="us-east-1" {% if aws_config and aws_config.region == 'us-east-1' %}selected{% endif %}>US East (N. Virginia) - us-east-1</option>
+                                <option value="us-east-2" {% if aws_config and aws_config.region == 'us-east-2' %}selected{% endif %}>US East (Ohio) - us-east-2</option>
+                                <option value="us-west-1" {% if aws_config and aws_config.region == 'us-west-1' %}selected{% endif %}>US West (N. California) - us-west-1</option>
+                                <option value="us-west-2" {% if aws_config and aws_config.region == 'us-west-2' %}selected{% endif %}>US West (Oregon) - us-west-2</option>
+                                <option value="eu-west-1" {% if aws_config and aws_config.region == 'eu-west-1' %}selected{% endif %}>EU (Ireland) - eu-west-1</option>
+                                <option value="eu-central-1" {% if aws_config and aws_config.region == 'eu-central-1' %}selected{% endif %}>EU (Frankfurt) - eu-central-1</option>
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="btn-primary btn-block">
+                            <i class="fas fa-save"></i> Save AWS Configuration
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Private Cloud Configuration Card -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-server" style="color: #3b82f6;"></i> Private Cloud (On-Premise)</h3>
+                    <span class="badge {{ 'success' if 'private' in active_providers else 'warning' }}">
+                        {{ 'Configured' if 'private' in active_providers else 'Not Configured' }}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('cloud.configure_cloud') }}" id="privateForm">
+                        <input type="hidden" name="provider_type" value="private">
+                        
+                        <div class="form-group">
+                            <label class="form-label">Server Hostname/IP *</label>
+                            <input type="text" name="private_hostname" class="form-control" 
+                                   placeholder="192.168.1.100 or server.example.com" required
+                                   {% if private_config %}value="{{ private_config.hostname }}"{% endif %}>
+                            <div class="form-hint">IP address or hostname of your server</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">SSH Port</label>
+                            <input type="number" name="private_port" class="form-control" 
+                                   value="{{ private_config.port if private_config else 22 }}" 
+                                   min="1" max="65535">
+                            <div class="form-hint">Default SSH port is 22</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Username *</label>
+                            <input type="text" name="private_username" class="form-control" 
+                                   placeholder="root or admin" required
+                                   {% if private_config %}value="{{ private_config.username }}"{% endif %}>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Password or SSH Key</label>
+                            <div class="password-field">
+                                <input type="password" name="private_password" class="form-control" 
+                                       placeholder="Leave empty to use SSH key authentication"
+                                       {% if private_config and private_config.password %}value="{{ private_config.password }}"{% endif %}>
+                                <button type="button" class="password-toggle" onclick="togglePassword(this)">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="form-hint">Password for SSH login (optional if using SSH keys)</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">SSH Private Key Path (Optional)</label>
+                            <input type="text" name="private_key_path" class="form-control" 
+                                   placeholder="/path/to/private/key.pem"
+                                   {% if private_config and private_config.key_path %}value="{{ private_config.key_path }}"{% endif %}>
+                            <div class="form-hint">Path to SSH private key on the AutoGuardian server</div>
+                        </div>
+                        
+                        <button type="submit" class="btn-primary btn-block">
+                            <i class="fas fa-save"></i> Save Private Cloud Configuration
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Hybrid Cloud Configuration Card -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-network-wired" style="color: #10b981;"></i> Hybrid Cloud Configuration</h3>
+                    <span class="badge {{ 'success' if 'hybrid' in active_providers else 'info' }}">
+                        {{ 'Auto-configured' if 'hybrid' in active_providers else 'Configure AWS + Private' }}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div class="cloud-config">
+                        <div class="cloud-badge hybrid">
+                            <i class="fas fa-network-wired"></i>
+                            <span>Hybrid Cloud</span>
+                        </div>
+                        
+                        <div class="config-description mb-4">
+                            <p>Hybrid cloud is automatically configured when you have both AWS and Private cloud providers configured. All resources will be discovered and monitored together.</p>
+                        </div>
+                        
+                        <div class="config-details mb-4">
+                            <div class="detail-item">
+                                <span class="detail-label">Status:</span>
+                                <span class="detail-value {{ 'success' if 'aws' in active_providers and 'private' in active_providers else 'warning' }}">
+                                    {{ 'Ready' if 'aws' in active_providers and 'private' in active_providers else 'Need AWS + Private' }}
+                                </span>
+                            </div>
+                            {% if 'aws' in active_providers %}
+                            <div class="detail-item">
+                                <span class="detail-label">AWS:</span>
+                                <span class="detail-value success">Configured</span>
+                            </div>
+                            {% endif %}
+                            {% if 'private' in active_providers %}
+                            <div class="detail-item">
+                                <span class="detail-label">Private:</span>
+                                <span class="detail-value success">Configured</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        {% if 'aws' in active_providers and 'private' in active_providers %}
+                        <form method="POST" action="{{ url_for('cloud.configure_cloud') }}" id="hybridForm">
+                            <input type="hidden" name="provider_type" value="hybrid">
+                            <button type="submit" class="btn-success btn-block">
+                                <i class="fas fa-link"></i> Enable Hybrid Cloud Monitoring
+                            </button>
+                        </form>
+                        {% else %}
+                        <div class="alert alert-warning">
+                            <p><i class="fas fa-exclamation-triangle"></i> Configure both AWS and Private Cloud first to enable Hybrid Cloud.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Configuration Guide Card -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-graduation-cap"></i> Configuration Guide</h3>
+                </div>
+                <div class="card-body">
+                    <ol class="guide-steps">
+                        <li>
+                            <strong>AWS IAM User Setup</strong>
+                            <p>Create an IAM user with EC2, S3, and RDS read-only permissions</p>
+                            <a href="#" class="btn-outline btn-small mt-2">
+                                <i class="fab fa-aws"></i> View AWS Documentation
+                            </a>
+                        </li>
+                        <li>
+                            <strong>Private Cloud Requirements</strong>
+                            <p>Ensure SSH access is enabled and firewall allows connections</p>
+                            <a href="#" class="btn-outline btn-small mt-2">
+                                <i class="fas fa-server"></i> SSH Setup Guide
+                            </a>
+                        </li>
+                        <li>
+                            <strong>Test Connection</strong>
+                            <p>After configuration, test the connection from the Discover page</p>
+                        </li>
+                        <li>
+                            <strong>Security Note</strong>
+                            <p>All credentials are encrypted and never stored in plain text</p>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Configurations -->
+        <div class="dashboard-card mt-4">
+            <div class="card-header">
+                <h3><i class="fas fa-check-circle"></i> Active Cloud Configurations</h3>
+            </div>
+            <div class="card-body">
+                {% if active_providers %}
+                <div class="active-configs">
+                    {% for provider in active_providers %}
+                    <div class="config-item {{ provider }}">
+                        <div class="config-icon">
+                            {% if provider == 'aws' %}
+                            <i class="fab fa-aws"></i>
+                            {% elif provider == 'private' %}
+                            <i class="fas fa-server"></i>
+                            {% elif provider == 'hybrid' %}
+                            <i class="fas fa-network-wired"></i>
+                            {% endif %}
+                        </div>
+                        <div class="config-info">
+                            <h4>{{ provider|title }} Cloud</h4>
+                            <p>Last configured: {{ configs[provider].updated_at|default('Today') }}</p>
+                        </div>
+                        <div class="config-actions">
+                            <button class="btn-outline btn-small" onclick="testConnection('{{ provider }}')">
+                                <i class="fas fa-plug"></i> Test
+                            </button>
+                            <button class="btn-danger btn-small" onclick="deleteConfig('{{ provider }}')">
+                                <i class="fas fa-trash"></i> Remove
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="no-config text-center p-4">
+                    <div class="no-config-icon">
+                        <i class="fas fa-cloud-slash fa-3x"></i>
+                    </div>
+                    <h4 class="mt-3">No Active Configurations</h4>
+                    <p class="mb-4">Configure at least one cloud provider to start monitoring</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePassword(button) {
+    const input = button.closest('.password-field').querySelector('input');
+    const icon = button.querySelector('i');
+    
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    }
+}
+
+function testConnection(provider) {
+    const btn = event.target.closest('button');
+    const originalText = btn.innerHTML;
+    
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Testing...';
+    btn.disabled = true;
+    
+    fetch(`/api/cloud/health`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        setTimeout(() => {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+            
+            const health = data.health?.find(h => h.provider_type === provider);
+            if (health?.health?.status === 'healthy') {
+                alert(`✅ ${provider.toUpperCase()} connection successful!`);
+            } else {
+                alert(`❌ ${provider.toUpperCase()} connection failed: ${health?.health?.message || 'Unknown error'}`);
+            }
+        }, 1000);
+    })
+    .catch(error => {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+        alert(`❌ Error testing connection: ${error.message}`);
+    });
+}
+
+function deleteConfig(provider) {
+    if (confirm(`Are you sure you want to delete the ${provider} configuration?`)) {
+        fetch(`/api/cloud/config/${provider}`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => {
+            if (response.ok) {
+                location.reload();
+            } else {
+                alert('Error deleting configuration');
+            }
+        })
+        .catch(error => {
+            alert(`Error: ${error.message}`);
+        });
+    }
+}
+
+// Form validation
+document.addEventListener('DOMContentLoaded', function() {
+    const forms = document.querySelectorAll('form');
+    forms.forEach(form => {
+        form.addEventListener('submit', function(e) {
+            const submitBtn = this.querySelector('button[type="submit"]');
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+            submitBtn.disabled = true;
+        });
+    });
+});
+</script>
+
+<style>
+.active-configs {
+    display: grid;
+    gap: 1rem;
+}
+
+.config-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--gray-50);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--gray-200);
+}
+
+.config-item.aws {
+    border-left: 4px solid #FF9900;
+}
+
+.config-item.private {
+    border-left: 4px solid var(--private-color);
+}
+
+.config-item.hybrid {
+    border-left: 4px solid var(--hybrid-color);
+}
+
+.config-icon {
+    width: 40px;
+    height: 40px;
+    background: white;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+.config-item.aws .config-icon {
+    color: #FF9900;
+    background: rgba(255, 153, 0, 0.1);
+}
+
+.config-item.private .config-icon {
+    color: var(--private-color);
+    background: rgba(59, 130, 246, 0.1);
+}
+
+.config-item.hybrid .config-icon {
+    color: var(--hybrid-color);
+    background: rgba(16, 185, 129, 0.1);
+}
+
+.config-info {
+    flex: 1;
+}
+
+.config-info h4 {
+    font-size: 0.875rem;
+    margin-bottom: 0.25rem;
+}
+
+.config-info p {
+    font-size: 0.75rem;
+    color: var(--gray-600);
+}
+
+.config-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.alert {
+    padding: 1rem;
+    border-radius: var(--radius-md);
+    margin-bottom: 1rem;
+}
+
+.alert-warning {
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.2);
+    color: #92400e;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,1748 @@
+<!-- templates/cloud/awssetup.html -->
+{% extends "base.html" %}
+
+{% block title %}AWS Setup - AutoGuardian SOC{% endblock %}
+
+{% block content %}
+<style>
+    /* Dragon Red SOC Theme Variables */
+    :root {
+        --dragon-red: #dc2626;
+        --dragon-red-dark: #b91c1c;
+        --dragon-red-light: #f87171;
+        --dragon-red-glow: rgba(220, 38, 38, 0.15);
+        --dragon-blood: #7f1d1d;
+        --dragon-scale: #1f2937;
+        --dragon-scale-dark: #111827;
+        --dragon-scale-light: #374151;
+        --dragon-smoke: #6b7280;
+        --dragon-smoke-light: #9ca3af;
+        --dragon-ash: #d1d5db;
+        --dragon-bone: #f3f4f6;
+        --dragon-fire: #f97316;
+        --dragon-gold: #fbbf24;
+        --dragon-emerald: #10b981;
+        --dragon-sapphire: #3b82f6;
+        --dragon-aws: #FF9900;
+        --dragon-aws-dark: #E68A00;
+        --dragon-aws-light: #FFB84D;
+        --dragon-aws-glow: rgba(255, 153, 0, 0.15);
+    }
+
+    /* Setup Container */
+    .setup-container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 0 1.5rem;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* Header */
+    .setup-header {
+        background: linear-gradient(135deg, rgba(17, 24, 39, 0.95), rgba(31, 41, 55, 0.95));
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        border: 1px solid var(--dragon-aws-glow);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .setup-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, var(--dragon-aws-glow) 0%, transparent 70%);
+        animation: pulse 10s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); opacity: 0.5; }
+        50% { transform: scale(1.1); opacity: 0.8; }
+    }
+
+    .header-content {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .aws-logo {
+        width: 100px;
+        height: 100px;
+        background: linear-gradient(135deg, var(--dragon-aws), var(--dragon-aws-dark));
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3.5rem;
+        color: white;
+        box-shadow: 0 8px 25px var(--dragon-aws-glow);
+    }
+
+    .header-text h1 {
+        color: white;
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(135deg, var(--dragon-aws-light), var(--dragon-aws));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .header-text p {
+        color: var(--dragon-smoke-light);
+        font-size: 1.1rem;
+        line-height: 1.6;
+    }
+
+    .header-text i {
+        color: var(--dragon-aws);
+        margin-right: 0.5rem;
+    }
+
+    /* Progress Bar */
+    .setup-progress {
+        background: rgba(17, 24, 39, 0.95);
+        border: 1px solid rgba(255, 153, 0, 0.2);
+        border-radius: 16px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .progress-steps {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+        position: relative;
+    }
+
+    .progress-step {
+        flex: 1;
+        text-align: center;
+        position: relative;
+        z-index: 1;
+    }
+
+    .step-indicator {
+        width: 40px;
+        height: 40px;
+        background: rgba(255, 153, 0, 0.1);
+        border: 2px solid rgba(255, 153, 0, 0.3);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 0.5rem;
+        color: var(--dragon-aws);
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .progress-step.active .step-indicator {
+        background: var(--dragon-aws);
+        border-color: var(--dragon-aws);
+        color: white;
+        box-shadow: 0 0 20px var(--dragon-aws-glow);
+    }
+
+    .progress-step.completed .step-indicator {
+        background: var(--dragon-emerald);
+        border-color: var(--dragon-emerald);
+        color: white;
+    }
+
+    .step-label {
+        color: var(--dragon-smoke);
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .progress-step.active .step-label {
+        color: var(--dragon-aws);
+    }
+
+    .progress-bar {
+        height: 4px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 2px;
+        margin-top: 1rem;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--dragon-aws), var(--dragon-aws-light));
+        width: 0%;
+        transition: width 0.3s ease;
+    }
+
+    /* Main Setup Card */
+    .setup-card {
+        background: rgba(17, 24, 39, 0.95);
+        border: 1px solid rgba(255, 153, 0, 0.2);
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .card-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid rgba(255, 153, 0, 0.2);
+    }
+
+    .card-header i {
+        font-size: 2rem;
+        color: var(--dragon-aws);
+    }
+
+    .card-header h2 {
+        color: white;
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .card-header p {
+        color: var(--dragon-smoke-light);
+        margin: 0.25rem 0 0 0;
+    }
+
+    /* Form Sections */
+    .form-section {
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 16px;
+        border: 1px solid rgba(255, 153, 0, 0.1);
+    }
+
+    .section-title {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: white;
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+    }
+
+    .section-title i {
+        color: var(--dragon-aws);
+    }
+
+    /* Form Groups */
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--dragon-ash);
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+    }
+
+    .form-group label i {
+        color: var(--dragon-aws);
+        width: 18px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.875rem 1rem;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 153, 0, 0.3);
+        border-radius: 10px;
+        color: white;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        font-family: 'Monaco', 'Menlo', monospace;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--dragon-aws);
+        box-shadow: 0 0 0 3px var(--dragon-aws-glow);
+        background: rgba(0, 0, 0, 0.4);
+    }
+
+    .form-control::placeholder {
+        color: var(--dragon-smoke);
+        font-family: 'Inter', sans-serif;
+    }
+
+    .form-hint {
+        color: var(--dragon-smoke);
+        font-size: 0.85rem;
+        margin-top: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .form-hint i {
+        color: var(--dragon-aws);
+        font-size: 0.8rem;
+    }
+
+    .form-hint a {
+        color: var(--dragon-aws);
+        text-decoration: none;
+    }
+
+    .form-hint a:hover {
+        text-decoration: underline;
+    }
+
+    /* IAM Role Option */
+    .auth-method-toggle {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        padding: 1rem;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 10px;
+    }
+
+    .auth-method {
+        flex: 1;
+        padding: 1rem;
+        background: rgba(255, 153, 0, 0.05);
+        border: 1px solid rgba(255, 153, 0, 0.2);
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: center;
+    }
+
+    .auth-method:hover {
+        background: rgba(255, 153, 0, 0.1);
+        border-color: var(--dragon-aws);
+    }
+
+    .auth-method.active {
+        background: rgba(255, 153, 0, 0.15);
+        border-color: var(--dragon-aws);
+        box-shadow: 0 0 20px var(--dragon-aws-glow);
+    }
+
+    .auth-method i {
+        font-size: 2rem;
+        color: var(--dragon-aws);
+        margin-bottom: 0.5rem;
+    }
+
+    .auth-method h4 {
+        color: white;
+        margin-bottom: 0.25rem;
+    }
+
+    .auth-method p {
+        color: var(--dragon-smoke);
+        font-size: 0.85rem;
+        margin: 0;
+    }
+
+    /* Region Selection */
+    .region-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+        max-height: 400px;
+        overflow-y: auto;
+        padding: 0.5rem;
+    }
+
+    .region-option {
+        position: relative;
+    }
+
+    .region-option input[type="checkbox"] {
+        position: absolute;
+        opacity: 0;
+    }
+
+    .region-option label {
+        display: flex;
+        flex-direction: column;
+        padding: 1rem;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 153, 0, 0.2);
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .region-option input[type="checkbox"]:checked + label {
+        border-color: var(--dragon-aws);
+        background: rgba(255, 153, 0, 0.1);
+        box-shadow: 0 0 20px var(--dragon-aws-glow);
+    }
+
+    .region-option label:hover {
+        border-color: var(--dragon-aws);
+        transform: translateY(-2px);
+    }
+
+    .region-name {
+        color: white;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+
+    .region-value {
+        color: var(--dragon-smoke);
+        font-size: 0.85rem;
+        font-family: monospace;
+    }
+
+    .select-all {
+        margin-bottom: 1rem;
+        padding: 0.75rem;
+        background: rgba(255, 153, 0, 0.1);
+        border: 1px solid rgba(255, 153, 0, 0.3);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .select-all:hover {
+        background: rgba(255, 153, 0, 0.2);
+    }
+
+    .select-all i {
+        color: var(--dragon-aws);
+    }
+
+    .select-all span {
+        color: white;
+        font-weight: 500;
+    }
+
+    /* Permissions Info */
+    .permissions-card {
+        background: rgba(255, 153, 0, 0.1);
+        border: 1px solid rgba(255, 153, 0, 0.3);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-top: 1.5rem;
+    }
+
+    .permissions-title {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--dragon-aws);
+        font-weight: 600;
+        margin-bottom: 1rem;
+    }
+
+    .permissions-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 1rem;
+    }
+
+    .permission-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: var(--dragon-ash);
+    }
+
+    .permission-item i {
+        color: var(--dragon-emerald);
+        font-size: 0.9rem;
+    }
+
+    /* Test Connection Button */
+    .test-connection {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 1.5rem;
+        background: rgba(255, 153, 0, 0.1);
+        border: 1px solid rgba(255, 153, 0, 0.3);
+        border-radius: 10px;
+        color: var(--dragon-aws);
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 1rem;
+    }
+
+    .test-connection:hover {
+        background: rgba(255, 153, 0, 0.2);
+        transform: translateY(-2px);
+    }
+
+    .test-connection i {
+        font-size: 1.1rem;
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        justify-content: flex-end;
+    }
+
+    .btn {
+        padding: 1rem 2rem;
+        border-radius: 12px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        border: none;
+        font-size: 1rem;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--dragon-aws), var(--dragon-aws-dark));
+        color: white;
+        box-shadow: 0 8px 25px var(--dragon-aws-glow);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 35px rgba(255, 153, 0, 0.4);
+    }
+
+    .btn-secondary {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 153, 0, 0.3);
+        color: white;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+        background: rgba(255, 153, 0, 0.2);
+        transform: translateY(-2px);
+    }
+
+    .btn-success {
+        background: rgba(16, 185, 129, 0.2);
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        color: var(--dragon-emerald);
+    }
+
+    .btn-success:hover:not(:disabled) {
+        background: rgba(16, 185, 129, 0.3);
+        transform: translateY(-2px);
+    }
+
+    .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    /* Info Cards */
+    .info-card {
+        background: rgba(17, 24, 39, 0.95);
+        border: 1px solid rgba(255, 153, 0, 0.2);
+        border-radius: 16px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .info-card h3 {
+        color: white;
+        font-size: 1.1rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .info-card h3 i {
+        color: var(--dragon-aws);
+    }
+
+    .info-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .info-list li {
+        color: var(--dragon-ash);
+        padding: 0.5rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .info-list li:last-child {
+        border-bottom: none;
+    }
+
+    .info-list i {
+        color: var(--dragon-aws);
+        width: 20px;
+    }
+
+    .info-list .text-success {
+        color: var(--dragon-emerald);
+    }
+
+    .info-list .text-warning {
+        color: var(--dragon-fire);
+    }
+
+    /* Steps Guide */
+    .steps-guide {
+        counter-reset: step;
+        list-style: none;
+        padding: 0;
+    }
+
+    .steps-guide li {
+        counter-increment: step;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 10px;
+        margin-bottom: 1rem;
+        color: var(--dragon-ash);
+    }
+
+    .steps-guide li::before {
+        content: counter(step);
+        width: 30px;
+        height: 30px;
+        background: var(--dragon-aws);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        flex-shrink: 0;
+    }
+
+    /* Alert Messages */
+    .alert {
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        border: 1px solid transparent;
+    }
+
+    .alert-success {
+        background: rgba(16, 185, 129, 0.1);
+        border-color: rgba(16, 185, 129, 0.2);
+        color: var(--dragon-emerald);
+    }
+
+    .alert-danger {
+        background: rgba(220, 38, 38, 0.1);
+        border-color: rgba(220, 38, 38, 0.2);
+        color: var(--dragon-red);
+    }
+
+    .alert-warning {
+        background: rgba(245, 158, 11, 0.1);
+        border-color: rgba(245, 158, 11, 0.2);
+        color: var(--dragon-gold);
+    }
+
+    .alert-info {
+        background: rgba(255, 153, 0, 0.1);
+        border-color: rgba(255, 153, 0, 0.2);
+        color: var(--dragon-aws);
+    }
+
+    .alert i {
+        font-size: 1.25rem;
+    }
+
+    /* Loading Spinner */
+    .spinner {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top-color: var(--dragon-aws);
+        animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    /* Tooltip */
+    .tooltip {
+        position: relative;
+        display: inline-block;
+    }
+
+    .tooltip .tooltip-text {
+        visibility: hidden;
+        background: var(--dragon-scale);
+        color: white;
+        text-align: center;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        position: absolute;
+        z-index: 1;
+        bottom: 125%;
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+        border: 1px solid rgba(255, 153, 0, 0.3);
+        font-size: 0.85rem;
+    }
+
+    .tooltip:hover .tooltip-text {
+        visibility: visible;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .header-content {
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .region-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .permissions-list {
+            grid-template-columns: 1fr;
+        }
+        
+        .progress-steps {
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .progress-step {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .step-indicator {
+            margin: 0;
+        }
+        
+        .auth-method-toggle {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="setup-container">
+    <!-- Header -->
+    <div class="setup-header">
+        <div class="header-content">
+            <div class="aws-logo">
+                <i class="fab fa-aws"></i>
+            </div>
+            <div class="header-text">
+                <h1>Configure AWS Connection</h1>
+                <p><i class="fas fa-info-circle"></i> Connect your AWS account to start monitoring your cloud resources</p>
+                <p><i class="fas fa-shield-alt"></i> All credentials are encrypted before storage</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <i class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'danger' %}exclamation-circle{% elif category == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Progress Bar -->
+    <div class="setup-progress">
+        <div class="progress-steps">
+            <div class="progress-step {% if step >= 1 %}active{% endif %} {% if step > 1 %}completed{% endif %}">
+                <div class="step-indicator">1</div>
+                <div class="step-label">Credentials</div>
+            </div>
+            <div class="progress-step {% if step >= 2 %}active{% endif %} {% if step > 2 %}completed{% endif %}">
+                <div class="step-indicator">2</div>
+                <div class="step-label">Regions</div>
+            </div>
+            <div class="progress-step {% if step >= 3 %}active{% endif %} {% if step > 3 %}completed{% endif %}">
+                <div class="step-indicator">3</div>
+                <div class="step-label">Permissions</div>
+            </div>
+            <div class="progress-step {% if step >= 4 %}active{% endif %}">
+                <div class="step-indicator">4</div>
+                <div class="step-label">Complete</div>
+            </div>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: {{ (step / 4) * 100 }}%"></div>
+        </div>
+    </div>
+
+    <!-- Main Setup Card -->
+    <div class="setup-card">
+        <div class="card-header">
+            <i class="fas fa-key"></i>
+            <div>
+                <h2>AWS Credentials Configuration</h2>
+                <p>Enter your AWS account details to establish connection</p>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('cloud.setup_aws') }}" id="awsSetupForm">
+            {{ form.hidden_tag() }}
+
+            <!-- Step 1: Credentials -->
+            <div class="form-section" id="step1">
+                <div class="section-title">
+                    <i class="fas fa-key"></i>
+                    <span>Step 1: AWS Credentials</span>
+                </div>
+
+                <!-- Authentication Method Toggle -->
+                <div class="auth-method-toggle">
+                    <div class="auth-method active" id="methodAccessKey" onclick="setAuthMethod('access_key')">
+                        <i class="fas fa-key"></i>
+                        <h4>Access Key</h4>
+                        <p>Use AWS Access Key ID and Secret</p>
+                    </div>
+                    <div class="auth-method" id="methodIAMRole" onclick="setAuthMethod('iam_role')">
+                        <i class="fas fa-users"></i>
+                        <h4>IAM Role</h4>
+                        <p>Use IAM Role (Cross-account access)</p>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="account_name">
+                        <i class="fas fa-tag"></i> Account Name
+                    </label>
+                    <input type="text" class="form-control" id="account_name" name="account_name" 
+                           value="{{ config.account_name if config else 'AWS Account' }}" 
+                           placeholder="e.g., Production AWS Account">
+                    <div class="form-hint">
+                        <i class="fas fa-info-circle"></i> A friendly name to identify this AWS account
+                    </div>
+                </div>
+
+                <!-- Access Key Method -->
+                <div id="accessKeyFields">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="access_key">
+                                <i class="fas fa-id-card"></i> Access Key ID *
+                            </label>
+                            <input type="text" class="form-control" id="access_key" name="access_key" 
+                                   value="{{ config.access_key if config else '' }}" 
+                                   placeholder="AKIAXXXXXXXXXXXXXXXX">
+                            <div class="form-hint">
+                                <i class="fas fa-info-circle"></i> Found in AWS IAM > Users > Security credentials
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="secret_key">
+                                <i class="fas fa-lock"></i> Secret Access Key *
+                            </label>
+                            <div class="password-field">
+                                <input type="password" class="form-control" id="secret_key" name="secret_key" 
+                                       value="{{ config.secret_key if config else '' }}" 
+                                       placeholder="••••••••••••••••">
+                                <button type="button" class="btn-show-password" onclick="togglePassword('secret_key')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="form-hint">
+                                <i class="fas fa-info-circle"></i> 
+                                <a href="#" onclick="openModal('accessKeyModal'); return false;" class="tooltip">
+                                    How to create access key
+                                    <span class="tooltip-text">Learn how to generate AWS access keys</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="default_region">
+                            <i class="fas fa-globe"></i> Default Region
+                        </label>
+                        <select class="form-control" id="default_region" name="default_region">
+                            <option value="us-east-1" {% if config and config.default_region == 'us-east-1' %}selected{% endif %}>US East (N. Virginia)</option>
+                            <option value="us-east-2" {% if config and config.default_region == 'us-east-2' %}selected{% endif %}>US East (Ohio)</option>
+                            <option value="us-west-1" {% if config and config.default_region == 'us-west-1' %}selected{% endif %}>US West (N. California)</option>
+                            <option value="us-west-2" {% if config and config.default_region == 'us-west-2' %}selected{% endif %}>US West (Oregon)</option>
+                            <option value="eu-west-1" {% if config and config.default_region == 'eu-west-1' %}selected{% endif %}>EU (Ireland)</option>
+                            <option value="eu-central-1" {% if config and config.default_region == 'eu-central-1' %}selected{% endif %}>EU (Frankfurt)</option>
+                            <option value="ap-southeast-1" {% if config and config.default_region == 'ap-southeast-1' %}selected{% endif %}>Asia Pacific (Singapore)</option>
+                            <option value="ap-northeast-1" {% if config and config.default_region == 'ap-northeast-1' %}selected{% endif %}>Asia Pacific (Tokyo)</option>
+                        </select>
+                        <div class="form-hint">
+                            <i class="fas fa-info-circle"></i> Default region for API calls
+                        </div>
+                    </div>
+                </div>
+
+                <!-- IAM Role Method -->
+                <div id="iamRoleFields" style="display: none;">
+                    <div class="form-group">
+                        <label for="role_arn">
+                            <i class="fas fa-arn"></i> Role ARN *
+                        </label>
+                        <input type="text" class="form-control" id="role_arn" name="role_arn" 
+                               value="{{ config.role_arn if config else '' }}" 
+                               placeholder="arn:aws:iam::123456789012:role/SecurityAuditRole">
+                        <div class="form-hint">
+                            <i class="fas fa-info-circle"></i> ARN of the IAM role to assume
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="external_id">
+                            <i class="fas fa-id-card"></i> External ID (Optional)
+                        </label>
+                        <input type="text" class="form-control" id="external_id" name="external_id" 
+                               value="{{ config.external_id if config else '' }}" 
+                               placeholder="external-id-123">
+                        <div class="form-hint">
+                            <i class="fas fa-info-circle"></i> External ID for cross-account role assumption
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="test-connection" onclick="testAWSConnection()" id="testConnectionBtn">
+                    <i class="fas fa-plug"></i> Test Connection
+                </button>
+            </div>
+
+            <!-- Step 2: Region Selection -->
+            <div class="form-section" id="step2" style="display: none;">
+                <div class="section-title">
+                    <i class="fas fa-globe"></i>
+                    <span>Step 2: Select AWS Regions to Monitor</span>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="scanAllRegions" name="scan_all_regions" value="true" 
+                               {% if config and config.scan_all_regions %}checked{% endif %}>
+                        <span>Scan all AWS regions</span>
+                    </label>
+                    <div class="form-hint">
+                        <i class="fas fa-info-circle"></i> If unchecked, you can select specific regions below
+                    </div>
+                </div>
+
+                <div id="regionSelector" {% if config and config.scan_all_regions %}style="display: none;"{% endif %}>
+                    <div class="select-all" onclick="toggleAllRegions()">
+                        <i class="fas fa-check-square"></i>
+                        <span>Select All Regions</span>
+                    </div>
+
+                    <div class="region-grid">
+                        {% for region in available_regions %}
+                        <div class="region-option">
+                            <input type="checkbox" name="selected_regions" value="{{ region.value }}" 
+                                   id="region_{{ region.value.replace('-', '_') }}" 
+                                   {% if config and region.value in config.selected_regions %}checked{% endif %}>
+                            <label for="region_{{ region.value.replace('-', '_') }}">
+                                <span class="region-name">{{ region.label }}</span>
+                                <span class="region-value">{{ region.value }}</span>
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Permissions -->
+            <div class="form-section" id="step3" style="display: none;">
+                <div class="section-title">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>Step 3: Required IAM Permissions</span>
+                </div>
+
+                <div class="permissions-card">
+                    <div class="permissions-title">
+                        <i class="fas fa-check-circle"></i>
+                        <span>The IAM user/role needs the following permissions:</span>
+                    </div>
+
+                    <div class="permissions-list">
+                        <div class="permission-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>ec2:DescribeInstances</span>
+                        </div>
+                        <div class="permission-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>ec2:DescribeRegions</span>
+                        </div>
+                        <div class="permission-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>s3:ListAllMyBuckets</span>
+                        </div>
+                        <div class="permission-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>s3:GetBucketLocation</span>
+                        </div>
+                        <div class="permission-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>rds:DescribeDBInstances</span>
+                        </div>
+                        <div class="permission-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>lambda:ListFunctions</span>
+                        </div>
+                        <div class="permission-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>ec2:DescribeVpcs</span>
+                        </div>
+                        <div class="permission-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>ec2:DescribeSubnets</span>
+                        </div>
+                        <div class="permission-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>ec2:DescribeSecurityGroups</span>
+                        </div>
+                        <div class="permission-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>elasticloadbalancing:DescribeLoadBalancers</span>
+                        </div>
+                    </div>
+
+                    <div class="form-hint" style="margin-top: 1rem;">
+                        <i class="fas fa-info-circle"></i> 
+                        <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html" target="_blank">
+                            Learn more about IAM policies
+                        </a>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 1.5rem;">
+                    <label>
+                        <input type="checkbox" id="confirmPermissions" name="confirm_permissions" required>
+                        <span>I have assigned the required permissions to my IAM user/role</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Step 4: Complete -->
+            <div class="form-section" id="step4" style="display: none;">
+                <div class="section-title">
+                    <i class="fas fa-check-circle" style="color: var(--dragon-emerald);"></i>
+                    <span>Step 4: Complete Setup</span>
+                </div>
+
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i>
+                    <div>
+                        <strong>All steps completed!</strong>
+                        <p>Review your configuration below before saving.</p>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <h3><i class="fas fa-server"></i> Configuration Summary</h3>
+                    <ul class="info-list" id="configSummary">
+                        <!-- Will be filled by JavaScript -->
+                    </ul>
+                </div>
+
+                <div class="info-card">
+                    <h3><i class="fas fa-clock"></i> What happens next?</h3>
+                    <ul class="info-list">
+                        <li><i class="fas fa-check-circle text-success"></i> Your AWS connection will be tested</li>
+                        <li><i class="fas fa-check-circle text-success"></i> Resources will be discovered in selected regions</li>
+                        <li><i class="fas fa-check-circle text-success"></i> Security scans will start automatically</li>
+                        <li><i class="fas fa-check-circle text-success"></i> You'll be redirected to the dashboard</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="action-buttons">
+                <button type="button" class="btn btn-secondary" id="prevBtn" onclick="prevStep()" style="display: none;">
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button type="button" class="btn btn-primary" id="nextBtn" onclick="nextStep()">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+                <button type="submit" class="btn btn-success" id="submitBtn" style="display: none;">
+                    <i class="fas fa-save"></i> Save Configuration
+                </button>
+                <a href="{{ url_for('dashboard.dashboard') }}" class="btn btn-secondary" id="cancelBtn">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Right Column: Help & Information -->
+    <div class="info-sidebar">
+        <!-- Quick Steps -->
+        <div class="info-card">
+            <h3><i class="fas fa-list-ol"></i> Quick Setup Guide</h3>
+            <ol class="steps-guide">
+                <li>Create IAM user with programmatic access</li>
+                <li>Attach required permissions policy</li>
+                <li>Generate access keys</li>
+                <li>Enter credentials here</li>
+                <li>Select regions to monitor</li>
+                <li>Save and start monitoring</li>
+            </ol>
+        </div>
+
+        <!-- Help Links -->
+        <div class="info-card">
+            <h3><i class="fas fa-question-circle"></i> Helpful Links</h3>
+            <ul class="info-list">
+                <li>
+                    <i class="fas fa-external-link-alt"></i>
+                    <a href="https://console.aws.amazon.com/iamv2/home#/users" target="_blank" style="color: var(--dragon-aws);">
+                        AWS IAM Console
+                    </a>
+                </li>
+                <li>
+                    <i class="fas fa-external-link-alt"></i>
+                    <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_users_create.html" target="_blank" style="color: var(--dragon-aws);">
+                        Create IAM User
+                    </a>
+                </li>
+                <li>
+                    <i class="fas fa-external-link-alt"></i>
+                    <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html" target="_blank" style="color: var(--dragon-aws);">
+                        Manage Access Keys
+                    </a>
+                </li>
+                <li>
+                    <i class="fas fa-external-link-alt"></i>
+                    <a href="https://aws.amazon.com/about-aws/global-infrastructure/regions_az/" target="_blank" style="color: var(--dragon-aws);">
+                        AWS Regions
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Security Note -->
+        <div class="info-card">
+            <h3><i class="fas fa-shield-alt"></i> Security Note</h3>
+            <p style="color: var(--dragon-ash); line-height: 1.6;">
+                Your credentials are encrypted using industry-standard AES-256 encryption before being stored in our database. 
+                We never store secrets in plain text and all API calls are made over TLS 1.3.
+            </p>
+            <div class="form-hint" style="margin-top: 1rem;">
+                <i class="fas fa-check-circle text-success"></i> SOC 2 Type II compliant
+            </div>
+            <div class="form-hint">
+                <i class="fas fa-check-circle text-success"></i> GDPR compliant
+            </div>
+        </div>
+
+        <!-- IAM Policy Example -->
+        <div class="info-card">
+            <h3><i class="fas fa-code"></i> IAM Policy Example</h3>
+            <pre style="background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 8px; color: var(--dragon-ash); font-size: 0.8rem; overflow-x: auto;">
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Action": [
+                "ec2:Describe*",
+                "s3:List*",
+                "s3:Get*",
+                "rds:Describe*",
+                "lambda:List*",
+                "elasticloadbalancing:Describe*"
+            ],
+            "Resource": "*"
+        }
+    ]
+}
+            </pre>
+        </div>
+    </div>
+</div>
+
+<!-- Access Key Creation Modal -->
+<div class="modal" id="accessKeyModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-key"></i> How to Create AWS Access Keys</h3>
+            <button class="modal-close" onclick="closeModal('accessKeyModal')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <ol class="steps-guide" style="counter-reset: step; color: var(--dragon-ash);">
+                <li>Go to <a href="https://console.aws.amazon.com/iamv2/home#/users" target="_blank">AWS IAM Console</a></li>
+                <li>Select your IAM user or create a new one</li>
+                <li>Click on the "Security credentials" tab</li>
+                <li>Click "Create access key"</li>
+                <li>Choose "Command Line Interface (CLI)" use case</li>
+                <li>Add description tags (optional)</li>
+                <li>Click "Create access key"</li>
+                <li><strong>Copy both Access Key ID and Secret Access Key immediately</strong></li>
+            </ol>
+            <div class="alert alert-warning" style="margin-top: 1rem;">
+                <i class="fas fa-exclamation-triangle"></i>
+                The Secret Access Key will only be shown once. Make sure to save it securely!
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-primary" onclick="closeModal('accessKeyModal')">Got it</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentStep = 1;
+    const totalSteps = 4;
+    let authMethod = 'access_key';
+
+    // Toggle password visibility
+    function togglePassword(fieldId) {
+        const field = document.getElementById(fieldId);
+        const button = field.nextElementSibling;
+        const icon = button.querySelector('i');
+        
+        if (field.type === 'password') {
+            field.type = 'text';
+            icon.className = 'fas fa-eye-slash';
+        } else {
+            field.type = 'password';
+            icon.className = 'fas fa-eye';
+        }
+    }
+
+    // Set authentication method
+    function setAuthMethod(method) {
+        authMethod = method;
+        
+        // Update UI
+        document.getElementById('methodAccessKey').classList.toggle('active', method === 'access_key');
+        document.getElementById('methodIAMRole').classList.toggle('active', method === 'iam_role');
+        
+        // Show/hide fields
+        document.getElementById('accessKeyFields').style.display = method === 'access_key' ? 'block' : 'none';
+        document.getElementById('iamRoleFields').style.display = method === 'iam_role' ? 'block' : 'none';
+    }
+
+    // Navigation functions
+    function nextStep() {
+        if (currentStep < totalSteps) {
+            // Validate current step
+            if (!validateStep(currentStep)) {
+                return;
+            }
+
+            // Hide current step
+            document.getElementById(`step${currentStep}`).style.display = 'none';
+            
+            // Show next step
+            currentStep++;
+            document.getElementById(`step${currentStep}`).style.display = 'block';
+            
+            // Update buttons
+            updateNavigation();
+            
+            // Update progress bar
+            updateProgress();
+            
+            // If we reached step 4, update summary
+            if (currentStep === 4) {
+                updateSummary();
+            }
+        }
+    }
+
+    function prevStep() {
+        if (currentStep > 1) {
+            // Hide current step
+            document.getElementById(`step${currentStep}`).style.display = 'none';
+            
+            // Show previous step
+            currentStep--;
+            document.getElementById(`step${currentStep}`).style.display = 'block';
+            
+            // Update buttons
+            updateNavigation();
+            
+            // Update progress bar
+            updateProgress();
+        }
+    }
+
+    function validateStep(step) {
+        switch(step) {
+            case 1:
+                // Validate credentials based on auth method
+                if (authMethod === 'access_key') {
+                    const accessKey = document.getElementById('access_key').value;
+                    const secretKey = document.getElementById('secret_key').value;
+                    
+                    if (!accessKey || !secretKey) {
+                        alert('Please fill in all required fields');
+                        return false;
+                    }
+                    
+                    // Validate Access Key format (starts with AKIA)
+                    if (!accessKey.startsWith('AKIA') && !accessKey.startsWith('ASIA')) {
+                        alert('Please enter a valid AWS Access Key ID');
+                        return false;
+                    }
+                } else {
+                    const roleArn = document.getElementById('role_arn').value;
+                    if (!roleArn) {
+                        alert('Please enter the IAM Role ARN');
+                        return false;
+                    }
+                    
+                    // Validate ARN format
+                    if (!roleArn.startsWith('arn:aws:iam::')) {
+                        alert('Please enter a valid IAM Role ARN');
+                        return false;
+                    }
+                }
+                return true;
+                
+            case 3:
+                // Validate permissions confirmation
+                const confirmPerms = document.getElementById('confirmPermissions').checked;
+                if (!confirmPerms) {
+                    alert('Please confirm that you have assigned the required permissions');
+                    return false;
+                }
+                return true;
+                
+            default:
+                return true;
+        }
+    }
+
+    function updateNavigation() {
+        // Update Previous button
+        const prevBtn = document.getElementById('prevBtn');
+        prevBtn.style.display = currentStep > 1 ? 'inline-flex' : 'none';
+        
+        // Update Next/Submit buttons
+        const nextBtn = document.getElementById('nextBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        
+        if (currentStep === totalSteps) {
+            nextBtn.style.display = 'none';
+            submitBtn.style.display = 'inline-flex';
+        } else {
+            nextBtn.style.display = 'inline-flex';
+            submitBtn.style.display = 'none';
+        }
+    }
+
+    function updateProgress() {
+        // Update progress bar
+        const progressFill = document.querySelector('.progress-fill');
+        progressFill.style.width = (currentStep / totalSteps) * 100 + '%';
+        
+        // Update step indicators
+        document.querySelectorAll('.progress-step').forEach((step, index) => {
+            const stepNum = index + 1;
+            step.classList.remove('active', 'completed');
+            
+            if (stepNum === currentStep) {
+                step.classList.add('active');
+            } else if (stepNum < currentStep) {
+                step.classList.add('completed');
+            }
+        });
+    }
+
+    // Test AWS Connection
+    function testAWSConnection() {
+        const btn = document.getElementById('testConnectionBtn');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Testing...';
+        btn.disabled = true;
+
+        let data = {
+            auth_method: authMethod,
+            account_name: document.getElementById('account_name').value
+        };
+
+        if (authMethod === 'access_key') {
+            data.access_key = document.getElementById('access_key').value;
+            data.secret_key = document.getElementById('secret_key').value;
+            data.default_region = document.getElementById('default_region').value;
+        } else {
+            data.role_arn = document.getElementById('role_arn').value;
+            data.external_id = document.getElementById('external_id').value;
+        }
+
+        fetch('{{ url_for("cloud.test_aws_connection") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token() }}'
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showNotification('Connection successful! Found account: ' + data.account_id, 'success');
+            } else {
+                showNotification('Connection failed: ' + data.error, 'error');
+            }
+        })
+        .catch(error => {
+            showNotification('Error testing connection', 'error');
+        })
+        .finally(() => {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+    }
+
+    // Region selection
+    document.getElementById('scanAllRegions').addEventListener('change', function(e) {
+        const regionSelector = document.getElementById('regionSelector');
+        regionSelector.style.display = e.target.checked ? 'none' : 'block';
+    });
+
+    function toggleAllRegions() {
+        const checkboxes = document.querySelectorAll('input[name="selected_regions"]');
+        const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+        
+        checkboxes.forEach(cb => {
+            cb.checked = !allChecked;
+        });
+    }
+
+    // Update configuration summary
+    function updateSummary() {
+        const summary = document.getElementById('configSummary');
+        const accountName = document.getElementById('account_name').value || 'AWS Account';
+        const authMethod = document.querySelector('.auth-method.active h4').textContent;
+        const scanAll = document.getElementById('scanAllRegions').checked;
+        
+        let regions = [];
+        if (!scanAll) {
+            document.querySelectorAll('input[name="selected_regions"]:checked').forEach(cb => {
+                const label = document.querySelector(`label[for="${cb.id}"] .region-name`).textContent;
+                regions.push(label);
+            });
+        }
+
+        let authInfo = '';
+        if (this.authMethod === 'access_key') {
+            const accessKey = document.getElementById('access_key').value;
+            authInfo = `<li><i class="fas fa-id-card"></i> <strong>Access Key ID:</strong> ${accessKey.substring(0, 4)}...${accessKey.substring(accessKey.length - 4)}</li>`;
+        } else {
+            const roleArn = document.getElementById('role_arn').value;
+            authInfo = `<li><i class="fas fa-arn"></i> <strong>Role ARN:</strong> ${roleArn}</li>`;
+        }
+
+        summary.innerHTML = `
+            <li><i class="fas fa-tag"></i> <strong>Account Name:</strong> ${accountName}</li>
+            <li><i class="fas fa-key"></i> <strong>Auth Method:</strong> ${authMethod}</li>
+            ${authInfo}
+            <li><i class="fas fa-globe"></i> <strong>Regions:</strong> ${scanAll ? 'All regions' : regions.join(', ') || 'None selected'}</li>
+        `;
+    }
+
+    // Notification system
+    function showNotification(message, type) {
+        const toast = document.createElement('div');
+        toast.className = `alert alert-${type}`;
+        toast.innerHTML = `
+            <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+            ${message}
+        `;
+        
+        const container = document.querySelector('.flash-messages') || document.createElement('div');
+        if (!container.parentNode) {
+            container.className = 'flash-messages';
+            document.querySelector('.setup-container').insertBefore(container, document.querySelector('.setup-card'));
+        }
+        
+        container.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.remove();
+        }, 5000);
+    }
+
+    // Modal functions
+    function openModal(modalId) {
+        document.getElementById(modalId).classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).classList.remove('active');
+        document.body.style.overflow = 'auto';
+    }
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        // Hide all steps except first
+        for (let i = 2; i <= totalSteps; i++) {
+            document.getElementById(`step${i}`).style.display = 'none';
+        }
+        
+        // Update navigation
+        updateNavigation();
+        
+        // Close modals when clicking outside
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeModal(this.id);
+                }
+            });
+        });
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal.active').forEach(modal => {
+                    closeModal(modal.id);
+                });
+            }
+        });
+        
+        // Auto-capitalize Access Key
+        const accessKeyField = document.getElementById('access_key');
+        if (accessKeyField) {
+            accessKeyField.addEventListener('input', function(e) {
+                e.target.value = e.target.value.toUpperCase();
+            });
+        }
+    });
+</script>
+
+<style>
+    /* Additional styles for password field */
+    .password-field {
+        position: relative;
+    }
+
+    .btn-show-password {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: var(--dragon-smoke);
+        cursor: pointer;
+        padding: 4px;
+        transition: color 0.3s ease;
+        height: 24px;
+        width: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-show-password:hover {
+        color: white;
+    }
+
+    /* Modal styles */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(5px);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+    }
+
+    .modal.active {
+        display: flex;
+    }
+
+    .modal-content {
+        background: linear-gradient(135deg, rgba(17, 24, 39, 0.98), rgba(31, 41, 55, 0.98));
+        border: 1px solid rgba(255, 153, 0, 0.3);
+        border-radius: 16px;
+        width: 100%;
+        max-width: 600px;
+        max-height: 90vh;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .modal-header h3 {
+        color: white;
+        font-size: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin: 0;
+    }
+
+    .modal-header h3 i {
+        color: var(--dragon-aws);
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        color: var(--dragon-smoke);
+        font-size: 1.25rem;
+        cursor: pointer;
+        transition: color 0.3s ease;
+    }
+
+    .modal-close:hover {
+        color: white;
+    }
+
+    .modal-body {
+        padding: 1.5rem;
+        overflow-y: auto;
+    }
+
+    .modal-footer {
+        padding: 1.5rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    /* Info sidebar */
+    .info-sidebar {
+        margin-top: 2rem;
+    }
+
+    @media (min-width: 992px) {
+        .setup-container {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 2rem;
+        }
+        
+        .info-sidebar {
+            margin-top: 0;
+        }
+    }
+
+    /* Text colors */
+    .text-success {
+        color: var(--dragon-emerald);
+    }
+
+    .text-warning {
+        color: var(--dragon-fire);
+    }
+
+    .text-aws {
+        color: var(--dragon-aws);
+    }
+
+    /* Links */
+    a {
+        color: var(--dragon-aws);
+        text-decoration: none;
+    }
+
+    a:hover {
+        text-decoration: underline;
+    }
+
+    /* Form validation */
+    .form-control:invalid {
+        border-color: var(--dragon-red);
+    }
+
+    .form-control:invalid:focus {
+        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+    }
+
+    /* Code block */
+    pre {
+        font-family: 'Monaco', 'Menlo', monospace;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+    }
+
+    /* ARN input styling */
+    #role_arn {
+        font-family: 'Monaco', 'Menlo', monospace;
+        font-size: 0.9rem;
+    }
+</style>
+{% endblock %}

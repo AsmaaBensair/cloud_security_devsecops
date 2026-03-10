@@ -1,0 +1,2610 @@
+<!-- templates/dashboard.html -->
+{% extends "base.html" %}
+
+{% block title %}Dashboard - AutoGuardian SOC{% endblock %}
+
+{% block content %}
+<style>
+/* ======================================================
+   AUTO GUARDIAN SOC - PROFESSIONAL DASHBOARD DESIGN
+   Color Palette: #dc2626 (Red), #111827 (Dark Gray)
+   ====================================================== */
+
+:root {
+    /* Primary Colors - Your exact palette */
+    --soc-red: #dc2626;
+    --soc-red-dark: #b91c1c;
+    --soc-red-light: #f87171;
+    --soc-red-glow: rgba(220, 38, 38, 0.15);
+    
+    /* Grayscale */
+    --soc-gray-900: #111827;
+    --soc-gray-800: #1f2937;
+    --soc-gray-700: #374151;
+    --soc-gray-600: #4b5563;
+    --soc-gray-500: #6b7280;
+    --soc-gray-400: #9ca3af;
+    --soc-gray-300: #d1d5db;
+    
+    /* Severity Colors */
+    --severity-critical: #dc2626;
+    --severity-high: #f97316;
+    --severity-medium: #fbbf24;
+    --severity-low: #10b981;
+    --severity-info: #3b82f6;
+    
+    /* Status Colors */
+    --status-open: #dc2626;
+    --status-investigating: #f97316;
+    --status-resolved: #10b981;
+    --status-pending: #fbbf24;
+    --status-false-positive: #6b7280;
+    
+    /* Patch Colors */
+    --patch-available: #10b981;
+    --patch-required: #f97316;
+    --patch-critical: #dc2626;
+    --patch-installed: #6b7280;
+    
+    /* Report Colors */
+    --report-bg: #1a1f2e;
+    --report-header-bg: #0f1319;
+    --report-border: rgba(220, 38, 38, 0.2);
+    --report-accent: #dc2626;
+    
+    /* Table Colors */
+    --table-header-bg: rgba(0, 0, 0, 0.4);
+    --table-row-hover: rgba(220, 38, 38, 0.08);
+    --table-border: rgba(220, 38, 38, 0.15);
+    
+    /* Cards */
+    --card-bg: linear-gradient(145deg, rgba(31, 41, 55, 0.95), rgba(17, 24, 39, 0.98));
+    --card-border: 1px solid rgba(220, 38, 38, 0.1);
+    
+    /* Shadows */
+    --shadow-sm: 0 2px 4px -2px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 4px 6px -2px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.6);
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.7);
+    --shadow-red: 0 8px 20px var(--soc-red-glow);
+    
+    /* Spacing */
+    --space-xs: 0.5rem;
+    --space-sm: 0.75rem;
+    --space-md: 1rem;
+    --space-lg: 1.5rem;
+    --space-xl: 2rem;
+    --space-2xl: 2.5rem;
+    
+    /* Border Radius */
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    --radius-full: 9999px;
+    
+    /* Transitions */
+    --transition-fast: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-base: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-bounce: 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ======================================================
+   BASE STYLES
+   ====================================================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--soc-gray-900);
+    color: var(--soc-gray-400);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Dashboard Container */
+.dashboard-container {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: var(--space-xl);
+    animation: fadeSlideIn 0.6s var(--transition-bounce);
+}
+
+@keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ======================================================
+   WELCOME SECTION
+   ====================================================== */
+.welcome-section {
+    background: var(--card-bg);
+    border-radius: var(--radius-xl);
+    padding: var(--space-xl);
+    margin-bottom: var(--space-xl);
+    border: var(--card-border);
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    backdrop-filter: blur(10px);
+}
+
+.welcome-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--soc-red), var(--soc-red-light), transparent);
+}
+
+.welcome-content {
+    display: flex;
+    gap: var(--space-xl);
+    position: relative;
+    z-index: 2;
+}
+
+/* User Info Card */
+.user-info-card {
+    flex: 2;
+    background: rgba(0, 0, 0, 0.25);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    border: 1px solid rgba(220, 38, 38, 0.1);
+}
+
+.user-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-lg);
+    margin-bottom: var(--space-lg);
+}
+
+.user-avatar {
+    width: 70px;
+    height: 70px;
+    background: linear-gradient(135deg, var(--soc-red), var(--soc-red-dark));
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: white;
+    box-shadow: 0 0 30px var(--soc-red-glow);
+}
+
+.user-title h1 {
+    color: white;
+    font-size: 1.8rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.user-title h1 span {
+    color: var(--soc-red);
+}
+
+.user-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(220, 38, 38, 0.1);
+    padding: 0.25rem 1rem;
+    border-radius: var(--radius-full);
+    border: 1px solid rgba(220, 38, 38, 0.2);
+    font-size: 0.85rem;
+    color: var(--soc-gray-300);
+}
+
+.user-details-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-md);
+}
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-sm);
+    background: rgba(0, 0, 0, 0.25);
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.detail-icon {
+    width: 36px;
+    height: 36px;
+    background: rgba(220, 38, 38, 0.1);
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--soc-red);
+}
+
+.detail-label {
+    color: var(--soc-gray-500);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.detail-value {
+    color: white;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+/* Provider Status Card */
+.provider-status-card {
+    flex: 1;
+    background: rgba(0, 0, 0, 0.25);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    border: 1px solid rgba(220, 38, 38, 0.1);
+    min-width: 300px;
+}
+
+.provider-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-lg);
+    padding-bottom: var(--space-sm);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.provider-header i {
+    font-size: 1.3rem;
+    color: var(--soc-red);
+}
+
+.provider-header h3 {
+    color: white;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.provider-badge {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-md);
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(220, 38, 38, 0.15);
+    border-radius: var(--radius-lg);
+    margin-bottom: var(--space-md);
+}
+
+.provider-badge i {
+    font-size: 2rem;
+}
+
+.provider-badge.aws i { color: #FF9900; }
+.provider-badge.azure i { color: #0078D4; }
+.provider-badge.gcp i { color: #4285F4; }
+
+.badge-text .label {
+    color: var(--soc-gray-500);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 0.2rem;
+}
+
+.badge-text .provider-name {
+    color: white;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.connection-status {
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: var(--radius-lg);
+    padding: var(--space-md);
+}
+
+.status-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-sm);
+}
+
+.status-badge-modern {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 1rem;
+    border-radius: var(--radius-full);
+    font-size: 0.85rem;
+}
+
+.status-badge-modern.connected {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--severity-low);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.status-dot-modern {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.status-dot-modern.connected { background: var(--severity-low); }
+
+.last-scan {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--soc-gray-500);
+    font-size: 0.8rem;
+    padding-top: var(--space-sm);
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* ======================================================
+   ACTION BUTTONS
+   ====================================================== */
+.action-buttons {
+    display: flex;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-xl);
+    flex-wrap: wrap;
+}
+
+.action-btn {
+    padding: 0.6rem 1.5rem;
+    border-radius: var(--radius-md);
+    font-weight: 500;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all var(--transition-base);
+    cursor: pointer;
+    border: none;
+    text-decoration: none;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--soc-red), var(--soc-red-dark));
+    color: white;
+    box-shadow: 0 4px 15px var(--soc-red-glow);
+}
+
+.btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px var(--soc-red-glow);
+}
+
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(220, 38, 38, 0.2);
+    color: var(--soc-gray-300);
+}
+
+.btn-secondary:hover:not(:disabled) {
+    background: rgba(220, 38, 38, 0.1);
+    border-color: var(--soc-red);
+    color: white;
+    transform: translateY(-2px);
+}
+
+.btn-success {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    color: var(--severity-low);
+}
+
+.btn-warning {
+    background: rgba(249, 115, 22, 0.1);
+    border: 1px solid rgba(249, 115, 22, 0.2);
+    color: var(--severity-high);
+}
+
+.action-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* ======================================================
+   STATS CARDS
+   ====================================================== */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-md);
+    margin-bottom: var(--space-xl);
+}
+
+.stat-card {
+    background: var(--card-bg);
+    border: var(--card-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    transition: all var(--transition-base);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(220, 38, 38, 0.3);
+    box-shadow: var(--shadow-xl);
+}
+
+.stat-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: linear-gradient(to bottom, var(--soc-red), var(--soc-red-light));
+    transform: scaleY(0);
+    transition: transform var(--transition-base);
+    transform-origin: top;
+}
+
+.stat-card:hover::after {
+    transform: scaleY(1);
+}
+
+.stat-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    margin-bottom: var(--space-sm);
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(220, 38, 38, 0.1);
+}
+
+.stat-icon.critical { color: var(--severity-critical); }
+.stat-icon.high { color: var(--severity-high); }
+.stat-icon.medium { color: var(--severity-medium); }
+.stat-icon.low { color: var(--severity-low); }
+.stat-icon.resources { color: var(--soc-red); }
+.stat-icon.alerts { color: var(--severity-info); }
+.stat-icon.patches { color: var(--patch-available); }
+.stat-icon.compliant { color: var(--severity-low); }
+
+.stat-number {
+    color: white;
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.stat-footer {
+    display: flex;
+    justify-content: space-between;
+    color: var(--soc-gray-500);
+    font-size: 0.8rem;
+    padding-top: var(--space-sm);
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.trend-up { color: var(--severity-low); }
+.trend-down { color: var(--severity-critical); }
+
+/* ======================================================
+   CHARTS ROW
+   ====================================================== */
+.charts-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-md);
+    margin-bottom: var(--space-xl);
+}
+
+.chart-card {
+    background: var(--card-bg);
+    border: var(--card-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+}
+
+.chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-md);
+}
+
+.chart-header h3 {
+    color: white;
+    font-size: 0.9rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.chart-header h3 i {
+    color: var(--soc-red);
+}
+
+.total-badge {
+    color: var(--soc-gray-500);
+    font-size: 0.8rem;
+    background: rgba(0, 0, 0, 0.3);
+    padding: 0.2rem 0.8rem;
+    border-radius: var(--radius-full);
+    border: 1px solid rgba(220, 38, 38, 0.2);
+}
+
+.chart-container {
+    height: 200px;
+    position: relative;
+}
+
+/* ======================================================
+   SECTION HEADERS
+   ====================================================== */
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-lg);
+    flex-wrap: wrap;
+    gap: var(--space-md);
+}
+
+.section-header h2 {
+    color: white;
+    font-size: 1.2rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.section-header h2 i {
+    color: var(--soc-red);
+}
+
+.section-badge {
+    background: rgba(220, 38, 38, 0.1);
+    color: var(--soc-red-light);
+    padding: 0.25rem 1rem;
+    border-radius: var(--radius-full);
+    font-size: 0.8rem;
+    font-weight: 500;
+    border: 1px solid rgba(220, 38, 38, 0.2);
+}
+
+/* Filter Bar */
+.filter-bar {
+    display: flex;
+    gap: var(--space-sm);
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.search-box {
+    display: flex;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(220, 38, 38, 0.15);
+    border-radius: var(--radius-md);
+    padding: 0.5rem var(--space-md);
+    min-width: 250px;
+    transition: all var(--transition-fast);
+}
+
+.search-box:focus-within {
+    border-color: var(--soc-red);
+    box-shadow: 0 0 0 3px var(--soc-red-glow);
+}
+
+.search-box i {
+    color: var(--soc-gray-500);
+    margin-right: var(--space-sm);
+    font-size: 0.9rem;
+}
+
+.search-box input {
+    background: none;
+    border: none;
+    color: white;
+    outline: none;
+    width: 100%;
+    font-size: 0.9rem;
+}
+
+.filter-select {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(220, 38, 38, 0.15);
+    border-radius: var(--radius-md);
+    padding: 0.5rem 2rem 0.5rem var(--space-md);
+    color: white;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.8rem center;
+    min-width: 140px;
+    font-size: 0.9rem;
+}
+
+.filter-select:hover {
+    border-color: var(--soc-red);
+    background-color: rgba(220, 38, 38, 0.1);
+}
+
+/* ======================================================
+   PROFESSIONAL TABLES
+   ====================================================== */
+.table-container {
+    background: var(--card-bg);
+    border: var(--card-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: var(--space-xl);
+}
+
+.pro-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.pro-table th {
+    text-align: left;
+    padding: var(--space-md) var(--space-lg);
+    background: var(--table-header-bg);
+    color: var(--soc-gray-300);
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 2px solid var(--soc-red);
+}
+
+.pro-table td {
+    padding: var(--space-md) var(--space-lg);
+    border-bottom: 1px solid var(--table-border);
+    color: var(--soc-gray-400);
+    transition: color var(--transition-fast);
+}
+
+.pro-table tbody tr {
+    transition: background var(--transition-fast);
+    cursor: pointer;
+}
+
+.pro-table tbody tr:hover {
+    background: var(--table-row-hover);
+}
+
+.pro-table tbody tr:hover td {
+    color: white;
+}
+
+/* Resource Cell with Icon */
+.resource-cell {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.resource-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(220, 38, 38, 0.1);
+    color: var(--soc-red);
+    font-size: 0.9rem;
+    transition: all var(--transition-bounce);
+}
+
+tr:hover .resource-icon {
+    transform: rotate(360deg);
+    background: rgba(220, 38, 38, 0.2);
+}
+
+/* Status Badges */
+.status-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-full);
+    font-size: 0.75rem;
+    font-weight: 500;
+    display: inline-block;
+    text-transform: capitalize;
+    border: 1px solid transparent;
+}
+
+.status-badge.running { 
+    background: rgba(16, 185, 129, 0.15); 
+    color: var(--severity-low); 
+    border-color: rgba(16, 185, 129, 0.2); 
+}
+.status-badge.stopped { 
+    background: rgba(107, 114, 128, 0.15); 
+    color: var(--soc-gray-400); 
+    border-color: rgba(107, 114, 128, 0.2); 
+}
+.status-badge.terminated { 
+    background: rgba(220, 38, 38, 0.15); 
+    color: var(--severity-critical); 
+    border-color: rgba(220, 38, 38, 0.2); 
+}
+.status-badge.unknown { 
+    background: rgba(249, 115, 22, 0.15); 
+    color: var(--severity-high); 
+    border-color: rgba(249, 115, 22, 0.2); 
+}
+
+/* Severity Tags */
+.severity-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    max-width: 220px;
+}
+
+.severity-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: var(--radius-full);
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    border: 1px solid transparent;
+    transition: all var(--transition-fast);
+}
+
+.severity-tag:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 10px currentColor;
+}
+
+.severity-tag.critical { 
+    background: rgba(220, 38, 38, 0.15); 
+    color: var(--severity-critical); 
+    border-color: rgba(220, 38, 38, 0.3); 
+}
+.severity-tag.high { 
+    background: rgba(249, 115, 22, 0.15); 
+    color: var(--severity-high); 
+    border-color: rgba(249, 115, 22, 0.3); 
+}
+.severity-tag.medium { 
+    background: rgba(251, 191, 36, 0.15); 
+    color: var(--severity-medium); 
+    border-color: rgba(251, 191, 36, 0.3); 
+}
+.severity-tag.low { 
+    background: rgba(16, 185, 129, 0.15); 
+    color: var(--severity-low); 
+    border-color: rgba(16, 185, 129, 0.3); 
+}
+.severity-tag.info { 
+    background: rgba(59, 130, 246, 0.15); 
+    color: var(--severity-info); 
+    border-color: rgba(59, 130, 246, 0.3); 
+}
+
+.severity-tag i {
+    font-size: 0.55rem;
+}
+
+.more-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--soc-gray-400);
+    font-size: 0.65rem;
+    font-weight: 600;
+    transition: all var(--transition-fast);
+}
+
+.more-badge:hover {
+    background: var(--soc-red);
+    color: white;
+}
+
+/* Severity Badge for Tables */
+.severity-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-full);
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    display: inline-block;
+    border: 1px solid transparent;
+}
+
+.severity-badge.critical { 
+    background: rgba(220, 38, 38, 0.15); 
+    color: var(--severity-critical); 
+    border-color: rgba(220, 38, 38, 0.3); 
+}
+.severity-badge.high { 
+    background: rgba(249, 115, 22, 0.15); 
+    color: var(--severity-high); 
+    border-color: rgba(249, 115, 22, 0.3); 
+}
+.severity-badge.medium { 
+    background: rgba(251, 191, 36, 0.15); 
+    color: var(--severity-medium); 
+    border-color: rgba(251, 191, 36, 0.3); 
+}
+.severity-badge.low { 
+    background: rgba(16, 185, 129, 0.15); 
+    color: var(--severity-low); 
+    border-color: rgba(16, 185, 129, 0.3); 
+}
+
+/* Patch Badges */
+.patch-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-full);
+    font-size: 0.7rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+}
+
+.patch-badge.available {
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--patch-available);
+    border-color: rgba(16, 185, 129, 0.3);
+}
+
+.patch-badge.required {
+    background: rgba(249, 115, 22, 0.15);
+    color: var(--patch-required);
+    border-color: rgba(249, 115, 22, 0.3);
+}
+
+.patch-badge.critical {
+    background: rgba(220, 38, 38, 0.15);
+    color: var(--patch-critical);
+    border-color: rgba(220, 38, 38, 0.3);
+}
+
+.patch-badge i {
+    font-size: 0.6rem;
+}
+
+.patch-btn {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--patch-available);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    padding: 0.2rem 0.75rem;
+    border-radius: var(--radius-full);
+    font-size: 0.7rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.patch-btn:hover {
+    background: var(--patch-available);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 0 10px var(--patch-available);
+}
+
+/* Status Dot */
+.status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 0.5rem;
+}
+
+.status-dot.open { background: var(--status-open); box-shadow: 0 0 10px var(--status-open); }
+.status-dot.investigating { background: var(--status-investigating); box-shadow: 0 0 10px var(--status-investigating); }
+.status-dot.resolved { background: var(--status-resolved); box-shadow: 0 0 10px var(--status-resolved); }
+.status-dot.pending { background: var(--status-pending); box-shadow: 0 0 10px var(--status-pending); }
+
+/* Action Icons */
+.action-icons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.action-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--soc-gray-500);
+    cursor: pointer;
+    transition: all var(--transition-bounce);
+    font-size: 0.85rem;
+    border: 1px solid rgba(220, 38, 38, 0.1);
+}
+
+.action-icon:hover {
+    background: rgba(220, 38, 38, 0.15);
+    color: var(--soc-red);
+    transform: translateY(-2px);
+    border-color: var(--soc-red);
+    box-shadow: 0 0 15px var(--soc-red-glow);
+}
+
+.action-icon.delete:hover {
+    background: rgba(220, 38, 38, 0.2);
+}
+
+.action-icon.report:hover {
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--severity-low);
+    border-color: var(--severity-low);
+}
+
+/* Resource Name with Link */
+.resource-name {
+    color: white;
+    font-weight: 500;
+    margin-bottom: 0.2rem;
+}
+
+.resource-meta {
+    font-size: 0.7rem;
+    color: var(--soc-gray-500);
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+/* Alert Indicator */
+.alert-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.severity-line {
+    width: 3px;
+    height: 30px;
+    border-radius: var(--radius-full);
+}
+
+.severity-line.critical { background: var(--severity-critical); box-shadow: 0 0 8px var(--severity-critical); }
+.severity-line.high { background: var(--severity-high); box-shadow: 0 0 8px var(--severity-high); }
+.severity-line.medium { background: var(--severity-medium); box-shadow: 0 0 8px var(--severity-medium); }
+.severity-line.low { background: var(--severity-low); box-shadow: 0 0 8px var(--severity-low); }
+
+/* ======================================================
+   PAGINATION
+   ====================================================== */
+.pagination {
+    display: flex;
+    justify-content: center;
+    gap: 0.25rem;
+    margin-top: var(--space-lg);
+}
+
+.page-btn {
+    padding: 0.4rem 0.8rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(220, 38, 38, 0.15);
+    border-radius: var(--radius-sm);
+    color: var(--soc-gray-400);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    min-width: 36px;
+    font-size: 0.85rem;
+}
+
+.page-btn:hover:not(:disabled) {
+    background: rgba(220, 38, 38, 0.15);
+    border-color: var(--soc-red);
+    color: white;
+    transform: translateY(-2px);
+}
+
+.page-btn.active {
+    background: var(--soc-red);
+    border-color: var(--soc-red);
+    color: white;
+    box-shadow: 0 0 15px var(--soc-red-glow);
+}
+
+/* ======================================================
+   EMPTY STATE
+   ====================================================== */
+.empty-state {
+    text-align: center;
+    padding: var(--space-2xl);
+    color: var(--soc-gray-500);
+}
+
+.empty-state i {
+    font-size: 3rem;
+    margin-bottom: var(--space-md);
+    opacity: 0.5;
+    color: var(--soc-red);
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+.empty-state h3 {
+    color: white;
+    margin-bottom: var(--space-sm);
+    font-size: 1.1rem;
+    font-weight: 500;
+}
+
+.empty-state p {
+    color: var(--soc-gray-500);
+    margin-bottom: var(--space-lg);
+    max-width: 300px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* ======================================================
+   MODAL - DETAILS WINDOW
+   ====================================================== */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.95);
+    backdrop-filter: blur(12px);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-md);
+}
+
+.modal.active {
+    display: flex;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.modal-content {
+    background: var(--soc-gray-800);
+    border: 1px solid rgba(220, 38, 38, 0.2);
+    border-radius: var(--radius-xl);
+    width: 100%;
+    max-width: 700px;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-2xl);
+    animation: slideUp 0.4s var(--transition-bounce);
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.modal-header {
+    padding: var(--space-lg) var(--space-xl);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h3 {
+    color: white;
+    font-size: 1.2rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.modal-header h3 i {
+    color: var(--soc-red);
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    color: var(--soc-gray-500);
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    padding: var(--space-xs);
+    border-radius: var(--radius-sm);
+    line-height: 1;
+}
+
+.modal-close:hover {
+    color: white;
+    background: rgba(220, 38, 38, 0.1);
+    transform: rotate(90deg);
+}
+
+.modal-body {
+    padding: var(--space-xl);
+    overflow-y: auto;
+}
+
+/* Resource Details Grid */
+.details-grid {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: var(--space-md) var(--space-lg);
+    margin-bottom: var(--space-xl);
+}
+
+.detail-label {
+    color: var(--soc-gray-500);
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.detail-value {
+    color: white;
+    font-size: 0.95rem;
+}
+
+.detail-value .status-badge {
+    font-size: 0.8rem;
+}
+
+/* Vulnerability List in Modal */
+.modal-vuln-list {
+    max-height: 300px;
+    overflow-y: auto;
+    margin-top: var(--space-md);
+    padding-right: var(--space-xs);
+}
+
+.modal-vuln-item {
+    background: rgba(0, 0, 0, 0.2);
+    border-left: 4px solid;
+    padding: var(--space-md);
+    margin-bottom: var(--space-sm);
+    border-radius: var(--radius-md);
+    transition: all var(--transition-fast);
+}
+
+.modal-vuln-item:hover {
+    background: rgba(220, 38, 38, 0.1);
+    transform: translateX(5px);
+}
+
+.modal-vuln-item.critical { border-left-color: var(--severity-critical); }
+.modal-vuln-item.high { border-left-color: var(--severity-high); }
+.modal-vuln-item.medium { border-left-color: var(--severity-medium); }
+.modal-vuln-item.low { border-left-color: var(--severity-low); }
+
+.modal-vuln-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-xs);
+}
+
+.modal-vuln-title {
+    color: white;
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+.modal-vuln-severity {
+    font-size: 0.65rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: var(--radius-full);
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.modal-vuln-severity.critical { background: rgba(220, 38, 38, 0.2); color: var(--severity-critical); }
+.modal-vuln-severity.high { background: rgba(249, 115, 22, 0.2); color: var(--severity-high); }
+.modal-vuln-severity.medium { background: rgba(251, 191, 36, 0.2); color: var(--severity-medium); }
+.modal-vuln-severity.low { background: rgba(16, 185, 129, 0.2); color: var(--severity-low); }
+
+.modal-vuln-meta {
+    display: flex;
+    gap: var(--space-md);
+    font-size: 0.7rem;
+    color: var(--soc-gray-500);
+}
+
+.modal-vuln-meta i {
+    color: var(--soc-red);
+    font-size: 0.6rem;
+    margin-right: 0.2rem;
+}
+
+.modal-vuln-description {
+    color: var(--soc-gray-400);
+    font-size: 0.8rem;
+    margin-top: var(--space-xs);
+    padding-top: var(--space-xs);
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.modal-footer {
+    padding: var(--space-lg) var(--space-xl);
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-sm);
+}
+
+/* ======================================================
+   TOAST NOTIFICATIONS
+   ====================================================== */
+.toast-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 10000;
+}
+
+.toast {
+    background: var(--soc-gray-800);
+    border: 1px solid rgba(220, 38, 38, 0.2);
+    border-radius: var(--radius-lg);
+    padding: var(--space-md) var(--space-lg);
+    margin-bottom: var(--space-sm);
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    box-shadow: var(--shadow-2xl);
+    animation: slideIn 0.3s var(--transition-bounce);
+    max-width: 400px;
+    backdrop-filter: blur(10px);
+    position: relative;
+    overflow: hidden;
+}
+
+.toast::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+}
+
+.toast.success::before { background: var(--severity-low); }
+.toast.error::before { background: var(--severity-critical); }
+.toast.warning::before { background: var(--severity-high); }
+
+@keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+/* ======================================================
+   LOADING OVERLAY
+   ====================================================== */
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.95);
+    backdrop-filter: blur(10px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 10001;
+}
+
+.loading-overlay.active {
+    display: flex;
+}
+
+.loading-content {
+    text-align: center;
+}
+
+.spinner {
+    width: 50px;
+    height: 50px;
+    border: 3px solid rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    border-top-color: var(--soc-red);
+    animation: spin 0.8s linear infinite;
+    margin-bottom: var(--space-md);
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.loading-content p {
+    color: white;
+    font-size: 0.9rem;
+}
+
+/* ======================================================
+   TOOLTIP
+   ====================================================== */
+.tooltip {
+    position: relative;
+}
+
+.tooltip .tooltip-text {
+    visibility: hidden;
+    background: var(--soc-gray-800);
+    color: white;
+    text-align: center;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-sm);
+    position: absolute;
+    z-index: 10;
+    bottom: 130%;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    border: 1px solid rgba(220, 38, 38, 0.3);
+    font-size: 0.7rem;
+    opacity: 0;
+    transition: all var(--transition-fast);
+    pointer-events: none;
+}
+
+.tooltip:hover .tooltip-text {
+    visibility: visible;
+    opacity: 1;
+    bottom: 150%;
+}
+
+/* ======================================================
+   RESPONSIVE
+   ====================================================== */
+@media (max-width: 1200px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .charts-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .welcome-content {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 768px) {
+    .dashboard-container {
+        padding: var(--space-md);
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .user-details-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+    }
+    
+    .action-btn {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .filter-bar {
+        width: 100%;
+    }
+    
+    .search-box {
+        width: 100%;
+        min-width: auto;
+    }
+    
+    .filter-select {
+        width: 100%;
+    }
+    
+    .pro-table {
+        display: block;
+        overflow-x: auto;
+    }
+    
+    .details-grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-sm);
+    }
+}
+
+/* ======================================================
+   PRINT STYLES
+   ====================================================== */
+@media print {
+    .action-buttons,
+    .filter-bar,
+    .pagination,
+    .modal,
+    .toast-container,
+    .loading-overlay,
+    .action-icons {
+        display: none !important;
+    }
+    
+    body {
+        background: white;
+        color: black;
+    }
+    
+    .stat-number,
+    .user-title h1,
+    .detail-value {
+        color: black;
+    }
+}
+</style>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-content">
+        <div class="spinner"></div>
+        <p id="loadingMessage">Processing...</p>
+    </div>
+</div>
+
+<!-- Export Modal -->
+<div class="modal" id="exportModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-download"></i> Export Data</h3>
+            <button class="modal-close" onclick="closeModal('exportModal')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="export-options">
+                <div class="export-option" onclick="exportData('full')">
+                    <i class="fas fa-database"></i>
+                    <div>
+                        <h4>Full Export</h4>
+                        <p>Export all your data including resources, vulnerabilities, and alerts</p>
+                    </div>
+                </div>
+                <div class="export-option" onclick="exportData('resources')">
+                    <i class="fas fa-server"></i>
+                    <div>
+                        <h4>Resources Only</h4>
+                        <p>Export only cloud resources data</p>
+                    </div>
+                </div>
+                <div class="export-option" onclick="exportData('vulnerabilities')">
+                    <i class="fas fa-shield-alt"></i>
+                    <div>
+                        <h4>Vulnerabilities Only</h4>
+                        <p>Export only vulnerabilities and findings</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="action-btn btn-secondary" onclick="closeModal('exportModal')">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- Resource Details Modal -->
+<div class="modal" id="resourceDetailsModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-server"></i> <span id="modalResourceName">Resource Details</span></h3>
+            <button class="modal-close" onclick="closeModal('resourceDetailsModal')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <!-- Resource Details Grid -->
+            <div class="details-grid">
+                <div class="detail-label">Type:</div>
+                <div class="detail-value" id="modalResourceType"></div>
+                
+                <div class="detail-label">Provider:</div>
+                <div class="detail-value" id="modalProvider"></div>
+                
+                <div class="detail-label">Region:</div>
+                <div class="detail-value" id="modalRegion"></div>
+                
+                <div class="detail-label">Status:</div>
+                <div class="detail-value" id="modalStatus"></div>
+                
+                <div class="detail-label">Resource ID:</div>
+                <div class="detail-value" id="modalResourceId" style="word-break: break-all; font-size: 0.85rem;"></div>
+                
+                <div class="detail-label">Last Scan:</div>
+                <div class="detail-value" id="modalLastDiscovered"></div>
+            </div>
+            
+            <!-- Vulnerabilities Section -->
+            <div style="margin-top: var(--space-lg); border-top: 1px solid rgba(255,255,255,0.1); padding-top: var(--space-lg);">
+                <h4 style="color: white; margin-bottom: var(--space-md); display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-shield-alt" style="color: var(--soc-red);"></i>
+                    Vulnerabilities (<span id="modalVulnCount">0</span>)
+                </h4>
+                <div id="modalVulnList" class="modal-vuln-list">
+                    <!-- Vulnérabilités chargées dynamiquement -->
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="action-btn btn-secondary" onclick="closeModal('resourceDetailsModal')">Close</button>
+            <button class="action-btn btn-primary" onclick="scanCurrentResource()" id="scanModalBtn">Scan Now</button>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal" id="deleteModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-exclamation-triangle" style="color: var(--soc-red);"></i> Confirm Delete</h3>
+            <button class="modal-close" onclick="closeModal('deleteModal')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <p style="color: white; margin-bottom: var(--space-md);">
+                Delete resource <strong id="deleteResourceName"></strong>?
+            </p>
+            <p style="color: var(--soc-gray-500); font-size: 0.9rem;">
+                This action cannot be undone. All associated vulnerabilities will be deleted.
+            </p>
+        </div>
+        <div class="modal-footer">
+            <button class="action-btn btn-secondary" onclick="closeModal('deleteModal')">Cancel</button>
+            <button class="action-btn btn-primary" onclick="confirmDelete()" style="background: var(--soc-red);">Delete</button>
+        </div>
+    </div>
+</div>
+
+<!-- Welcome Section -->
+<div class="welcome-section">
+    <div class="welcome-content">
+        <!-- User Info Card -->
+        <div class="user-info-card">
+            <div class="user-header">
+                <div class="user-avatar">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <div class="user-title">
+                    <h1>Welcome back, <span>{{ current_user.name }}</span>!</h1>
+                    <div class="user-badge">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Security Administrator</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="user-details-grid">
+                <div class="detail-item">
+                    <div class="detail-icon"><i class="fas fa-envelope"></i></div>
+                    <div>
+                        <div class="detail-label">Email</div>
+                        <div class="detail-value">{{ current_user.email }}</div>
+                    </div>
+                </div>
+                
+                {% if current_user.company %}
+                <div class="detail-item">
+                    <div class="detail-icon"><i class="fas fa-building"></i></div>
+                    <div>
+                        <div class="detail-label">Company</div>
+                        <div class="detail-value">{{ current_user.company }}</div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <div class="detail-item">
+                    <div class="detail-icon"><i class="fas fa-calendar-alt"></i></div>
+                    <div>
+                        <div class="detail-label">Member Since</div>
+                        <div class="detail-value">{{ current_user.created_at.strftime('%B %d, %Y') }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Provider Status Card -->
+        <div class="provider-status-card">
+            <div class="provider-header">
+                <i class="fas fa-cloud"></i>
+                <h3>Cloud Provider</h3>
+            </div>
+            
+            <div class="provider-badge {% if current_user.provider == 'aws' %}aws{% elif current_user.provider == 'azure' %}azure{% elif current_user.provider == 'gcp' %}gcp{% endif %}">
+                <i class="{% if current_user.provider == 'aws' %}fab fa-aws{% elif current_user.provider == 'azure' %}fab fa-microsoft{% elif current_user.provider == 'gcp' %}fab fa-google{% else %}fas fa-cloud{% endif %}"></i>
+                <div class="badge-text">
+                    <span class="label">Connected Provider</span>
+                    <span class="provider-name">
+                        {% if current_user.provider == 'aws' %}AWS
+                        {% elif current_user.provider == 'azure' %}Azure
+                        {% elif current_user.provider == 'gcp' %}GCP
+                        {% else %}Not Configured{% endif %}
+                    </span>
+                </div>
+            </div>
+
+            <div class="connection-status">
+                <div class="status-row">
+                    <span>Status</span>
+                    <span class="status-badge-modern {{ connection_status }}">
+                        <span class="status-dot-modern {{ connection_status }}"></span>
+                        {{ connection_status|capitalize }}
+                    </span>
+                </div>
+                
+                {% if last_scan %}
+                <div class="last-scan">
+                    <i class="fas fa-history"></i>
+                    <span>Last scan: <strong>{{ last_scan.strftime('%Y-%m-%d %H:%M') }}</strong></span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Action Buttons -->
+<div class="action-buttons" style="display: flex; flex-wrap: wrap; gap: 10px; padding: 16px; align-items: center; justify-content: flex-start;">
+    <button class="action-btn btn-primary" onclick="syncResources()" id="syncBtn" {% if not is_configured %}disabled{% endif %}>
+        <i class="fas fa-sync-alt"></i> Sync Resources
+    </button>
+    <button class="action-btn btn-secondary" onclick="viewAlerts()" {% if stats.open_alerts == 0 %}disabled{% endif %}>
+        <i class="fas fa-bell"></i> Alerts ({{ stats.open_alerts }})
+    </button>
+    <button class="action-btn btn-success" onclick="openExportModal()">
+        <i class="fas fa-download"></i> Export
+    </button>
+    <button class="action-btn btn-warning" onclick="viewPatchHistory()">
+        <i class="fas fa-history"></i> Patch History
+    </button>
+    {% if not is_configured %}
+    <a href="{{ url_for('cloud.setup') }}" class="action-btn btn-warning">
+        <i class="fas fa-cog"></i> Complete Setup
+    </a>
+    {% endif %}
+</div>
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+    <div class="stat-card" onclick="filterByType('all')">
+        <div class="stat-header">
+            <div class="stat-icon resources"><i class="fas fa-cloud"></i></div>
+            <div>
+                <div class="stat-number">{{ stats.total_resources }}</div>
+                <div>Total Resources</div>
+            </div>
+        </div>
+        <div class="stat-footer">
+            <span><i class="fas fa-server"></i> {{ stats.resource_types|length }} types</span>
+            <span><i class="fas fa-globe"></i> {{ stats.regions|length }} regions</span>
+        </div>
+    </div>
+
+    <div class="stat-card" onclick="filterBySeverity('all')">
+        <div class="stat-header">
+            <div class="stat-icon critical"><i class="fas fa-shield-alt"></i></div>
+            <div>
+                <div class="stat-number">{{ stats.total_vulnerabilities }}</div>
+                <div>Vulnerabilities</div>
+            </div>
+        </div>
+        <div class="stat-footer">
+            <span class="trend-up"><i class="fas fa-exclamation-circle"></i> Critical: {{ stats.vulns_by_severity.critical|default(0) }}</span>
+            <span><i class="fas fa-exclamation-triangle"></i> High: {{ stats.vulns_by_severity.high|default(0) }}</span>
+        </div>
+    </div>
+
+    <div class="stat-card" onclick="viewAlerts()">
+        <div class="stat-header">
+            <div class="stat-icon alerts"><i class="fas fa-bell"></i></div>
+            <div>
+                <div class="stat-number">{{ stats.open_alerts }}</div>
+                <div>Open Alerts</div>
+            </div>
+        </div>
+        <div class="stat-footer">
+            <span class="trend-up"><i class="fas fa-exclamation-circle"></i> Critical: {{ stats.alerts_by_severity.critical|default(0) }}</span>
+            <span><i class="fas fa-clock"></i> New: {{ stats.new_alerts }}</span>
+        </div>
+    </div>
+
+    <div class="stat-card" onclick="viewCompliance()">
+        <div class="stat-header">
+            <div class="stat-icon compliant"><i class="fas fa-check-circle"></i></div>
+            <div>
+                <div class="stat-number">{{ stats.compliance_score|default(0) }}%</div>
+                <div>Compliance</div>
+            </div>
+        </div>
+        <div class="stat-footer">
+            <span class="trend-up"><i class="fas fa-check"></i> Passed: {{ stats.compliance_passed|default(0) }}</span>
+            <span class="trend-down"><i class="fas fa-times"></i> Failed: {{ stats.compliance_failed|default(0) }}</span>
+        </div>
+    </div>
+</div>
+
+<!-- Charts -->
+<div class="charts-row">
+    <div class="chart-card">
+        <div class="chart-header">
+            <h3><i class="fas fa-chart-pie"></i> Resources by Type</h3>
+            <span class="total-badge">{{ stats.total_resources }} total</span>
+        </div>
+        <div class="chart-container">
+            <canvas id="resourcesChart"></canvas>
+        </div>
+    </div>
+
+    <div class="chart-card">
+        <div class="chart-header">
+            <h3><i class="fas fa-chart-bar"></i> Vulnerabilities by Severity</h3>
+            <span class="total-badge">{{ stats.total_vulnerabilities }} total</span>
+        </div>
+        <div class="chart-container">
+            <canvas id="vulnerabilitiesChart"></canvas>
+        </div>
+    </div>
+
+    <div class="chart-card">
+        <div class="chart-header">
+            <h3><i class="fas fa-chart-line"></i> Alerts (7 days)</h3>
+            <span class="total-badge">Avg {{ stats.alerts_trend.avg|default(0) }}/day</span>
+        </div>
+        <div class="chart-container">
+            <canvas id="alertsChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- ======================================================
+   TABLE 1: CLOUD RESOURCES (TOUTES LES RESSOURCES)
+   ====================================================== -->
+<div class="table-container" style="overflow-x: auto;">
+    <div class="section-header">
+        <h2><i class="fas fa-server"></i> Cloud Resources</h2>
+        <div class="filter-bar">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="resourceSearch" placeholder="Search resources..." onkeyup="filterResources()">
+            </div>
+            <select class="filter-select" id="typeFilter" onchange="filterResources()">
+                <option value="all">All Types</option>
+                {% for type, count in stats.resource_types.items() %}
+                <option value="{{ type }}">{{ type|capitalize }} ({{ count }})</option>
+                {% endfor %}
+            </select>
+            <select class="filter-select" id="providerFilter" onchange="filterResources()">
+                <option value="all">All Providers</option>
+                <option value="aws">AWS</option>
+                <option value="azure">Azure</option>
+                <option value="gcp">GCP</option>
+            </select>
+            <select class="filter-select" id="statusFilter" onchange="filterResources()">
+                <option value="all">All Status</option>
+                <option value="running">Running</option>
+                <option value="stopped">Stopped</option>
+                <option value="terminated">Terminated</option>
+            </select>
+        </div>
+    </div>
+
+    {% if resources %}
+    <table class="pro-table" id="resourcesTable">
+        <thead>
+            <tr>
+                <th style="width: 150px;">Resource</th>
+                <th style="width: 150px;">Type</th>
+                <th>Provider</th>
+                <th style="width: 80px;">Type</th>
+                <th>Status</th>
+                <th>Vulnerabilities</th>
+                <th>Last Scan</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for resource in resources %}
+            <tr data-type="{{ resource.resource_type }}" 
+                data-provider="{{ resource.provider }}" 
+                data-status="{{ resource.status }}" 
+                data-name="{{ resource.name.lower() }}">
+                <td>
+                    <div class="resource-cell">
+                        <div class="resource-icon">
+                            {% if 'vm' in resource.resource_type or 'virtual_machine' in resource.resource_type %}
+                            <i class="fas fa-server"></i>
+                            {% elif 'storage' in resource.resource_type %}
+                            <i class="fas fa-database"></i>
+                            {% elif 'public_ip' in resource.resource_type %}
+                            <i class="fas fa-globe"></i>
+                            {% elif 'sql' in resource.resource_type %}
+                            <i class="fas fa-database"></i>
+                            {% elif 'key_vault' in resource.resource_type %}
+                            <i class="fas fa-key"></i>
+                            {% elif 'network' in resource.resource_type %}
+                            <i class="fas fa-network-wired"></i>
+                            {% else %}
+                            <i class="fas fa-cloud"></i>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <div class="resource-name">{{ resource.name }}</div>
+                            <div class="resource-meta">
+                                <i class="fas fa-fingerprint"></i> ID: {{ resource.id }}
+                            </div>
+                        </div>
+                    </div>
+                </td>
+                <td style="max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ resource.resource_type }}">{{ resource.resource_type }}</td>
+                <td>
+                    <span class="provider-badge-mini {{ resource.provider }}">
+                        <i class="{% if resource.provider == 'aws' %}fab fa-aws{% elif resource.provider == 'azure' %}fab fa-microsoft{% elif resource.provider == 'gcp' %}fab fa-google{% endif %}"></i>
+                        {{ resource.provider|upper }}
+                    </span>
+                </td>
+                <td>{{ resource.region or 'N/A' }}</td>
+                <td>
+                    <span class="status-badge {{ resource.status }}">{{ resource.status|capitalize }}</span>
+                </td>
+                <td>
+                    {% if resource.open_vulnerabilities > 0 %}
+                    <div class="severity-tags">
+                        {% for vuln in resource.vulnerabilities[:3] %}
+                        <span class="severity-tag {{ vuln.severity }}" onclick="showResourceDetails({{ resource.id }})" title="{{ vuln.title }}">
+                            <i class="fas fa-shield-alt"></i> {{ vuln.title|truncate(25) }}
+                        </span>
+                        {% endfor %}
+                        {% if resource.open_vulnerabilities > 3 %}
+                        <span class="more-badge" onclick="showResourceDetails({{ resource.id }})">+{{ resource.open_vulnerabilities - 3 }}</span>
+                        {% endif %}
+                    </div>
+                    {% else %}
+                    <span class="status-badge" style="background: rgba(16, 185, 129, 0.1); color: var(--severity-low);">
+                        <i class="fas fa-check-circle"></i> No vulnerabilities
+                    </span>
+                    {% endif %}
+                </td>
+                <td>
+                    {{ resource.last_discovered.strftime('%Y-%m-%d') }}
+                    {% if resource.last_discovered < now - timedelta(days=1) %}
+                    <i class="fas fa-exclamation-triangle" style="color: var(--severity-high); margin-left: 0.3rem;" title="Stale data"></i>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="action-icons">
+                        <span class="action-icon tooltip" onclick="showResourceDetails({{ resource.id }})">
+                            <i class="fas fa-eye"></i>
+                            <span class="tooltip-text">View Details</span>
+                        </span>
+                        <span class="action-icon tooltip" onclick="scanResource({{ resource.id }})">
+                            <i class="fas fa-shield-alt"></i>
+                            <span class="tooltip-text">Scan</span>
+                        </span>
+                        <span class="action-icon tooltip report" onclick="downloadResourceReport({{ resource.id }})">
+                            <i class="fas fa-file-pdf"></i>
+                            <span class="tooltip-text">Download PDF Report</span>
+                        </span>
+                        <span class="action-icon delete tooltip" onclick="deleteResource({{ resource.id }}, '{{ resource.name }}')">
+                            <i class="fas fa-trash"></i>
+                            <span class="tooltip-text">Delete</span>
+                        </span>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Pagination -->
+    {% if pagination and pagination.total_pages > 1 %}
+    <div class="pagination">
+        <button class="page-btn" onclick="changePage({{ pagination.current_page - 1 }})" {% if pagination.current_page == 1 %}disabled{% endif %}>
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        
+        {% for p in range(1, pagination.total_pages + 1) %}
+            {% if p == pagination.current_page %}
+            <button class="page-btn active">{{ p }}</button>
+            {% elif p >= pagination.current_page - 2 and p <= pagination.current_page + 2 %}
+            <button class="page-btn" onclick="changePage({{ p }})">{{ p }}</button>
+            {% endif %}
+        {% endfor %}
+        
+        <button class="page-btn" onclick="changePage({{ pagination.current_page + 1 }})" {% if pagination.current_page == pagination.total_pages %}disabled{% endif %}>
+            <i class="fas fa-chevron-right"></i>
+        </button>
+    </div>
+    
+    <div style="text-align: center; margin-top: var(--space-sm); color: var(--soc-gray-500); font-size: 0.8rem;">
+        Showing {{ resources|length }} of {{ pagination.total }} resources
+    </div>
+    {% endif %}
+    
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-cloud"></i>
+        <h3>No Resources Found</h3>
+        <p>No cloud resources have been discovered yet.</p>
+        <button class="action-btn btn-primary" onclick="syncResources()" {% if not is_configured %}disabled{% endif %}>
+            <i class="fas fa-sync-alt"></i> Sync Now
+        </button>
+    </div>
+    {% endif %}
+</div>
+
+<!-- ======================================================
+   TABLE 2: SECURITY ALERTS
+   ====================================================== -->
+<div class="table-container">
+    <div class="section-header">
+        <h2><i class="fas fa-bell"></i> Security Alerts</h2>
+        <div class="filter-bar">
+            <select class="filter-select" id="alertSeverityFilter" onchange="filterAlerts(this.value)">
+                <option value="all">All Severities</option>
+                <option value="critical">Critical</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+            </select>
+            <select class="filter-select" id="alertStatusFilter" onchange="filterAlertsByStatus(this.value)">
+                <option value="all">All Status</option>
+                <option value="new">New</option>
+                <option value="investigating">Investigating</option>
+                <option value="resolved">Resolved</option>
+            </select>
+        </div>
+    </div>
+
+    {% if recent_alerts %}
+    <table class="pro-table" id="alertsTable">
+        <thead>
+            <tr>
+                <th>Alert</th>
+                <th>Severity</th>
+                <th>Resource</th>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for alert in recent_alerts %}
+            <tr data-severity="{{ alert.severity }}" data-status="{{ alert.status }}">
+                <td>
+                    <div class="alert-indicator">
+                        <div class="severity-line {{ alert.severity }}"></div>
+                        <div>
+                            <div class="resource-name">{{ alert.title }}</div>
+                            <div class="resource-meta">
+                                <i class="fas fa-tag"></i> {{ alert.resource_type or 'System' }}
+                            </div>
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <span class="severity-badge {{ alert.severity }}">{{ alert.severity|upper }}</span>
+                </td>
+                <td>{{ alert.resource_name or 'N/A' }}</td>
+                <td>
+                    <div>{{ alert.created_at.strftime('%Y-%m-%d') }}</div>
+                    <div class="resource-meta">{{ alert.created_at.strftime('%H:%M') }}</div>
+                </td>
+                <td>
+                    <span class="status-dot {{ alert.status }}"></span>
+                    {{ alert.status|capitalize }}
+                </td>
+                <td>
+                    <div class="action-icons">
+                        <span class="action-icon tooltip" onclick="viewAlert({{ alert.id }})">
+                            <i class="fas fa-eye"></i>
+                            <span class="tooltip-text">View Alert</span>
+                        </span>
+                        <span class="action-icon tooltip" onclick="acknowledgeAlert({{ alert.id }})">
+                            <i class="fas fa-check"></i>
+                            <span class="tooltip-text">Acknowledge</span>
+                        </span>
+                        <span class="action-icon tooltip" onclick="resolveAlert({{ alert.id }})">
+                            <i class="fas fa-check-circle"></i>
+                            <span class="tooltip-text">Resolve</span>
+                        </span>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-check-circle" style="color: var(--severity-low);"></i>
+        <h3>No Alerts</h3>
+        <p>No security alerts detected in your environment.</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Add CSS for provider badge mini -->
+<style>
+.provider-badge-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-full);
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+.provider-badge-mini.aws {
+    background: rgba(255, 153, 0, 0.1);
+    color: #FF9900;
+    border: 1px solid rgba(255, 153, 0, 0.3);
+}
+
+.provider-badge-mini.azure {
+    background: rgba(0, 120, 212, 0.1);
+    color: #0078D4;
+    border: 1px solid rgba(0, 120, 212, 0.3);
+}
+
+.provider-badge-mini.gcp {
+    background: rgba(66, 133, 244, 0.1);
+    color: #4285F4;
+    border: 1px solid rgba(66, 133, 244, 0.3);
+}
+
+.provider-badge-mini i {
+    font-size: 0.65rem;
+}
+</style>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Global variables
+    let currentResourceId = null;
+
+    // Initialize Charts
+    document.addEventListener('DOMContentLoaded', function() {
+        // Resources Chart
+        new Chart(document.getElementById('resourcesChart'), {
+            type: 'doughnut',
+            data: {
+                labels: {{ chart_data.resource_types.labels|tojson }},
+                datasets: [{
+                    data: {{ chart_data.resource_types.data|tojson }},
+                    backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom', labels: { color: '#9ca3af' } } },
+                cutout: '60%'
+            }
+        });
+
+        // Vulnerabilities Chart
+        new Chart(document.getElementById('vulnerabilitiesChart'), {
+            type: 'bar',
+            data: {
+                labels: {{ chart_data.vulnerabilities.labels|tojson }},
+                datasets: [{
+                    data: {{ chart_data.vulnerabilities.data|tojson }},
+                    backgroundColor: ['#dc2626', '#f97316', '#fbbf24', '#10b981', '#6b7280'],
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#9ca3af' } },
+                    x: { grid: { display: false }, ticks: { color: '#9ca3af' } }
+                }
+            }
+        });
+
+        // Alerts Chart
+        new Chart(document.getElementById('alertsChart'), {
+            type: 'line',
+            data: {
+                labels: {{ chart_data.alerts_timeline.labels|tojson }},
+                datasets: [{
+                    data: {{ chart_data.alerts_timeline.data|tojson }},
+                    borderColor: '#dc2626',
+                    backgroundColor: 'rgba(220,38,38,0.1)',
+                    tension: 0.4,
+                    fill: true,
+                    pointBackgroundColor: '#dc2626',
+                    pointBorderColor: 'white',
+                    pointRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#9ca3af' } },
+                    x: { grid: { display: false }, ticks: { color: '#9ca3af', maxRotation: 45 } }
+                }
+            }
+        });
+    });
+
+    // Toast
+    function showToast(title, msg, type = 'info') {
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `
+            <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+            <div><div class="toast-title">${title}</div><div class="toast-message">${msg}</div></div>
+            <i class="fas fa-times toast-close" onclick="this.parentElement.remove()"></i>
+        `;
+        document.getElementById('toastContainer').appendChild(toast);
+        setTimeout(() => toast.remove(), 5000);
+    }
+
+    function downloadResourceReport(resourceId) {
+        window.location.href = `/api/export_patch_report/${resourceId}`;
+    }
+
+    // Loading
+    function showLoading(msg = 'Processing...') {
+        document.getElementById('loadingMessage').textContent = msg;
+        document.getElementById('loadingOverlay').classList.add('active');
+    }
+    function hideLoading() {
+        document.getElementById('loadingOverlay').classList.remove('active');
+    }
+
+    // Modal
+    function openModal(id) {
+        document.getElementById(id).classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('active');
+        document.body.style.overflow = 'auto';
+    }
+
+    // Resource Details
+    function showResourceDetails(id) {
+        currentResourceId = id;
+        showLoading('Loading details...');
+        
+        fetch(`/dashboard/api/resource/${id}`)
+            .then(response => {
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                return response.json();
+            })
+            .then(data => {
+                document.getElementById('modalResourceName').textContent = data.name;
+                document.getElementById('modalResourceType').textContent = data.resource_type;
+                document.getElementById('modalProvider').textContent = data.provider.toUpperCase();
+                document.getElementById('modalRegion').textContent = data.region || 'N/A';
+                document.getElementById('modalStatus').innerHTML = `<span class="status-badge ${data.status}">${data.status}</span>`;
+                document.getElementById('modalResourceId').textContent = data.resource_id;
+                document.getElementById('modalLastDiscovered').textContent = new Date(data.last_discovered).toLocaleString();
+                
+                return fetch(`/dashboard/api/resource/${id}/vulnerabilities`);
+            })
+            .then(response => {
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                return response.json();
+            })
+            .then(vulns => {
+                hideLoading();
+                const list = document.getElementById('modalVulnList');
+                document.getElementById('modalVulnCount').textContent = vulns.length;
+                
+                if (vulns.length === 0) {
+                    list.innerHTML = '<p style="color:var(--soc-gray-500);text-align:center;padding:var(--space-lg);">No vulnerabilities found for this resource.</p>';
+                } else {
+                    list.innerHTML = vulns.map(v => `
+                        <div class="modal-vuln-item ${v.severity}">
+                            <div class="modal-vuln-header">
+                                <span class="modal-vuln-title">${v.title}</span>
+                                <span class="modal-vuln-severity ${v.severity}">${v.severity}</span>
+                            </div>
+                            <div class="modal-vuln-meta">
+                                <span><i class="fas fa-clock"></i> ${new Date(v.detected_at).toLocaleString()}</span>
+                                <span><i class="fas fa-flag"></i> ${v.status}</span>
+                            </div>
+                            ${v.description ? `<div class="modal-vuln-description">${v.description}</div>` : ''}
+                        </div>
+                    `).join('');
+                }
+                openModal('resourceDetailsModal');
+            })
+            .catch(error => {
+                hideLoading();
+                console.error('Error:', error);
+                showToast('Error', 'Failed to load resource details: ' + error.message, 'error');
+            });
+    }
+
+    // Download Resource Report as PDF
+    function downloadResourceReport(id) {
+        showLoading('Generating PDF report...');
+        
+        // Redirect to PDF download endpoint
+        window.location.href = `/dashboard/api/report/${id}/pdf`;
+        
+        // Show success message after a short delay
+        setTimeout(() => {
+            hideLoading();
+            showToast('Success', 'Report downloaded successfully', 'success');
+        }, 2000);
+    }
+
+    // Apply all patches for a resource
+    function applyAllPatches(resourceId) {
+        if (!confirm('Apply all available patches to this resource? This may take a few minutes.')) {
+            return;
+        }
+        
+        showLoading('Applying all patches...');
+        
+        fetch(`{{ url_for("dashboard.api_apply_all_patches", resource_id=0) }}`.replace('0', resourceId), {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token() }}'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            hideLoading();
+            if (data.success) {
+                showToast('Success', data.message, 'success');
+                setTimeout(() => location.reload(), 2000);
+            } else {
+                showToast('Error', data.error || 'Failed to apply patches', 'error');
+            }
+        })
+        .catch(error => {
+            hideLoading();
+            showToast('Error', error.message, 'error');
+        });
+    }
+
+    // View patch history
+    function viewPatchHistory() {
+        showLoading('Loading patch history...');
+        
+        fetch('{{ url_for("dashboard.api_patch_history") }}')
+        .then(response => response.json())
+        .then(data => {
+            hideLoading();
+            if (data.length > 0) {
+                let historyHtml = '<div class="modal-vuln-list">';
+                data.forEach(p => {
+                    historyHtml += `
+                        <div class="modal-vuln-item ${p.status}" style="margin-bottom: var(--space-sm);">
+                            <div class="modal-vuln-header">
+                                <span class="modal-vuln-title">${p.vulnerability_title || 'Patch'}</span>
+                                <span class="modal-vuln-severity" style="background: ${p.status === 'success' ? 'rgba(16,185,129,0.2)' : 'rgba(220,38,38,0.2)'}; color: ${p.status === 'success' ? 'var(--severity-low)' : 'var(--severity-critical)'};">${p.status}</span>
+                            </div>
+                            <div class="modal-vuln-meta">
+                                <span><i class="fas fa-clock"></i> ${new Date(p.applied_at).toLocaleString()}</span>
+                                <span><i class="fas fa-tag"></i> ${p.patch_type}</span>
+                            </div>
+                            <div class="modal-vuln-description">
+                                Resource: ${p.resource_name || 'Unknown'}<br>
+                                Details: ${p.details || 'No details'}
+                            </div>
+                        </div>
+                    `;
+                });
+                historyHtml += '</div>';
+                
+                // Create a modal for patch history
+                const modal = document.createElement('div');
+                modal.className = 'modal active';
+                modal.innerHTML = `
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3><i class="fas fa-history"></i> Patch History</h3>
+                            <button class="modal-close" onclick="this.closest('.modal').remove()">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            ${historyHtml}
+                        </div>
+                        <div class="modal-footer">
+                            <button class="action-btn btn-secondary" onclick="this.closest('.modal').remove()">Close</button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+            } else {
+                showToast('Info', 'No patch history found', 'info');
+            }
+        })
+        .catch(error => {
+            hideLoading();
+            showToast('Error', error.message, 'error');
+        });
+    }
+
+    // Filter functions
+    function filterResources() {
+        const search = document.getElementById('resourceSearch').value.toLowerCase();
+        const type = document.getElementById('typeFilter').value;
+        const provider = document.getElementById('providerFilter').value;
+        const status = document.getElementById('statusFilter').value;
+        
+        document.querySelectorAll('#resourcesTable tbody tr').forEach(row => {
+            const name = row.dataset.name;
+            const rowType = row.dataset.type;
+            const rowProvider = row.dataset.provider;
+            const rowStatus = row.dataset.status;
+            
+            const matchSearch = !search || name.includes(search);
+            const matchType = type === 'all' || rowType === type;
+            const matchProvider = provider === 'all' || rowProvider === provider;
+            const matchStatus = status === 'all' || rowStatus === status;
+            
+            row.style.display = matchSearch && matchType && matchProvider && matchStatus ? '' : 'none';
+        });
+    }
+
+    // Alert filters
+    function filterAlerts(severity) {
+        document.querySelectorAll('#alertsTable tbody tr').forEach(row => {
+            const rowSeverity = row.dataset.severity;
+            row.style.display = severity === 'all' || rowSeverity === severity ? '' : 'none';
+        });
+    }
+
+    function filterAlertsByStatus(status) {
+        document.querySelectorAll('#alertsTable tbody tr').forEach(row => {
+            const rowStatus = row.dataset.status;
+            row.style.display = status === 'all' || rowStatus === status ? '' : 'none';
+        });
+    }
+
+    // Other functions
+    function scanCurrentResource() {
+        if (currentResourceId) {
+            scanResource(currentResourceId);
+            closeModal('resourceDetailsModal');
+        }
+    }
+
+    function deleteResource(id, name) {
+        currentResourceId = id;
+        document.getElementById('deleteResourceName').textContent = name;
+        openModal('deleteModal');
+    }
+    
+    function confirmDelete() {
+        closeModal('deleteModal');
+        showLoading('Deleting resource...');
+        fetch(`/dashboard/api/resource/${currentResourceId}/delete`, {
+            method: 'POST',
+            headers: { 
+                'X-CSRFToken': '{{ csrf_token() }}',
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            hideLoading();
+            if (data.success) {
+                showToast('Success', 'Resource deleted successfully', 'success');
+                setTimeout(() => location.reload(), 1500);
+            } else {
+                showToast('Error', data.error || 'Failed to delete resource', 'error');
+            }
+        })
+        .catch(error => {
+            hideLoading();
+            showToast('Error', 'Delete failed: ' + error.message, 'error');
+        });
+    }
+
+    function openExportModal() { 
+        openModal('exportModal'); 
+    }
+    
+    function exportData(type) {
+        closeModal('exportModal');
+        showLoading('Preparing export...');
+        fetch(`{{ url_for("home.export_data") }}?type=${type}`, {
+            headers: { 'X-CSRFToken': '{{ csrf_token() }}' }
+        })
+        .then(response => {
+            if (!response.ok) throw new Error('Export failed');
+            return response.blob();
+        })
+        .then(blob => {
+            hideLoading();
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `{{ export_filename }}`;
+            a.click();
+            URL.revokeObjectURL(a.href);
+            showToast('Success', 'Export completed successfully', 'success');
+        })
+        .catch(error => {
+            hideLoading();
+            showToast('Error', error.message, 'error');
+        });
+    }
+
+    function syncResources() {
+        const btn = document.getElementById('syncBtn');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Syncing...';
+        btn.disabled = true;
+        showLoading('Syncing resources from cloud provider...');
+        
+        fetch('{{ url_for("dashboard.sync_resources") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token() }}'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            hideLoading();
+            if (data.success) {
+                showToast('Success', `Synced ${data.resources_added || 0} resources`, 'success');
+                setTimeout(() => location.reload(), 2000);
+            } else {
+                showToast('Error', data.error || 'Sync failed', 'error');
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        })
+        .catch(error => {
+            hideLoading();
+            showToast('Error', error.message, 'error');
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+    }
+
+    function scanResource(id) {
+        if (!{{ is_configured|tojson }}) {
+            showToast('Warning', 'Please complete cloud setup first', 'warning');
+            return;
+        }
+        showLoading('Starting security scan...');
+        fetch(`{{ url_for("home.scan_resource", resource_id=0) }}`.replace('0', id), {
+            method: 'POST',
+            headers: { 
+                'X-CSRFToken': '{{ csrf_token() }}',
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            hideLoading();
+            if (data.success) {
+                showToast('Success', 'Scan started successfully', 'success');
+                setTimeout(() => {
+                    if (currentResourceId === id) {
+                        showResourceDetails(id);
+                    }
+                }, 2000);
+            } else {
+                showToast('Error', data.error || 'Scan failed', 'error');
+            }
+        })
+        .catch(error => {
+            hideLoading();
+            showToast('Error', error.message, 'error');
+        });
+    }
+
+    function viewAlerts() { 
+        document.getElementById('alertSeverityFilter').scrollIntoView({ behavior: 'smooth' });
+    }
+    
+    function viewCompliance() { 
+        showToast('Info', 'Compliance dashboard coming soon', 'info');
+    }
+    
+    function viewAlert(id) { 
+        showToast('Info', `Viewing alert ${id}`, 'info');
+    }
+    
+    function filterByType(t) { 
+        document.getElementById('typeFilter').value = t; 
+        filterResources(); 
+    }
+    
+    function filterBySeverity(s) { 
+        document.getElementById('severityFilter').value = s;
+        // Note: This function is called but needs implementation if needed
+    }
+    
+    function changePage(p) { 
+        const url = new URL(location.href);
+        url.searchParams.set('page', p);
+        location.href = url;
+    }
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', e => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+            e.preventDefault();
+            document.getElementById('resourceSearch').focus();
+        }
+        if (e.key === 'Escape') {
+            document.querySelectorAll('.modal.active').forEach(m => closeModal(m.id));
+        }
+    });
+</script>
+{% endblock %}

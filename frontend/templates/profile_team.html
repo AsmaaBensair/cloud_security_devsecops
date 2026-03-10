@@ -1,0 +1,2381 @@
+{% extends "base.html" %}
+
+{% block title %}Team Management - AutoGuardian{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <!-- Team Header -->
+    <div class="profile-header">
+        <div class="profile-header-content">
+            <div class="profile-avatar">
+                <div class="avatar-image">
+                    <i class="fas fa-users fa-3x" style="color: #d40237;"></i>
+                </div>
+            </div>
+            <div class="profile-info">
+                <h1>Team Management</h1>
+                <p class="user-email">
+                    <i class="fas fa-user-shield"></i> Manage your team members and permissions
+                </p>
+                <div class="user-role">
+                    <span class="role-badge">
+                        <i class="fas fa-users"></i> {{ team_members|length }} Team Members
+                    </span>
+                </div>
+                <p class="member-since">
+                    <i class="fas fa-calendar-alt"></i> Last updated: {{ current_user.updated_at.strftime('%B %d, %Y') if current_user.updated_at else 'Today' }}
+                </p>
+                <div class="profile-meta">
+                    <span class="meta-item">
+                        <i class="fas fa-user-tag"></i> Your Role: <strong>{{ current_user.role|capitalize }}</strong>
+                    </span>
+                    <span class="meta-item">
+                        <i class="fas fa-key"></i> Permissions: <strong>Full Access</strong>
+                    </span>
+                    <span class="meta-item">
+                        <i class="fas fa-user-plus"></i> Available Seats: <strong>{{ 10 - team_members|length }}/10</strong>
+                    </span>
+                </div>
+            </div>
+            <div class="profile-actions">
+                <button class="btn-edit-profile" onclick="showInviteMemberModal()">
+                    <i class="fas fa-user-plus"></i> Invite Member
+                </button>
+                <button class="btn-change-password" onclick="showCreateTeamModal()">
+                    <i class="fas fa-layer-group"></i> Create Team
+                </button>
+                <button class="btn-logout" onclick="window.location.href='{{ url_for('dashboard.dashboard') }}'">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </button>
+            </div>
+        </div>
+        
+        <div class="profile-stats">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: rgba(59, 130, 246, 0.1);">
+                    <i class="fas fa-users" style="color: #3b82f6;"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ team_members|length }}</h3>
+                    <p>Team Members</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: rgba(34, 197, 94, 0.1);">
+                    <i class="fas fa-user-check" style="color: #22c55e;"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ active_members_count }}</h3>
+                    <p>Active Members</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: rgba(234, 179, 8, 0.1);">
+                    <i class="fas fa-user-shield" style="color: #eab308;"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ admin_members_count }}</h3>
+                    <p>Admins</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: rgba(168, 85, 247, 0.1);">
+                    <i class="fas fa-user-clock" style="color: #a855f7;"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ pending_invites_count }}</h3>
+                    <p>Pending Invites</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Team Content -->
+    <div class="profile-content">
+        <!-- Left Column -->
+        <div class="profile-left">
+            <!-- Team Members List -->
+            <div class="info-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-users"></i> Team Members</h3>
+                    <div class="team-search">
+                        <input type="text" id="teamSearch" placeholder="Search team members..." onkeyup="searchTeamMembers()">
+                        <i class="fas fa-search"></i>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="team-members-list" id="teamMembersList">
+                        {% for member in team_members %}
+                        <div class="team-member-item" data-member-id="{{ member.id }}">
+                            <div class="member-avatar">
+                                {% if member.profile_picture %}
+                                    <img src="{{ url_for('static', filename='uploads/profile_pictures/' + member.profile_picture) }}" 
+                                         alt="{{ member.name }}"
+                                         onerror="this.onerror=null; this.src='{{ url_for('static', filename='img/default-avatar.png') }}';">
+                                {% else %}
+                                    <div class="default-avatar-small">
+                                        <span>{{ member.name[0]|upper }}</span>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="member-info">
+                                <div class="member-main-info">
+                                    <h4>{{ member.name }}</h4>
+                                    <span class="member-role {{ member.role|lower }}">{{ member.role|capitalize }}</span>
+                                </div>
+                                <p class="member-email">{{ member.email }}</p>
+                                <div class="member-meta">
+                                    <span class="meta-item">
+                                        <i class="fas fa-calendar"></i> Joined: {{ member.joined_at.strftime('%b %d, %Y') if member.joined_at else 'N/A' }}
+                                    </span>
+                                    <span class="meta-item">
+                                        <i class="fas fa-clock"></i> Last active: {{ member.last_active.strftime('%b %d, %Y') if member.last_active else 'Never' }}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="member-actions">
+                                <div class="dropdown">
+                                    <button class="dropdown-toggle" onclick="toggleMemberActions('{{ member.id }}')">
+                                        <i class="fas fa-ellipsis-v"></i>
+                                    </button>
+                                    <div class="dropdown-menu" id="actions-{{ member.id }}">
+                                        <button onclick="editTeamMember('{{ member.id }}')">
+                                            <i class="fas fa-edit"></i> Edit
+                                        </button>
+                                        <button onclick="changeMemberRole('{{ member.id }}')">
+                                            <i class="fas fa-user-tag"></i> Change Role
+                                        </button>
+                                        <button onclick="resendInvite('{{ member.id }}')" class="{% if member.status != 'pending' %}disabled{% endif %}">
+                                            <i class="fas fa-paper-plane"></i> Resend Invite
+                                        </button>
+                                        <button onclick="removeTeamMember('{{ member.id }}', '{{ member.name }}')" class="danger">
+                                            <i class="fas fa-trash"></i> Remove
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        
+                        {% if team_members|length == 0 %}
+                        <div class="no-team-members">
+                            <i class="fas fa-users-slash"></i>
+                            <h4>No Team Members Yet</h4>
+                            <p>Start by inviting team members to collaborate</p>
+                            <button class="btn-invite" onclick="showInviteMemberModal()">
+                                <i class="fas fa-user-plus"></i> Invite Your First Member
+                            </button>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Team Settings -->
+            <div class="info-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-cog"></i> Team Settings</h3>
+                </div>
+                <div class="card-body">
+                    <div class="settings-item">
+                        <div class="setting-info">
+                            <div class="setting-icon">
+                                <i class="fas fa-user-plus"></i>
+                            </div>
+                            <div>
+                                <h4>Member Invitations</h4>
+                                <p>Allow members to invite other users</p>
+                            </div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="allowMemberInvites" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="settings-item">
+                        <div class="setting-info">
+                            <div class="setting-icon">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <div>
+                                <h4>Two-Factor Required</h4>
+                                <p>Require 2FA for all team members</p>
+                            </div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="requireTwoFactor">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="settings-item">
+                        <div class="setting-info">
+                            <div class="setting-icon">
+                                <i class="fas fa-history"></i>
+                            </div>
+                            <div>
+                                <h4>Session Timeout</h4>
+                                <p>Auto-logout after 24 hours of inactivity</p>
+                            </div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="sessionTimeout" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="settings-item">
+                        <div class="setting-info">
+                            <div class="setting-icon">
+                                <i class="fas fa-bell"></i>
+                            </div>
+                            <div>
+                                <h4>Team Notifications</h4>
+                                <p>Receive notifications for team activities</p>
+                            </div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="teamNotifications" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="profile-right">
+            <!-- Team Activity -->
+            <div class="activity-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-history"></i> Team Activity</h3>
+                    <button class="btn-refresh" onclick="refreshTeamActivity()" title="Refresh">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="activity-list" id="teamActivityList">
+                        {% if team_activities %}
+                            {% for activity in team_activities %}
+                            <div class="activity-item">
+                                <div class="activity-icon {{ activity.type }}">
+                                    <i class="fas fa-{{ activity.icon }}"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <h4>{{ activity.title }}</h4>
+                                    <p>{{ activity.description }}</p>
+                                    <span class="activity-time">{{ activity.time_ago }}</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="no-activities">
+                                <i class="fas fa-inbox"></i>
+                                <p>No team activities yet</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <a href="#" class="view-all" onclick="viewAllTeamActivities()">
+                        <i class="fas fa-list"></i> View All Activities
+                    </a>
+                </div>
+            </div>
+
+            <!-- Role Permissions -->
+            <div class="services-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-user-tag"></i> Role Permissions</h3>
+                </div>
+                <div class="card-body">
+                    <div class="roles-grid">
+                        <div class="role-card admin">
+                            <div class="role-icon">
+                                <i class="fas fa-crown"></i>
+                            </div>
+                            <div class="role-info">
+                                <h4>Admin</h4>
+                                <p>Full access to all features and settings</p>
+                                <ul class="permissions-list">
+                                    <li><i class="fas fa-check"></i> Manage team members</li>
+                                    <li><i class="fas fa-check"></i> Configure all settings</li>
+                                    <li><i class="fas fa-check"></i> Access all data</li>
+                                    <li><i class="fas fa-check"></i> Billing management</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="role-card editor">
+                            <div class="role-icon">
+                                <i class="fas fa-edit"></i>
+                            </div>
+                            <div class="role-info">
+                                <h4>Editor</h4>
+                                <p>Can edit and manage resources</p>
+                                <ul class="permissions-list">
+                                    <li><i class="fas fa-check"></i> Create and edit resources</li>
+                                    <li><i class="fas fa-check"></i> View all data</li>
+                                    <li><i class="fas fa-check"></i> Generate reports</li>
+                                    <li><i class="fas fa-times"></i> Manage team members</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="role-card viewer">
+                            <div class="role-icon">
+                                <i class="fas fa-eye"></i>
+                            </div>
+                            <div class="role-info">
+                                <h4>Viewer</h4>
+                                <p>Read-only access to resources</p>
+                                <ul class="permissions-list">
+                                    <li><i class="fas fa-check"></i> View all data</li>
+                                    <li><i class="fas fa-check"></i> Read reports</li>
+                                    <li><i class="fas fa-times"></i> Edit resources</li>
+                                    <li><i class="fas fa-times"></i> Manage settings</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+                <div class="actions-grid">
+                    <button class="action-btn" onclick="exportTeamData()">
+                        <i class="fas fa-download"></i>
+                        <span>Export Team Data</span>
+                    </button>
+                    <button class="action-btn" onclick="showTeamReports()">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Team Reports</span>
+                    </button>
+                    <button class="action-btn" onclick="showBulkInvite()">
+                        <i class="fas fa-users"></i>
+                        <span>Bulk Invite</span>
+                    </button>
+                    <button class="action-btn" onclick="showTeamSettings()">
+                        <i class="fas fa-cog"></i>
+                        <span>Team Settings</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Invite Member Modal -->
+<div class="modal" id="inviteMemberModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-user-plus"></i> Invite Team Member</h3>
+            <button class="modal-close" onclick="closeInviteMemberModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <form id="inviteMemberForm">
+                <div class="form-group">
+                    <label for="inviteEmail">
+                        <i class="fas fa-envelope"></i> Email Address *
+                    </label>
+                    <input type="email" id="inviteEmail" placeholder="team.member@example.com" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="inviteName">
+                        <i class="fas fa-user"></i> Full Name
+                    </label>
+                    <input type="text" id="inviteName" placeholder="Enter full name (optional)">
+                </div>
+                
+                <div class="form-group">
+                    <label for="inviteRole">
+                        <i class="fas fa-user-tag"></i> Role *
+                    </label>
+                    <select id="inviteRole" required>
+                        <option value="">Select a role</option>
+                        <option value="admin">Admin</option>
+                        <option value="editor">Editor</option>
+                        <option value="viewer">Viewer</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="inviteMessage">
+                        <i class="fas fa-comment"></i> Personal Message (Optional)
+                    </label>
+                    <textarea id="inviteMessage" rows="3" placeholder="Add a personal message to the invitation..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="sendWelcomeEmail" checked>
+                        <span>Send welcome email with instructions</span>
+                    </label>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="closeInviteMemberModal()">Cancel</button>
+            <button class="btn-primary" onclick="sendInvite()">
+                <i class="fas fa-paper-plane"></i> Send Invitation
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Team Member Modal -->
+<div class="modal" id="editMemberModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-edit"></i> Edit Team Member</h3>
+            <button class="modal-close" onclick="closeEditMemberModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <form id="editMemberForm">
+                <div class="form-group">
+                    <label for="editMemberName">
+                        <i class="fas fa-user"></i> Full Name *
+                    </label>
+                    <input type="text" id="editMemberName" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="editMemberEmail">
+                        <i class="fas fa-envelope"></i> Email Address *
+                    </label>
+                    <input type="email" id="editMemberEmail" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="editMemberRole">
+                        <i class="fas fa-user-tag"></i> Role *
+                    </label>
+                    <select id="editMemberRole" required>
+                        <option value="admin">Admin</option>
+                        <option value="editor">Editor</option>
+                        <option value="viewer">Viewer</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="editMemberPermissions">
+                        <i class="fas fa-key"></i> Custom Permissions
+                    </label>
+                    <div class="permissions-checkboxes">
+                        <label>
+                            <input type="checkbox" id="permDashboard"> Access Dashboard
+                        </label>
+                        <label>
+                            <input type="checkbox" id="permCloud"> Manage Cloud Services
+                        </label>
+                        <label>
+                            <input type="checkbox" id="permReports"> View Reports
+                        </label>
+                        <label>
+                            <input type="checkbox" id="permSettings"> Access Settings
+                        </label>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="closeEditMemberModal()">Cancel</button>
+            <button class="btn-primary" id="saveMemberBtn" onclick="saveMemberChanges()">
+                <i class="fas fa-save"></i> Save Changes
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Remove Member Confirmation Modal -->
+<div class="modal" id="removeMemberModal">
+    <div class="modal-content">
+        <div class="modal-header danger">
+            <h3><i class="fas fa-exclamation-triangle"></i> Remove Team Member</h3>
+            <button class="modal-close" onclick="closeRemoveMemberModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="warning-message">
+                <i class="fas fa-exclamation-circle"></i>
+                <h4>Are you sure you want to remove <span id="memberNameToRemove"></span>?</h4>
+                <p>This action cannot be undone. The team member will:</p>
+                <ul>
+                    <li><i class="fas fa-times"></i> Lose access to all team resources</li>
+                    <li><i class="fas fa-times"></i> Be removed from all shared projects</li>
+                    <li><i class="fas fa-times"></i> No longer receive team notifications</li>
+                </ul>
+                <p>You can invite them back anytime if needed.</p>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="closeRemoveMemberModal()">Cancel</button>
+            <button class="btn-danger" id="confirmRemoveBtn">
+                <i class="fas fa-trash"></i> Remove Member
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- CSRF Token for AJAX -->
+<meta name="csrf-token" content="{{ csrf_token() }}">
+
+<style>
+    /* Base Modal Styles */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(5px);
+    }
+    
+    .modal-content {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        width: 90%;
+        max-width: 500px;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+    
+    .modal-header {
+        padding: 24px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: rgba(15, 23, 42, 0.9);
+        border-radius: 16px 16px 0 0;
+    }
+    
+    .modal-header h3 {
+        color: white;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1.25rem;
+    }
+    
+    .modal-close {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #cbd5e1;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .modal-close:hover {
+        background: rgba(212, 2, 55, 0.2);
+        border-color: #d40237;
+        color: white;
+    }
+    
+    .modal-body {
+        padding: 24px;
+    }
+    
+    .modal-footer {
+        padding: 20px 24px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        gap: 12px;
+        justify-content: flex-end;
+        background: rgba(15, 23, 42, 0.9);
+        border-radius: 0 0 16px 16px;
+    }
+    
+    /* Form Styles */
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #cbd5e1;
+        margin-bottom: 8px;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+    
+    .form-group input[type="text"],
+    .form-group input[type="email"],
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 12px 16px;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        color: white;
+        font-size: 0.875rem;
+        transition: all 0.3s ease;
+    }
+    
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #d40237;
+        box-shadow: 0 0 0 3px rgba(212, 2, 55, 0.1);
+    }
+    
+    .form-group textarea {
+        resize: vertical;
+        min-height: 80px;
+    }
+    
+    .form-group label[for] {
+        cursor: pointer;
+    }
+    
+    /* Button Styles */
+    .btn-primary,
+    .btn-secondary,
+    .btn-danger {
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        border: none;
+        font-size: 0.875rem;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #d40237, #ff3366);
+        color: white;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(212, 2, 55, 0.3);
+    }
+    
+    .btn-secondary {
+        background: rgba(255, 255, 255, 0.1);
+        color: #cbd5e1;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+    }
+    
+    .btn-danger {
+        background: linear-gradient(135deg, #ef4444, #f87171);
+        color: white;
+    }
+    
+    .btn-danger:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(239, 68, 68, 0.3);
+    }
+    
+    /* Switch Toggle */
+    .switch {
+        position: relative;
+        display: inline-block;
+        width: 50px;
+        height: 26px;
+    }
+    
+    .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+    
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(255, 255, 255, 0.1);
+        transition: .4s;
+        border-radius: 34px;
+    }
+    
+    .slider:before {
+        position: absolute;
+        content: "";
+        height: 18px;
+        width: 18px;
+        left: 4px;
+        bottom: 4px;
+        background-color: white;
+        transition: .4s;
+        border-radius: 50%;
+    }
+    
+    input:checked + .slider {
+        background-color: #d40237;
+    }
+    
+    input:checked + .slider:before {
+        transform: translateX(24px);
+    }
+    
+    /* Checkbox Styles */
+    .form-group label input[type="checkbox"] {
+        margin-right: 8px;
+    }
+    
+    .permissions-checkboxes {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin-top: 12px;
+    }
+    
+    .permissions-checkboxes label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #cbd5e1;
+        font-size: 0.875rem;
+        cursor: pointer;
+        padding: 8px;
+        border-radius: 6px;
+        transition: all 0.3s ease;
+    }
+    
+    .permissions-checkboxes label:hover {
+        background: rgba(255, 255, 255, 0.05);
+    }
+    
+    .permissions-checkboxes input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        accent-color: #d40237;
+    }
+    
+    /* Warning Message */
+    .warning-message {
+        text-align: center;
+        color: #94a3b8;
+    }
+    
+    .warning-message i {
+        font-size: 48px;
+        color: #ef4444;
+        margin-bottom: 16px;
+    }
+    
+    .warning-message h4 {
+        color: white;
+        margin-bottom: 16px;
+        font-size: 1.125rem;
+    }
+    
+    .warning-message ul {
+        text-align: left;
+        margin: 20px 0;
+        padding-left: 20px;
+    }
+    
+    .warning-message li {
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .warning-message li i {
+        font-size: 14px;
+        color: #ef4444;
+    }
+    
+    /* Team Management Specific Styles */
+    
+    /* Team Member Item */
+    .team-members-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    
+    .team-member-item {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 16px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        transition: all 0.3s ease;
+    }
+    
+    .team-member-item:hover {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(212, 2, 55, 0.3);
+    }
+    
+    .member-avatar {
+        flex-shrink: 0;
+    }
+    
+    .member-avatar img {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+    
+    .default-avatar-small {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #d40237, #ff3366);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        font-size: 1.2rem;
+    }
+    
+    .member-info {
+        flex: 1;
+    }
+    
+    .member-main-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 4px;
+    }
+    
+    .member-main-info h4 {
+        margin: 0;
+        color: white;
+        font-size: 1rem;
+    }
+    
+    .member-role {
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    
+    .member-role.admin {
+        background: rgba(212, 2, 55, 0.2);
+        color: #ff3366;
+    }
+    
+    .member-role.editor {
+        background: rgba(59, 130, 246, 0.2);
+        color: #3b82f6;
+    }
+    
+    .member-role.viewer {
+        background: rgba(34, 197, 94, 0.2);
+        color: #22c55e;
+    }
+    
+    .member-email {
+        color: #94a3b8;
+        font-size: 0.875rem;
+        margin-bottom: 8px;
+    }
+    
+    .member-meta {
+        display: flex;
+        gap: 16px;
+    }
+    
+    .member-meta .meta-item {
+        color: #64748b;
+        font-size: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    
+    .member-actions {
+        position: relative;
+    }
+    
+    .dropdown {
+        position: relative;
+    }
+    
+    .dropdown-toggle {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #cbd5e1;
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .dropdown-toggle:hover {
+        background: rgba(212, 2, 55, 0.2);
+        border-color: #d40237;
+        color: white;
+    }
+    
+    .dropdown-menu {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        background: rgba(15, 23, 42, 0.95);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        min-width: 180px;
+        z-index: 100;
+        display: none;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+    
+    .dropdown-menu.show {
+        display: block;
+    }
+    
+    .dropdown-menu button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 10px 16px;
+        background: none;
+        border: none;
+        color: #cbd5e1;
+        text-align: left;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    
+    .dropdown-menu button:last-child {
+        border-bottom: none;
+    }
+    
+    .dropdown-menu button:hover {
+        background: rgba(212, 2, 55, 0.2);
+        color: white;
+    }
+    
+    .dropdown-menu button.danger {
+        color: #ef4444;
+    }
+    
+    .dropdown-menu button.danger:hover {
+        background: rgba(239, 68, 68, 0.2);
+        color: #fca5a5;
+    }
+    
+    .dropdown-menu button.disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    
+    .dropdown-menu button.disabled:hover {
+        background: none;
+        color: #cbd5e1;
+    }
+    
+    /* Team Search */
+    .team-search {
+        position: relative;
+        width: 250px;
+    }
+    
+    .team-search input {
+        width: 100%;
+        padding: 8px 16px 8px 40px;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        color: white;
+        font-size: 0.875rem;
+    }
+    
+    .team-search i {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+    }
+    
+    /* No Team Members */
+    .no-team-members {
+        text-align: center;
+        padding: 40px 20px;
+        color: #94a3b8;
+    }
+    
+    .no-team-members i {
+        font-size: 48px;
+        margin-bottom: 16px;
+        color: #64748b;
+    }
+    
+    .no-team-members h4 {
+        color: white;
+        margin-bottom: 8px;
+    }
+    
+    .no-team-members p {
+        margin-bottom: 24px;
+    }
+    
+    .btn-invite {
+        padding: 12px 24px;
+        background: linear-gradient(135deg, #d40237, #ff3366);
+        border: none;
+        border-radius: 8px;
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-invite:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(212, 2, 55, 0.3);
+    }
+    
+    /* Team Settings */
+    .settings-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    
+    .settings-item:last-child {
+        border-bottom: none;
+    }
+    
+    .setting-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    
+    .setting-icon {
+        width: 40px;
+        height: 40px;
+        background: rgba(59, 130, 246, 0.1);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #3b82f6;
+    }
+    
+    .setting-info h4 {
+        color: white;
+        margin-bottom: 4px;
+        font-size: 1rem;
+    }
+    
+    .setting-info p {
+        color: #94a3b8;
+        font-size: 0.875rem;
+    }
+    
+    /* Role Permissions */
+    .roles-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+    
+    .role-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 20px;
+        display: flex;
+        gap: 16px;
+        transition: all 0.3s ease;
+    }
+    
+    .role-card:hover {
+        transform: translateY(-2px);
+        border-color: rgba(212, 2, 55, 0.3);
+    }
+    
+    .role-card.admin {
+        border-left: 4px solid #d40237;
+    }
+    
+    .role-card.editor {
+        border-left: 4px solid #3b82f6;
+    }
+    
+    .role-card.viewer {
+        border-left: 4px solid #22c55e;
+    }
+    
+    .role-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        flex-shrink: 0;
+    }
+    
+    .role-card.admin .role-icon {
+        background: rgba(212, 2, 55, 0.1);
+        color: #d40237;
+    }
+    
+    .role-card.editor .role-icon {
+        background: rgba(59, 130, 246, 0.1);
+        color: #3b82f6;
+    }
+    
+    .role-card.viewer .role-icon {
+        background: rgba(34, 197, 94, 0.1);
+        color: #22c55e;
+    }
+    
+    .role-info {
+        flex: 1;
+    }
+    
+    .role-info h4 {
+        color: white;
+        margin-bottom: 8px;
+    }
+    
+    .role-info p {
+        color: #94a3b8;
+        margin-bottom: 12px;
+        font-size: 0.875rem;
+    }
+    
+    .permissions-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .permissions-list li {
+        color: #94a3b8;
+        font-size: 0.75rem;
+        margin-bottom: 4px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    
+    .permissions-list li i {
+        font-size: 0.625rem;
+    }
+    
+    .permissions-list li i.fa-check {
+        color: #22c55e;
+    }
+    
+    .permissions-list li i.fa-times {
+        color: #ef4444;
+    }
+    
+    /* Modal Forms */
+    .permissions-checkboxes {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+        margin-top: 8px;
+    }
+    
+    .permissions-checkboxes label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #cbd5e1;
+        font-size: 0.875rem;
+        cursor: pointer;
+    }
+    
+    /* Danger Modal Header */
+    .modal-header.danger {
+        background: rgba(239, 68, 68, 0.1);
+        border-bottom: 1px solid rgba(239, 68, 68, 0.2);
+    }
+    
+    /* Toast Notifications */
+    .toast {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: rgba(15, 23, 42, 0.95);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-left: 4px solid #3b82f6;
+        border-radius: 8px;
+        padding: 16px 24px;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        z-index: 10000;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        animation: slideIn 0.3s ease;
+        max-width: 400px;
+    }
+    
+    .toast.success {
+        border-left-color: #22c55e;
+    }
+    
+    .toast.error {
+        border-left-color: #ef4444;
+    }
+    
+    .toast.warning {
+        border-left-color: #eab308;
+    }
+    
+    .toast i {
+        font-size: 1.2rem;
+    }
+    
+    @keyframes slideIn {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+    
+    /* Loading State */
+    .loading-activity {
+        text-align: center;
+        padding: 20px;
+        color: #94a3b8;
+    }
+    
+    .loading-activity i {
+        font-size: 24px;
+        margin-bottom: 12px;
+        animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .team-member-item {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        
+        .member-main-info {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        
+        .member-meta {
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .member-actions {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+        }
+        
+        .team-search {
+            width: 100%;
+            margin-top: 12px;
+        }
+        
+        .role-card {
+            flex-direction: column;
+        }
+        
+        .role-icon {
+            align-self: flex-start;
+        }
+        
+        .modal-content {
+            width: 95%;
+            margin: 10px;
+        }
+        
+        .modal-footer {
+            flex-direction: column;
+        }
+        
+        .modal-footer button {
+            width: 100%;
+        }
+    }
+    
+    /* Animations */
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .team-member-item {
+        animation: fadeIn 0.3s ease;
+    }
+
+
+
+
+/* Profile Container */
+.profile-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+/* Profile Header */
+.profile-header {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(30, 41, 59, 0.9) 100%);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.profile-header-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 32px;
+    margin-bottom: 32px;
+}
+
+.profile-avatar {
+    flex-shrink: 0;
+}
+
+.avatar-image {
+    width: 120px;
+    height: 120px;
+    background: rgba(212, 2, 55, 0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid rgba(212, 2, 55, 0.3);
+}
+
+.profile-info {
+    flex: 1;
+}
+
+.profile-info h1 {
+    font-size: 2rem;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, #fff, #94a3b8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.user-email {
+    color: #94a3b8;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.user-role {
+    margin-bottom: 16px;
+}
+
+.role-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: rgba(212, 2, 55, 0.1);
+    border: 1px solid rgba(212, 2, 55, 0.3);
+    border-radius: 20px;
+    color: #ff3366;
+    font-weight: 600;
+}
+
+.member-since {
+    color: #64748b;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.profile-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin-top: 16px;
+}
+
+.meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #94a3b8;
+    font-size: 0.875rem;
+}
+
+.meta-item strong {
+    color: white;
+    margin-left: 4px;
+}
+
+.profile-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.btn-edit-profile,
+.btn-change-password,
+.btn-logout {
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+    border: none;
+    font-size: 0.875rem;
+}
+
+.btn-edit-profile {
+    background: linear-gradient(135deg, #d40237, #ff3366);
+    color: white;
+}
+
+.btn-edit-profile:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(212, 2, 55, 0.3);
+}
+
+.btn-change-password {
+    background: rgba(255, 255, 255, 0.1);
+    color: #cbd5e1;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.btn-change-password:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+}
+
+.btn-logout {
+    background: rgba(239, 68, 68, 0.1);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.btn-logout:hover {
+    background: rgba(239, 68, 68, 0.2);
+    color: #fecaca;
+}
+
+/* Profile Stats */
+.profile-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+}
+
+.stat-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(212, 2, 55, 0.3);
+}
+
+.stat-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.stat-content h3 {
+    font-size: 1.5rem;
+    margin-bottom: 4px;
+    color: white;
+}
+
+.stat-content p {
+    color: #94a3b8;
+    font-size: 0.875rem;
+}
+
+/* Profile Content */
+.profile-content {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 24px;
+}
+
+@media (max-width: 1024px) {
+    .profile-content {
+        grid-template-columns: 1fr;
+    }
+}
+
+.profile-left,
+.profile-right {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* Info Card */
+.info-card {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(30, 41, 59, 0.9) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.card-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(15, 23, 42, 0.9);
+}
+
+.card-header h3 {
+    color: white;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.125rem;
+}
+
+.card-body {
+    padding: 24px;
+}
+
+/* Activity Card */
+.activity-card {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(30, 41, 59, 0.9) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.btn-refresh {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #cbd5e1;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-refresh:hover {
+    background: rgba(212, 2, 55, 0.2);
+    border-color: #d40237;
+    color: white;
+}
+
+.activity-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.activity-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.03);
+    transition: all 0.3s ease;
+}
+
+.activity-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.activity-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.activity-icon.info {
+    background: rgba(59, 130, 246, 0.1);
+    color: #3b82f6;
+}
+
+.activity-icon.success {
+    background: rgba(34, 197, 94, 0.1);
+    color: #22c55e;
+}
+
+.activity-icon.warning {
+    background: rgba(234, 179, 8, 0.1);
+    color: #eab308;
+}
+
+.activity-content {
+    flex: 1;
+}
+
+.activity-content h4 {
+    color: white;
+    margin-bottom: 4px;
+    font-size: 0.875rem;
+}
+
+.activity-content p {
+    color: #94a3b8;
+    margin-bottom: 4px;
+    font-size: 0.75rem;
+}
+
+.activity-time {
+    color: #64748b;
+    font-size: 0.75rem;
+}
+
+.no-activities {
+    text-align: center;
+    padding: 40px 20px;
+    color: #64748b;
+}
+
+.no-activities i {
+    font-size: 48px;
+    margin-bottom: 16px;
+}
+
+.card-footer {
+    padding: 20px 24px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(15, 23, 42, 0.9);
+}
+
+.view-all {
+    color: #3b82f6;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.view-all:hover {
+    color: #60a5fa;
+}
+
+/* Services Card */
+.services-card {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(30, 41, 59, 0.9) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+/* Quick Actions */
+.quick-actions {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(30, 41, 59, 0.9) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 24px;
+}
+
+.quick-actions h3 {
+    color: white;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.125rem;
+}
+
+.actions-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.action-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 16px;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+}
+
+.action-btn:hover {
+    background: rgba(212, 2, 55, 0.1);
+    border-color: rgba(212, 2, 55, 0.3);
+    transform: translateY(-2px);
+}
+
+.action-btn i {
+    font-size: 1.5rem;
+    color: #d40237;
+}
+
+.action-btn span {
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+
+</style>
+
+<script>
+    // Get CSRF token
+    function getCSRFToken() {
+        const metaTag = document.querySelector('meta[name="csrf-token"]');
+        return metaTag ? metaTag.getAttribute('content') : '';
+    }
+
+    // Show toast message
+    function showToast(message, type = 'info') {
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        
+        let icon = 'info-circle';
+        switch(type) {
+            case 'success': icon = 'check-circle'; break;
+            case 'error': icon = 'exclamation-circle'; break;
+            case 'warning': icon = 'exclamation-triangle'; break;
+            default: icon = 'info-circle';
+        }
+        
+        toast.innerHTML = `
+            <i class="fas fa-${icon}"></i>
+            <span>${message}</span>
+        `;
+        
+        document.body.appendChild(toast);
+        
+        // Remove existing toasts
+        setTimeout(() => {
+            document.querySelectorAll('.toast').forEach(t => {
+                if (t !== toast) t.remove();
+            });
+        }, 100);
+        
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            setTimeout(() => toast.remove(), 300);
+        }, 5000);
+    }
+
+    // Team Member Actions Dropdown
+    function toggleMemberActions(memberId) {
+        const dropdown = document.getElementById(`actions-${memberId}`);
+        dropdown.classList.toggle('show');
+        
+        // Close other dropdowns
+        document.querySelectorAll('.dropdown-menu').forEach(menu => {
+            if (menu.id !== `actions-${memberId}` && menu.classList.contains('show')) {
+                menu.classList.remove('show');
+            }
+        });
+    }
+
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', function(event) {
+        if (!event.target.closest('.dropdown')) {
+            document.querySelectorAll('.dropdown-menu').forEach(menu => {
+                menu.classList.remove('show');
+            });
+        }
+    });
+
+    // Search Team Members
+    function searchTeamMembers() {
+        const searchTerm = document.getElementById('teamSearch').value.toLowerCase();
+        const members = document.querySelectorAll('.team-member-item');
+        
+        members.forEach(member => {
+            const name = member.querySelector('.member-main-info h4').textContent.toLowerCase();
+            const email = member.querySelector('.member-email').textContent.toLowerCase();
+            const role = member.querySelector('.member-role').textContent.toLowerCase();
+            
+            if (name.includes(searchTerm) || email.includes(searchTerm) || role.includes(searchTerm)) {
+                member.style.display = 'flex';
+            } else {
+                member.style.display = 'none';
+            }
+        });
+    }
+
+    // Modal Functions
+    function showInviteMemberModal() {
+        document.getElementById('inviteMemberModal').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeInviteMemberModal() {
+        document.getElementById('inviteMemberModal').style.display = 'none';
+        document.body.style.overflow = 'auto';
+        document.getElementById('inviteMemberForm').reset();
+    }
+
+    function showEditMemberModal() {
+        document.getElementById('editMemberModal').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeEditMemberModal() {
+        document.getElementById('editMemberModal').style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+
+    function showRemoveMemberModal() {
+        document.getElementById('removeMemberModal').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeRemoveMemberModal() {
+        document.getElementById('removeMemberModal').style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+
+    // Edit Team Member
+    let currentMemberId = null;
+    
+    function editTeamMember(memberId) {
+        const memberElement = document.querySelector(`[data-member-id="${memberId}"]`);
+        if (!memberElement) return;
+        
+        const name = memberElement.querySelector('.member-main-info h4').textContent;
+        const email = memberElement.querySelector('.member-email').textContent;
+        const role = memberElement.querySelector('.member-role').textContent.toLowerCase();
+        
+        currentMemberId = memberId;
+        
+        document.getElementById('editMemberName').value = name;
+        document.getElementById('editMemberEmail').value = email;
+        document.getElementById('editMemberRole').value = role;
+        
+        // Set permissions based on role (this would come from your backend)
+        const perms = {
+            admin: ['permDashboard', 'permCloud', 'permReports', 'permSettings'],
+            editor: ['permDashboard', 'permCloud', 'permReports'],
+            viewer: ['permDashboard', 'permReports']
+        };
+        
+        // Reset all checkboxes
+        ['permDashboard', 'permCloud', 'permReports', 'permSettings'].forEach(perm => {
+            const checkbox = document.getElementById(perm);
+            if (checkbox) checkbox.checked = false;
+        });
+        
+        // Set checkboxes based on role
+        if (perms[role]) {
+            perms[role].forEach(perm => {
+                const checkbox = document.getElementById(perm);
+                if (checkbox) checkbox.checked = true;
+            });
+        }
+        
+        showEditMemberModal();
+    }
+
+    function saveMemberChanges() {
+        const name = document.getElementById('editMemberName').value;
+        const email = document.getElementById('editMemberEmail').value;
+        const role = document.getElementById('editMemberRole').value;
+        
+        // Get selected permissions
+        const permissions = [];
+        if (document.getElementById('permDashboard')?.checked) permissions.push('dashboard');
+        if (document.getElementById('permCloud')?.checked) permissions.push('cloud');
+        if (document.getElementById('permReports')?.checked) permissions.push('reports');
+        if (document.getElementById('permSettings')?.checked) permissions.push('settings');
+        
+        // Validate inputs
+        if (!name || !email || !role) {
+            showToast('Please fill in all required fields', 'error');
+            return;
+        }
+        
+        // Here you would make an AJAX call to update the member
+        const csrfToken = getCSRFToken();
+        const data = {
+            memberId: currentMemberId,
+            name: name,
+            email: email,
+            role: role,
+            permissions: permissions
+        };
+        
+        // Simulate API call
+        fetch('/api/team/update-member', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showToast('Team member updated successfully', 'success');
+                closeEditMemberModal();
+                
+                // Update the UI
+                setTimeout(() => {
+                    location.reload();
+                }, 1500);
+            } else {
+                showToast(data.message || 'Failed to update member', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast('An error occurred while updating member', 'error');
+        });
+    }
+
+    // Remove Team Member
+    function removeTeamMember(memberId, memberName) {
+        document.getElementById('memberNameToRemove').textContent = memberName;
+        currentMemberId = memberId;
+        showRemoveMemberModal();
+        
+        // Set up confirmation button
+        const confirmBtn = document.getElementById('confirmRemoveBtn');
+        if (confirmBtn) {
+            confirmBtn.onclick = confirmRemoveMember;
+        }
+    }
+
+    function confirmRemoveMember() {
+        const csrfToken = getCSRFToken();
+        const data = {
+            memberId: currentMemberId
+        };
+        
+        fetch('/api/team/remove-member', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showToast('Team member removed successfully', 'success');
+                closeRemoveMemberModal();
+                
+                // Remove from UI
+                const memberElement = document.querySelector(`[data-member-id="${currentMemberId}"]`);
+                if (memberElement) {
+                    memberElement.style.opacity = '0';
+                    memberElement.style.transform = 'translateX(20px)';
+                    setTimeout(() => {
+                        memberElement.remove();
+                        // Update counters
+                        updateMemberCounts();
+                    }, 300);
+                }
+            } else {
+                showToast(data.message || 'Failed to remove member', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast('An error occurred while removing member', 'error');
+        });
+    }
+
+    // Send Invitation
+    function sendInvite() {
+        const email = document.getElementById('inviteEmail').value;
+        const name = document.getElementById('inviteName').value;
+        const role = document.getElementById('inviteRole').value;
+        const message = document.getElementById('inviteMessage').value;
+        const sendWelcomeEmail = document.getElementById('sendWelcomeEmail').checked;
+        
+        // Validate inputs
+        if (!email || !role) {
+            showToast('Please fill in all required fields', 'error');
+            return;
+        }
+        
+        const csrfToken = getCSRFToken();
+        const data = {
+            email: email,
+            name: name,
+            role: role,
+            message: message,
+            sendWelcomeEmail: sendWelcomeEmail
+        };
+        
+        fetch('/api/team/invite-member', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showToast('Invitation sent successfully', 'success');
+                closeInviteMemberModal();
+                
+                // Refresh the page after 2 seconds
+                setTimeout(() => {
+                    location.reload();
+                }, 2000);
+            } else {
+                showToast(data.message || 'Failed to send invitation', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast('An error occurred while sending invitation', 'error');
+        });
+    }
+
+    // Change Member Role
+    function changeMemberRole(memberId) {
+        const memberElement = document.querySelector(`[data-member-id="${memberId}"]`);
+        if (!memberElement) return;
+        
+        const currentRole = memberElement.querySelector('.member-role').textContent.toLowerCase();
+        
+        // Show role selection modal (you can implement this similarly to other modals)
+        const newRole = prompt('Enter new role (admin/editor/viewer):', currentRole);
+        
+        if (newRole && ['admin', 'editor', 'viewer'].includes(newRole.toLowerCase())) {
+            const csrfToken = getCSRFToken();
+            const data = {
+                memberId: memberId,
+                role: newRole.toLowerCase()
+            };
+            
+            fetch('/api/team/change-role', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('Role changed successfully', 'success');
+                    
+                    // Update UI
+                    const roleElement = memberElement.querySelector('.member-role');
+                    roleElement.textContent = newRole.charAt(0).toUpperCase() + newRole.slice(1);
+                    roleElement.className = `member-role ${newRole.toLowerCase()}`;
+                } else {
+                    showToast(data.message || 'Failed to change role', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showToast('An error occurred while changing role', 'error');
+            });
+        }
+    }
+
+    // Resend Invite
+    function resendInvite(memberId) {
+        const csrfToken = getCSRFToken();
+        const data = { memberId: memberId };
+        
+        fetch('/api/team/resend-invite', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showToast('Invitation resent successfully', 'success');
+            } else {
+                showToast(data.message || 'Failed to resend invitation', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast('An error occurred while resending invitation', 'error');
+        });
+    }
+
+    // Quick Actions Functions
+    function exportTeamData() {
+        fetch('/api/team/export-data')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showToast('Team data exported successfully', 'success');
+                
+                // Trigger download
+                const blob = new Blob([JSON.stringify(data.data, null, 2)], { type: 'application/json' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `team-data-${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+            } else {
+                showToast('Failed to export team data', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast('An error occurred while exporting data', 'error');
+        });
+    }
+
+    function showTeamReports() {
+        window.location.href = '/reports/team';
+    }
+
+    function showBulkInvite() {
+        // You can implement a bulk invite modal here
+        showToast('Bulk invite feature coming soon!', 'info');
+    }
+
+    function showTeamSettings() {
+        // You can implement team settings modal here
+        showToast('Team settings feature coming soon!', 'info');
+    }
+
+    function refreshTeamActivity() {
+        const activityList = document.getElementById('teamActivityList');
+        if (!activityList) return;
+        
+        // Show loading state
+        activityList.innerHTML = `
+            <div class="loading-activity">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Loading activities...</p>
+            </div>
+        `;
+        
+        fetch('/api/team/refresh-activity')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.activities.length > 0) {
+                // Update activity list
+                let html = '';
+                data.activities.forEach(activity => {
+                    html += `
+                        <div class="activity-item">
+                            <div class="activity-icon ${activity.type}">
+                                <i class="fas fa-${activity.icon}"></i>
+                            </div>
+                            <div class="activity-content">
+                                <h4>${activity.title}</h4>
+                                <p>${activity.description}</p>
+                                <span class="activity-time">${activity.time_ago}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+                activityList.innerHTML = html;
+                showToast('Team activity refreshed', 'success');
+            } else {
+                activityList.innerHTML = `
+                    <div class="no-activities">
+                        <i class="fas fa-inbox"></i>
+                        <p>No team activities yet</p>
+                    </div>
+                `;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            activityList.innerHTML = `
+                <div class="no-activities">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <p>Failed to load activities</p>
+                </div>
+            `;
+        });
+    }
+
+    function viewAllTeamActivities() {
+        window.location.href = '/team/activity-log';
+    }
+
+    // Update member counts after changes
+    function updateMemberCounts() {
+        const memberCount = document.querySelectorAll('.team-member-item').length;
+        const activeMembers = document.querySelectorAll('.team-member-item').length; // You would filter by active status
+        const adminMembers = document.querySelectorAll('.member-role.admin').length;
+        
+        // Update counters in the stats cards (if they exist)
+        const counters = {
+            'team-members-count': memberCount,
+            'active-members-count': activeMembers,
+            'admin-members-count': adminMembers,
+            'pending-invites-count': 0 // You would need to track this separately
+        };
+        
+        for (const [id, count] of Object.entries(counters)) {
+            const element = document.getElementById(id);
+            if (element) {
+                element.textContent = count;
+            }
+        }
+    }
+
+    // Create Team Modal (placeholder)
+    function showCreateTeamModal() {
+        showToast('Create team feature coming soon!', 'info');
+    }
+
+    // Initialize when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        // Close modals when clicking outside
+        const modals = document.querySelectorAll('.modal');
+        modals.forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                }
+            });
+        });
+        
+        // Close modals with Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                modals.forEach(modal => {
+                    if (modal.style.display === 'flex') {
+                        modal.style.display = 'none';
+                        document.body.style.overflow = 'auto';
+                    }
+                });
+            }
+        });
+        
+        // Initialize search functionality
+        const searchInput = document.getElementById('teamSearch');
+        if (searchInput) {
+            searchInput.addEventListener('input', searchTeamMembers);
+        }
+        
+        // Initialize team settings toggles
+        const toggles = document.querySelectorAll('.settings-item input[type="checkbox"]');
+        toggles.forEach(toggle => {
+            toggle.addEventListener('change', function() {
+                const setting = this.id;
+                const value = this.checked;
+                // Save setting to backend
+                console.log(`Setting ${setting} changed to ${value}`);
+            });
+        });
+    });
+</script>
+{% endblock %}

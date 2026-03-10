@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AutoGuardian Cloud Security{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* ===== CSS VARIABLES ===== */
+        :root {
+            --dragon-red: #d40237;
+            --dragon-red-light: #ff3366;
+            --dragon-fire: #ff6b35;
+            --dragon-gold: #ffd166;
+            --dragon-smoke: #b0b7c3;
+            --dragon-ash: #8a94a6;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --bg-card: rgba(15, 23, 42, 0.95);
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-full: 9999px;
+            --transition-fast: 150ms ease;
+            --transition-normal: 250ms ease;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.12);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* ===== ENHANCED NAVBAR STYLES ===== */
+        /* Base Navbar Styles */
+        .navbar {
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(212, 2, 55, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            
+        }
+
+        .navbar .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* Logo Styles */
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+            transition: transform var(--transition-normal);
+        }
+
+        .logo i {
+            color: #d40237;
+            font-size: 1.5rem;
+        }
+
+        .logo span {
+            color: #d40237 !important;
+            font-weight: 700;
+            -webkit-text-fill-color: #d40237 !important;
+            background: none !important;
+        }
+
+       
+
+        /* Navigation Links Container */
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        /* Regular Navigation Links */
+        .nav-link {
+            color: var(--dragon-smoke);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: var(--radius-md);
+            transition: all var(--transition-normal);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-link:hover {
+            color: white;
+            background: rgba(212, 2, 55, 0.1);
+        }
+
+        .nav-link i {
+            font-size: 0.9rem;
+        }
+
+        /* Support Link - Blue color like in reference */
+        .nav-support {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-md);
+            
+            color: #3b82f6;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all var(--transition-normal);
+        }
+
+        .nav-support:hover {
+            background: rgba(59, 130, 246, 0.2);
+            border-color: #3b82f6;
+            color: #60a5fa;
+            transform: translateY(-1px);
+        }
+
+        .nav-support i {
+            font-size: 1rem;
+        }
+
+        /* Language Selector */
+        .language-selector {
+            position: relative;
+        }
+
+        .lang-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(31, 41, 55, 0.3);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            color: var(--dragon-ash);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            font-size: 0.9rem;
+        }
+
+        .lang-btn:hover {
+            background: rgba(31, 41, 55, 0.5);
+            border-color: var(--dragon-red);
+            color: white;
+        }
+
+        .lang-btn i:first-child {
+            color: var(--dragon-red);
+            font-size: 0.9rem;
+        }
+
+        .lang-btn .fa-chevron-down {
+            font-size: 0.7rem;
+            transition: transform var(--transition-fast);
+        }
+
+        .language-selector.active .fa-chevron-down {
+            transform: rotate(180deg);
+        }
+
+        .lang-dropdown {
+            position: absolute;
+            top: calc(100% + 5px);
+            right: 0;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-xl);
+            min-width: 150px;
+            padding: 0.5rem 0;
+            display: none;
+            z-index: 1000;
+        }
+
+        .language-selector.active .lang-dropdown {
+            display: block;
+        }
+
+        .lang-dropdown a {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: var(--dragon-ash);
+            font-size: 0.9rem;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all var(--transition-normal);
+        }
+
+        .lang-dropdown a:hover {
+            background: rgba(212, 2, 55, 0.1);
+            color: white;
+        }
+
+        .lang-dropdown i {
+            color: var(--dragon-red);
+            width: 16px;
+        }
+
+        /* Dashboard Link */
+        .nav-dashboard {
+            color: var(--dragon-smoke);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: var(--radius-md);
+            transition: all var(--transition-normal);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-dashboard:hover {
+            color: white;
+            background: rgba(212, 2, 55, 0.1);
+        }
+
+        /* Auth Buttons */
+        .nav-btn, .btn-register {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-md);
+            font-weight: 500;
+            text-decoration: none;
+            transition: all var(--transition-normal);
+            font-size: 0.95rem;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--dragon-smoke);
+        }
+
+        .nav-btn:hover {
+            background: rgba(212, 2, 55, 0.1);
+            border-color: var(--dragon-red);
+            color: white;
+        }
+
+        .btn-register {
+            background: linear-gradient(135deg, #d40237, #ff3366);
+            color: white;
+            border: none;
+        }
+
+        .btn-register:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(212, 2, 55, 0.3);
+        }
+
+        /* User Profile Dropdown */
+        .user-dropdown {
+            position: relative;
+        }
+
+        .user-profile-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(31, 41, 55, 0.3);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            color: var(--dragon-ash);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            font-size: 0.9rem;
+        }
+
+        .user-profile-btn:hover {
+            background: rgba(31, 41, 55, 0.5);
+            border-color: var(--dragon-red);
+            color: white;
+        }
+
+        .user-dropdown-content {
+            position: absolute;
+            top: calc(100% + 5px);
+            right: 0;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-xl);
+            min-width: 180px;
+            padding: 0.5rem 0;
+            display: none;
+            z-index: 1000;
+        }
+
+        .user-dropdown.active .user-dropdown-content {
+            display: block;
+        }
+
+        .user-dropdown-content a {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: var(--dragon-ash);
+            font-size: 0.9rem;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all var(--transition-normal);
+        }
+
+        .user-dropdown-content a:hover {
+            background: rgba(212, 2, 55, 0.1);
+            color: white;
+        }
+
+        .logout-btn {
+            color: var(--dragon-red-light) !important;
+            border-top: 1px solid var(--border-color);
+            margin-top: 0.25rem;
+            padding-top: 0.75rem !important;
+        }
+
+        /* Mobile Menu Toggle */
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--dragon-smoke);
+            font-size: 1.25rem;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        /* Mobile Menu */
+        .mobile-menu {
+            display: none;
+            background: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+            padding: 1rem;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .mobile-menu.active {
+            display: flex;
+        }
+
+        .mobile-menu a {
+            color: var(--dragon-smoke);
+            text-decoration: none;
+            padding: 0.75rem;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all var(--transition-normal);
+        }
+
+        .mobile-menu a:hover {
+            background: rgba(212, 2, 55, 0.1);
+            color: white;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: block;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .mobile-menu {
+                display: none;
+            }
+            
+            .mobile-menu.active {
+                display: flex;
+            }
+        }
+
+        /* Flash Messages */
+        .flash-messages {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 1001;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .flash {
+            padding: 1rem 1.25rem;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-width: 300px;
+            animation: slideIn 0.3s ease-out;
+            backdrop-filter: blur(10px);
+        }
+
+        .flash.success {
+            background: rgba(34, 197, 94, 0.9);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .flash.danger {
+            background: rgba(239, 68, 68, 0.9);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .flash.warning {
+            background: rgba(234, 179, 8, 0.9);
+            border: 1px solid rgba(234, 179, 8, 0.3);
+        }
+
+        .flash.info {
+            background: rgba(59, 130, 246, 0.9);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .flash-content {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: white;
+        }
+
+        .flash-close {
+            background: none;
+            border: none;
+            color: white;
+            opacity: 0.7;
+            cursor: pointer;
+            padding: 0.25rem;
+            transition: opacity var(--transition-normal);
+        }
+
+        .flash-close:hover {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="{{ url_for('home.index') }}" class="logo">
+                <i class="fas fa-shield-alt"></i>
+                <span>AutoGuardian</span>
+            </a>
+            <div class="nav-links">
+                <a href="{{ url_for('home.index') }}" class="nav-link">
+                    <i class="fas fa-home"></i> Home
+                </a>
+                <a href="{{ url_for('home.about') }}" class="nav-link">
+                    <i class="fas fa-info-circle"></i> About
+                </a>
+                <a href="{{ url_for('home.support') }}" class="nav-support">
+                    <i class="fas fa-headset"></i> Support
+                </a>
+                
+                <!-- Language Selector -->
+                <div class="language-selector">
+                    <button class="lang-btn" id="langToggle">
+                        <i class="fas fa-globe"></i>
+                        <span>EN</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="lang-dropdown" id="langDropdown">
+                        <a href="#" class="lang-option" data-lang="en">
+                            <i class="fas fa-language"></i> English
+                        </a>
+                        <a href="#" class="lang-option" data-lang="fr">
+                            <i class="fas fa-language"></i> Français
+                        </a>
+                        <a href="#" class="lang-option" data-lang="es">
+                            <i class="fas fa-language"></i> Español
+                        </a>
+                        <a href="#" class="lang-option" data-lang="ar">
+                            <i class="fas fa-language"></i> العربية
+                        </a>
+                    </div>
+                </div>
+                
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('dashboard.dashboard') }}" class="nav-dashboard">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                    
+                    <!-- User Profile Dropdown -->
+                    <div class="user-dropdown">
+                        <button class="user-profile-btn">
+                            <i class="fas fa-user-circle"></i>
+                            <span class="username">{{ current_user.name.split(' ')[0] }}</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="user-dropdown-content">
+                            <a href="{{ url_for('profile.profile') }}">
+                                <i class="fas fa-user"></i> Profile
+                            </a>
+                            <a href="{{ url_for('home.settings') }}">
+                                <i class="fas fa-cog"></i> Settings
+                            </a>
+                            <a href="{{ url_for('auth.logout') }}" class="logout-btn">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </a>
+                        </div>
+                    </div>
+                    
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="nav-btn">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </a>
+                    <a href="{{ url_for('auth.register') }}" class="btn-register">
+                        <i class="fas fa-user-plus"></i> Register
+                    </a>
+                {% endif %}
+            </div>
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="{{ url_for('home.index') }}">
+            <i class="fas fa-home"></i> Home
+        </a>
+        <a href="{{ url_for('home.about') }}">
+            <i class="fas fa-info-circle"></i> About
+        </a>
+        <a href="{{ url_for('home.support') }}">
+            <i class="fas fa-headset"></i> Support
+        </a>
+        
+        {% if current_user.is_authenticated %}
+            <a href="{{ url_for('dashboard.dashboard') }}">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            <a href="{{ url_for('profile.profile') }}">
+                <i class="fas fa-user-circle"></i> Profile
+            </a>
+            <a href="{{ url_for('auth.logout') }}">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        {% else %}
+            <a href="{{ url_for('auth.login') }}">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </a>
+            <a href="{{ url_for('auth.register') }}">
+                <i class="fas fa-user-plus"></i> Register
+            </a>
+        {% endif %}
+        
+        <!-- Mobile Language Selector -->
+        <div class="mobile-lang-selector">
+            <select class="lang-select" id="mobileLangSelect">
+                <option value="en">English</option>
+                <option value="fr">Français</option>
+                <option value="es">Español</option>
+                <option value="ar">العربية</option>
+            </select>
+        </div>
+    </div>
+
+    <main id="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3><i class="fas fa-shield-alt"></i> AutoGuardian</h3>
+                    <p>Enterprise-grade cloud security monitoring for modern infrastructures.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <a href="{{ url_for('home.index') }}">Home</a>
+                    <a href="{{ url_for('home.about') }}">About</a>
+                    {% if not current_user.is_authenticated %}
+                        <a href="{{ url_for('auth.login') }}">Login</a>
+                        <a href="{{ url_for('auth.register') }}">Register</a>
+                    {% endif %}
+                </div>
+                <div class="footer-section">
+                    <h4>Cloud Types</h4>
+                    <span>Private Cloud</span>
+                    <span>Public Cloud</span>
+                    <span>Hybrid Cloud</span>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <p><i class="fas fa-envelope"></i> support@autoguardian.com</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                        <a href="https://github.com/AsmaaBensair"><i class="fab fa-github"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 AutoGuardian Cloud Security. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Language data for translation
+        const translations = {
+            en: {
+                home: "Home",
+                about: "About",
+                support: "Support",
+                dashboard: "Dashboard",
+                login: "Login",
+                register: "Register",
+                profile: "Profile",
+                settings: "Settings",
+                logout: "Logout",
+                language: "Language",
+                english: "English",
+                french: "Français",
+                spanish: "Español",
+                arabic: "العربية",
+                footer: "Enterprise-grade cloud security monitoring for modern infrastructures.",
+                quickLinks: "Quick Links",
+                cloudTypes: "Cloud Types",
+                contact: "Contact",
+                rights: "All rights reserved."
+            },
+            fr: {
+                home: "Accueil",
+                about: "À Propos",
+                support: "Support",
+                dashboard: "Tableau de Bord",
+                login: "Connexion",
+                register: "S'inscrire",
+                profile: "Profil",
+                settings: "Paramètres",
+                logout: "Déconnexion",
+                language: "Langue",
+                english: "Anglais",
+                french: "Français",
+                spanish: "Espagnol",
+                arabic: "Arabe",
+                footer: "Surveillance de sécurité cloud de qualité entreprise pour infrastructures modernes.",
+                quickLinks: "Liens Rapides",
+                cloudTypes: "Types de Cloud",
+                contact: "Contact",
+                rights: "Tous droits réservés."
+            },
+            es: {
+                home: "Inicio",
+                about: "Acerca de",
+                support: "Soporte",
+                dashboard: "Panel",
+                login: "Iniciar Sesión",
+                register: "Registrarse",
+                profile: "Perfil",
+                settings: "Configuración",
+                logout: "Cerrar Sesión",
+                language: "Idioma",
+                english: "Inglés",
+                french: "Francés",
+                spanish: "Español",
+                arabic: "Árabe",
+                footer: "Monitoreo de seguridad en la nube de grado empresarial para infraestructuras modernas.",
+                quickLinks: "Enlaces Rápidos",
+                cloudTypes: "Tipos de Nube",
+                contact: "Contacto",
+                rights: "Todos los derechos reservados."
+            },
+            ar: {
+                home: "الرئيسية",
+                about: "حول",
+                support: "الدعم",
+                dashboard: "لوحة التحكم",
+                login: "تسجيل الدخول",
+                register: "تسجيل",
+                profile: "الملف الشخصي",
+                settings: "الإعدادات",
+                logout: "تسجيل الخروج",
+                language: "اللغة",
+                english: "الإنجليزية",
+                french: "الفرنسية",
+                spanish: "الإسبانية",
+                arabic: "العربية",
+                footer: "مراقبة أمان السحابة من مستوى المؤسسات للبنى التحتية الحديثة.",
+                quickLinks: "روابط سريعة",
+                cloudTypes: "أنواع السحابة",
+                contact: "اتصل بنا",
+                rights: "جميع الحقوق محفوظة."
+            }
+        };
+
+        // Current language
+        let currentLang = localStorage.getItem('lang') || 'en';
+
+        // Function to set language
+        function setLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('lang', lang);
+            updateUI();
+            
+            // Update language selector
+            const langSpan = document.querySelector('.lang-btn span');
+            if (langSpan) {
+                langSpan.textContent = lang.toUpperCase();
+            }
+            
+            // Update mobile language selector
+            const mobileLangSelect = document.getElementById('mobileLangSelect');
+            if (mobileLangSelect) {
+                mobileLangSelect.value = lang;
+            }
+            
+            // Close dropdowns
+            languageSelector.classList.remove('active');
+            userDropdown?.classList.remove('active');
+        }
+
+        // Function to update UI text
+        function updateUI() {
+            const trans = translations[currentLang];
+            
+            // Update navbar links
+            document.querySelectorAll('[data-translate]').forEach(element => {
+                const key = element.getAttribute('data-translate');
+                if (trans[key]) {
+                    if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
+                        element.placeholder = trans[key];
+                    } else if (element.hasAttribute('title')) {
+                        element.title = trans[key];
+                    } else {
+                        element.textContent = trans[key];
+                    }
+                }
+            });
+            
+            // Update direction for RTL languages
+            if (currentLang === 'ar') {
+                document.documentElement.dir = 'rtl';
+                document.documentElement.lang = 'ar';
+            } else {
+                document.documentElement.dir = 'ltr';
+                document.documentElement.lang = currentLang;
+            }
+        }
+
+        // Initialize language
+        document.addEventListener('DOMContentLoaded', function() {
+            setLanguage(currentLang);
+        });
+
+        // Mobile menu toggle
+        document.getElementById('menuToggle').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            mobileMenu.classList.toggle('active');
+            this.querySelector('i').classList.toggle('fa-bars');
+            this.querySelector('i').classList.toggle('fa-times');
+        });
+
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const mobileMenu = document.getElementById('mobileMenu');
+            const menuToggle = document.getElementById('menuToggle');
+            
+            if (!mobileMenu.contains(event.target) && !menuToggle.contains(event.target)) {
+                mobileMenu.classList.remove('active');
+                menuToggle.querySelector('i').classList.add('fa-bars');
+                menuToggle.querySelector('i').classList.remove('fa-times');
+            }
+        });
+
+        // Language dropdown toggle
+        const langToggle = document.getElementById('langToggle');
+        const langDropdown = document.getElementById('langDropdown');
+        const languageSelector = document.querySelector('.language-selector');
+
+        if (langToggle && langDropdown) {
+            langToggle.addEventListener('click', function(e) {
+                e.stopPropagation();
+                languageSelector.classList.toggle('active');
+            });
+
+            // Language selection
+            document.querySelectorAll('.lang-option').forEach(option => {
+                option.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const lang = this.dataset.lang;
+                    setLanguage(lang);
+                });
+            });
+
+            // Close language dropdown when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!languageSelector.contains(e.target)) {
+                    languageSelector.classList.remove('active');
+                }
+            });
+        }
+
+        // Mobile language selector
+        const mobileLangSelect = document.getElementById('mobileLangSelect');
+        if (mobileLangSelect) {
+            mobileLangSelect.addEventListener('change', function() {
+                setLanguage(this.value);
+            });
+        }
+
+        // User profile dropdown toggle
+        const userDropdown = document.querySelector('.user-dropdown');
+        const userProfileBtn = document.querySelector('.user-profile-btn');
+        const userDropdownContent = document.querySelector('.user-dropdown-content');
+
+        if (userDropdown && userProfileBtn && userDropdownContent) {
+            userProfileBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                userDropdown.classList.toggle('active');
+            });
+
+            // Close user dropdown when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!userDropdown.contains(e.target)) {
+                    userDropdown.classList.remove('active');
+                }
+            });
+        }
+
+        // Auto-hide flash messages after 5 seconds
+        setTimeout(() => {
+            const flashes = document.querySelectorAll('.flash');
+            flashes.forEach(flash => {
+                flash.style.opacity = '0';
+                setTimeout(() => flash.remove(), 300);
+            });
+        }, 5000);
+    </script>
+</body>
+</html>

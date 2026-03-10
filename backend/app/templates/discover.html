@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AutoGuardian - Cloud Discovery</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .header { background: #2c3e50; color: white; padding: 30px; border-radius: 10px; }
+        .scan-area { border: 2px dashed #3498db; padding: 40px; text-align: center; margin: 30px 0; border-radius: 10px; }
+        .btn { background: #e74c3c; color: white; padding: 15px 30px; text-decoration: none; border-radius: 5px; display: inline-block; margin: 10px; }
+        .btn:hover { background: #c0392b; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔍 Cloud Resource Discovery</h1>
+        <p>Scan your Azure resources for security analysis</p>
+    </div>
+    
+    <div class="scan-area">
+        <h2>Ready to Scan Azure Resources</h2>
+        <p>Click below to start the discovery process:</p>
+        <a href="#" class="btn" onclick="startScan()">🚀 START AZURE SCAN</a>
+        <a href="/dashboard" class="btn" style="background: #3498db;">← Back to Dashboard</a>
+    </div>
+    
+    <div id="results" style="display: none;">
+        <h3>✅ Scan Complete!</h3>
+        <p>4 resources found. <a href="/cloud/resources">View Resources</a></p>
+    </div>
+    
+    <script>
+        function startScan() {
+            alert('Scan started! (Demo mode)');
+            document.getElementById('results').style.display = 'block';
+            
+            // Simuler un scan
+            setTimeout(() => {
+                window.location.href = '/cloud/resources';
+            }, 2000);
+        }
+    </script>
+</body>
+</html>

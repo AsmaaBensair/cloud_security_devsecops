@@ -1,0 +1,1588 @@
+<!-- templates/cloud/azuresetup.html -->
+{% extends "base.html" %}
+
+{% block title %}Azure Setup - AutoGuardian SOC{% endblock %}
+
+{% block content %}
+<style>
+    /* Dragon Red SOC Theme Variables */
+    :root {
+        --dragon-red: #dc2626;
+        --dragon-red-dark: #b91c1c;
+        --dragon-red-light: #f87171;
+        --dragon-red-glow: rgba(220, 38, 38, 0.15);
+        --dragon-blood: #7f1d1d;
+        --dragon-scale: #1f2937;
+        --dragon-scale-dark: #111827;
+        --dragon-scale-light: #374151;
+        --dragon-smoke: #6b7280;
+        --dragon-smoke-light: #9ca3af;
+        --dragon-ash: #d1d5db;
+        --dragon-bone: #f3f4f6;
+        --dragon-fire: #f97316;
+        --dragon-gold: #fbbf24;
+        --dragon-emerald: #10b981;
+        --dragon-sapphire: #3b82f6;
+        --dragon-azure: #0078D4;
+        --dragon-azure-light: #50a6ff;
+        --dragon-azure-dark: #0050a4;
+        --dragon-azure-glow: rgba(0, 120, 212, 0.15);
+    }
+
+    /* Setup Container */
+    .setup-container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 0 1.5rem;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* Header */
+    .setup-header {
+        background: linear-gradient(135deg, rgba(17, 24, 39, 0.95), rgba(31, 41, 55, 0.95));
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        border: 1px solid var(--dragon-azure-glow);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .setup-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, var(--dragon-azure-glow) 0%, transparent 70%);
+        animation: pulse 10s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); opacity: 0.5; }
+        50% { transform: scale(1.1); opacity: 0.8; }
+    }
+
+    .header-content {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .azure-logo {
+        width: 100px;
+        height: 100px;
+        background: linear-gradient(135deg, var(--dragon-azure), var(--dragon-azure-light));
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3.5rem;
+        color: white;
+        box-shadow: 0 8px 25px var(--dragon-azure-glow);
+    }
+
+    .header-text h1 {
+        color: white;
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(135deg, var(--dragon-azure-light), var(--dragon-azure));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .header-text p {
+        color: var(--dragon-smoke-light);
+        font-size: 1.1rem;
+        line-height: 1.6;
+    }
+
+    .header-text i {
+        color: var(--dragon-azure);
+        margin-right: 0.5rem;
+    }
+
+    /* Progress Bar */
+    .setup-progress {
+        background: rgba(17, 24, 39, 0.95);
+        border: 1px solid rgba(0, 120, 212, 0.2);
+        border-radius: 16px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .progress-steps {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+        position: relative;
+    }
+
+    .progress-step {
+        flex: 1;
+        text-align: center;
+        position: relative;
+        z-index: 1;
+    }
+
+    .step-indicator {
+        width: 40px;
+        height: 40px;
+        background: rgba(0, 120, 212, 0.1);
+        border: 2px solid rgba(0, 120, 212, 0.3);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 0.5rem;
+        color: var(--dragon-azure);
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .progress-step.active .step-indicator {
+        background: var(--dragon-azure);
+        border-color: var(--dragon-azure);
+        color: white;
+        box-shadow: 0 0 20px var(--dragon-azure-glow);
+    }
+
+    .progress-step.completed .step-indicator {
+        background: var(--dragon-emerald);
+        border-color: var(--dragon-emerald);
+        color: white;
+    }
+
+    .step-label {
+        color: var(--dragon-smoke);
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .progress-step.active .step-label {
+        color: var(--dragon-azure);
+    }
+
+    .progress-bar {
+        height: 4px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 2px;
+        margin-top: 1rem;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--dragon-azure), var(--dragon-azure-light));
+        width: 0%;
+        transition: width 0.3s ease;
+    }
+
+    /* Main Setup Card */
+    .setup-card {
+        background: rgba(17, 24, 39, 0.95);
+        border: 1px solid rgba(0, 120, 212, 0.2);
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .card-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid rgba(0, 120, 212, 0.2);
+    }
+
+    .card-header i {
+        font-size: 2rem;
+        color: var(--dragon-azure);
+    }
+
+    .card-header h2 {
+        color: white;
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .card-header p {
+        color: var(--dragon-smoke-light);
+        margin: 0.25rem 0 0 0;
+    }
+
+    /* Form Sections */
+    .form-section {
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 16px;
+        border: 1px solid rgba(0, 120, 212, 0.1);
+    }
+
+    .section-title {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: white;
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+    }
+
+    .section-title i {
+        color: var(--dragon-azure);
+    }
+
+    /* Form Groups */
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--dragon-ash);
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+    }
+
+    .form-group label i {
+        color: var(--dragon-azure);
+        width: 18px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.875rem 1rem;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(0, 120, 212, 0.3);
+        border-radius: 10px;
+        color: white;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        font-family: 'Monaco', 'Menlo', monospace;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--dragon-azure);
+        box-shadow: 0 0 0 3px var(--dragon-azure-glow);
+        background: rgba(0, 0, 0, 0.4);
+    }
+
+    .form-control::placeholder {
+        color: var(--dragon-smoke);
+        font-family: 'Inter', sans-serif;
+    }
+
+    .form-hint {
+        color: var(--dragon-smoke);
+        font-size: 0.85rem;
+        margin-top: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .form-hint i {
+        color: var(--dragon-azure);
+        font-size: 0.8rem;
+    }
+
+    .form-hint a {
+        color: var(--dragon-azure);
+        text-decoration: none;
+    }
+
+    .form-hint a:hover {
+        text-decoration: underline;
+    }
+
+    /* Location Selection */
+    .location-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+
+    .location-option {
+        position: relative;
+    }
+
+    .location-option input[type="checkbox"] {
+        position: absolute;
+        opacity: 0;
+    }
+
+    .location-option label {
+        display: flex;
+        flex-direction: column;
+        padding: 1rem;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(0, 120, 212, 0.2);
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .location-option input[type="checkbox"]:checked + label {
+        border-color: var(--dragon-azure);
+        background: rgba(0, 120, 212, 0.1);
+        box-shadow: 0 0 20px var(--dragon-azure-glow);
+    }
+
+    .location-option label:hover {
+        border-color: var(--dragon-azure);
+        transform: translateY(-2px);
+    }
+
+    .location-name {
+        color: white;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+
+    .location-value {
+        color: var(--dragon-smoke);
+        font-size: 0.85rem;
+        font-family: monospace;
+    }
+
+    .select-all {
+        margin-bottom: 1rem;
+        padding: 0.75rem;
+        background: rgba(0, 120, 212, 0.1);
+        border: 1px solid rgba(0, 120, 212, 0.3);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .select-all:hover {
+        background: rgba(0, 120, 212, 0.2);
+    }
+
+    .select-all i {
+        color: var(--dragon-azure);
+    }
+
+    .select-all span {
+        color: white;
+        font-weight: 500;
+    }
+
+    /* Permissions Info */
+    .permissions-card {
+        background: rgba(0, 120, 212, 0.1);
+        border: 1px solid rgba(0, 120, 212, 0.3);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-top: 1.5rem;
+    }
+
+    .permissions-title {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--dragon-azure);
+        font-weight: 600;
+        margin-bottom: 1rem;
+    }
+
+    .permissions-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 1rem;
+    }
+
+    .permission-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: var(--dragon-ash);
+    }
+
+    .permission-item i {
+        color: var(--dragon-emerald);
+        font-size: 0.9rem;
+    }
+
+    /* Test Connection Button */
+    .test-connection {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 1.5rem;
+        background: rgba(0, 120, 212, 0.1);
+        border: 1px solid rgba(0, 120, 212, 0.3);
+        border-radius: 10px;
+        color: var(--dragon-azure);
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 1rem;
+    }
+
+    .test-connection:hover {
+        background: rgba(0, 120, 212, 0.2);
+        transform: translateY(-2px);
+    }
+
+    .test-connection i {
+        font-size: 1.1rem;
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        justify-content: flex-end;
+    }
+
+    .btn {
+        padding: 1rem 2rem;
+        border-radius: 12px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        border: none;
+        font-size: 1rem;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--dragon-azure), var(--dragon-azure-dark));
+        color: white;
+        box-shadow: 0 8px 25px var(--dragon-azure-glow);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 35px rgba(0, 120, 212, 0.4);
+    }
+
+    .btn-secondary {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(0, 120, 212, 0.3);
+        color: white;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+        background: rgba(0, 120, 212, 0.2);
+        transform: translateY(-2px);
+    }
+
+    .btn-success {
+        background: rgba(16, 185, 129, 0.2);
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        color: var(--dragon-emerald);
+    }
+
+    .btn-success:hover:not(:disabled) {
+        background: rgba(16, 185, 129, 0.3);
+        transform: translateY(-2px);
+    }
+
+    .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    /* Info Cards */
+    .info-card {
+        background: rgba(17, 24, 39, 0.95);
+        border: 1px solid rgba(0, 120, 212, 0.2);
+        border-radius: 16px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .info-card h3 {
+        color: white;
+        font-size: 1.1rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .info-card h3 i {
+        color: var(--dragon-azure);
+    }
+
+    .info-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .info-list li {
+        color: var(--dragon-ash);
+        padding: 0.5rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .info-list li:last-child {
+        border-bottom: none;
+    }
+
+    .info-list i {
+        color: var(--dragon-azure);
+        width: 20px;
+    }
+
+    .info-list .text-success {
+        color: var(--dragon-emerald);
+    }
+
+    .info-list .text-warning {
+        color: var(--dragon-fire);
+    }
+
+    /* Steps Guide */
+    .steps-guide {
+        counter-reset: step;
+        list-style: none;
+        padding: 0;
+    }
+
+    .steps-guide li {
+        counter-increment: step;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 10px;
+        margin-bottom: 1rem;
+        color: var(--dragon-ash);
+    }
+
+    .steps-guide li::before {
+        content: counter(step);
+        width: 30px;
+        height: 30px;
+        background: var(--dragon-azure);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        flex-shrink: 0;
+    }
+
+    /* Alert Messages */
+    .alert {
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        border: 1px solid transparent;
+    }
+
+    .alert-success {
+        background: rgba(16, 185, 129, 0.1);
+        border-color: rgba(16, 185, 129, 0.2);
+        color: var(--dragon-emerald);
+    }
+
+    .alert-danger {
+        background: rgba(220, 38, 38, 0.1);
+        border-color: rgba(220, 38, 38, 0.2);
+        color: var(--dragon-red);
+    }
+
+    .alert-warning {
+        background: rgba(245, 158, 11, 0.1);
+        border-color: rgba(245, 158, 11, 0.2);
+        color: var(--dragon-gold);
+    }
+
+    .alert-info {
+        background: rgba(0, 120, 212, 0.1);
+        border-color: rgba(0, 120, 212, 0.2);
+        color: var(--dragon-azure);
+    }
+
+    .alert i {
+        font-size: 1.25rem;
+    }
+
+    /* Loading Spinner */
+    .spinner {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top-color: var(--dragon-azure);
+        animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    /* Tooltip */
+    .tooltip {
+        position: relative;
+        display: inline-block;
+    }
+
+    .tooltip .tooltip-text {
+        visibility: hidden;
+        background: var(--dragon-scale);
+        color: white;
+        text-align: center;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        position: absolute;
+        z-index: 1;
+        bottom: 125%;
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+        border: 1px solid rgba(0, 120, 212, 0.3);
+        font-size: 0.85rem;
+    }
+
+    .tooltip:hover .tooltip-text {
+        visibility: visible;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .header-content {
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .location-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .permissions-list {
+            grid-template-columns: 1fr;
+        }
+        
+        .progress-steps {
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .progress-step {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .step-indicator {
+            margin: 0;
+        }
+    }
+</style>
+
+<div class="setup-container">
+    <!-- Header -->
+    <div class="setup-header">
+        <div class="header-content">
+            <div class="azure-logo">
+                <i class="fab fa-microsoft"></i>
+            </div>
+            <div class="header-text">
+                <h1>Configure Azure Connection</h1>
+                <p><i class="fas fa-info-circle"></i> Connect your Azure subscription to start monitoring your cloud resources</p>
+                <p><i class="fas fa-shield-alt"></i> All credentials are encrypted before storage</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <i class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'danger' %}exclamation-circle{% elif category == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Progress Bar -->
+    <div class="setup-progress">
+        <div class="progress-steps">
+            <div class="progress-step {% if step >= 1 %}active{% endif %} {% if step > 1 %}completed{% endif %}">
+                <div class="step-indicator">1</div>
+                <div class="step-label">Credentials</div>
+            </div>
+            <div class="progress-step {% if step >= 2 %}active{% endif %} {% if step > 2 %}completed{% endif %}">
+                <div class="step-indicator">2</div>
+                <div class="step-label">Locations</div>
+            </div>
+            <div class="progress-step {% if step >= 3 %}active{% endif %} {% if step > 3 %}completed{% endif %}">
+                <div class="step-indicator">3</div>
+                <div class="step-label">Permissions</div>
+            </div>
+            <div class="progress-step {% if step >= 4 %}active{% endif %}">
+                <div class="step-indicator">4</div>
+                <div class="step-label">Complete</div>
+            </div>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: {{ (step / 4) * 100 }}%"></div>
+        </div>
+    </div>
+
+    <!-- Main Setup Card -->
+    <div class="setup-card">
+        <div class="card-header">
+            <i class="fas fa-key"></i>
+            <div>
+                <h2>Azure Credentials Configuration</h2>
+                <p>Enter your Azure subscription details to establish connection</p>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('cloud.setup_azure') }}" id="azureSetupForm">
+            {{ form.hidden_tag() }}
+
+            <!-- Step 1: Credentials -->
+            <div class="form-section" id="step1">
+                <div class="section-title">
+                    <i class="fas fa-key"></i>
+                    <span>Step 1: Azure Credentials</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="account_name">
+                        <i class="fas fa-tag"></i> Account Name
+                    </label>
+                    <input type="text" class="form-control" id="account_name" name="account_name" 
+                           value="{{ config.account_name if config else 'Azure Account' }}" 
+                           placeholder="e.g., Production Azure Account">
+                    <div class="form-hint">
+                        <i class="fas fa-info-circle"></i> A friendly name to identify this Azure account
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="subscription_id">
+                            <i class="fas fa-id-card"></i> Subscription ID *
+                        </label>
+                        <input type="text" class="form-control" id="subscription_id" name="subscription_id" 
+                               value="{{ config.subscription_id if config else '' }}" 
+                               placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" required>
+                        <div class="form-hint">
+                            <i class="fas fa-info-circle"></i> Found in Azure Portal > Subscriptions
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tenant_id">
+                            <i class="fas fa-building"></i> Tenant ID *
+                        </label>
+                        <input type="text" class="form-control" id="tenant_id" name="tenant_id" 
+                               value="{{ config.tenant_id if config else '' }}" 
+                               placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" required>
+                        <div class="form-hint">
+                            <i class="fas fa-info-circle"></i> Found in Azure Portal > Azure Active Directory
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="client_id">
+                            <i class="fas fa-user"></i> Client ID *
+                        </label>
+                        <input type="text" class="form-control" id="client_id" name="client_id" 
+                               value="{{ config.client_id if config else '' }}" 
+                               placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" required>
+                        <div class="form-hint">
+                            <i class="fas fa-info-circle"></i> Application (client) ID from App Registration
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="client_secret">
+                            <i class="fas fa-lock"></i> Client Secret *
+                        </label>
+                        <div class="password-field">
+                            <input type="password" class="form-control" id="client_secret" name="client_secret" 
+                                   value="{{ config.client_secret if config else '' }}" 
+                                   placeholder="••••••••••••••••" required>
+                            <button type="button" class="btn-show-password" onclick="togglePassword('client_secret')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="form-hint">
+                            <i class="fas fa-info-circle"></i> Client secret from App Registration
+                            <a href="#" onclick="openModal('secretModal'); return false;" class="tooltip">
+                                <i class="fas fa-question-circle"></i>
+                                <span class="tooltip-text">How to create a client secret</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="test-connection" onclick="testAzureConnection()" id="testConnectionBtn">
+                    <i class="fas fa-plug"></i> Test Connection
+                </button>
+            </div>
+
+            <!-- Step 2: Location Selection -->
+            <div class="form-section" id="step2" style="display: none;">
+                <div class="section-title">
+                    <i class="fas fa-globe"></i>
+                    <span>Step 2: Select Azure Locations to Monitor</span>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="scanAllLocations" name="scan_all_locations" value="true" 
+                               {% if config and config.scan_all_locations %}checked{% endif %}>
+                        <span>Scan all Azure locations</span>
+                    </label>
+                    <div class="form-hint">
+                        <i class="fas fa-info-circle"></i> If unchecked, you can select specific locations below
+                    </div>
+                </div>
+
+                <div id="locationSelector" {% if config and config.scan_all_locations %}style="display: none;"{% endif %}>
+                    <div class="select-all" onclick="toggleAllLocations()">
+                        <i class="fas fa-check-square"></i>
+                        <span>Select All Locations</span>
+                    </div>
+
+                    <div class="location-grid">
+                        {% for location in available_locations %}
+                        <div class="location-option">
+                            <input type="checkbox" name="selected_locations" value="{{ location.value }}" 
+                                   id="loc_{{ location.value }}" 
+                                   {% if config and location.value in config.selected_locations %}checked{% endif %}>
+                            <label for="loc_{{ location.value }}">
+                                <span class="location-name">{{ location.label }}</span>
+                                <span class="location-value">{{ location.value }}</span>
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Permissions -->
+            <div class="form-section" id="step3" style="display: none;">
+                <div class="section-title">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>Step 3: Required Permissions</span>
+                </div>
+
+                <div class="permissions-card">
+                    <div class="permissions-title">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Your App Registration needs the following permissions:</span>
+                    </div>
+
+                    <div class="permissions-list">
+                        <div class="permission-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Reader role on the subscription</span>
+                        </div>
+                        <div class="permission-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Microsoft.Resources/subscriptions/read</span>
+                        </div>
+                        <div class="permission-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Microsoft.Compute/virtualMachines/read</span>
+                        </div>
+                        <div class="permission-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Microsoft.Storage/storageAccounts/read</span>
+                        </div>
+                        <div class="permission-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Microsoft.Network/virtualNetworks/read</span>
+                        </div>
+                        <div class="permission-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Microsoft.Sql/servers/databases/read</span>
+                        </div>
+                        <div class="permission-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Microsoft.ContainerService/managedClusters/read</span>
+                        </div>
+                        <div class="permission-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Microsoft.Web/sites/read</span>
+                        </div>
+                    </div>
+
+                    <div class="form-hint" style="margin-top: 1rem;">
+                        <i class="fas fa-info-circle"></i> 
+                        <a href="https://docs.microsoft.com/en-us/azure/role-based-access-control/overview" target="_blank">
+                            Learn more about Azure RBAC
+                        </a>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 1.5rem;">
+                    <label>
+                        <input type="checkbox" id="confirmPermissions" name="confirm_permissions" required>
+                        <span>I have assigned the required permissions to my App Registration</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Step 4: Complete -->
+            <div class="form-section" id="step4" style="display: none;">
+                <div class="section-title">
+                    <i class="fas fa-check-circle" style="color: var(--dragon-emerald);"></i>
+                    <span>Step 4: Complete Setup</span>
+                </div>
+
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i>
+                    <div>
+                        <strong>All steps completed!</strong>
+                        <p>Review your configuration below before saving.</p>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <h3><i class="fas fa-server"></i> Configuration Summary</h3>
+                    <ul class="info-list" id="configSummary">
+                        <!-- Will be filled by JavaScript -->
+                    </ul>
+                </div>
+
+                <div class="info-card">
+                    <h3><i class="fas fa-clock"></i> What happens next?</h3>
+                    <ul class="info-list">
+                        <li><i class="fas fa-check-circle text-success"></i> Your Azure connection will be tested</li>
+                        <li><i class="fas fa-check-circle text-success"></i> Resources will be discovered in selected locations</li>
+                        <li><i class="fas fa-check-circle text-success"></i> Security scans will start automatically</li>
+                        <li><i class="fas fa-check-circle text-success"></i> You'll be redirected to the dashboard</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="action-buttons">
+                <button type="button" class="btn btn-secondary" id="prevBtn" onclick="prevStep()" style="display: none;">
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button type="button" class="btn btn-primary" id="nextBtn" onclick="nextStep()">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+                <button type="submit" class="btn btn-success" id="submitBtn" style="display: none;">
+                    <i class="fas fa-save"></i> Save Configuration
+                </button>
+                <a href="{{ url_for('dashboard.dashboard') }}" class="btn btn-secondary" id="cancelBtn">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Right Column: Help & Information -->
+    <div class="info-sidebar">
+        <!-- Quick Steps -->
+        <div class="info-card">
+            <h3><i class="fas fa-list-ol"></i> Quick Setup Guide</h3>
+            <ol class="steps-guide">
+                <li>Create App Registration in Azure AD</li>
+                <li>Generate client secret</li>
+                <li>Assign Reader role to the app</li>
+                <li>Enter credentials here</li>
+                <li>Select locations to monitor</li>
+                <li>Save and start monitoring</li>
+            </ol>
+        </div>
+
+        <!-- Help Links -->
+        <div class="info-card">
+            <h3><i class="fas fa-question-circle"></i> Helpful Links</h3>
+            <ul class="info-list">
+                <li>
+                    <i class="fas fa-external-link-alt"></i>
+                    <a href="https://portal.azure.com/#view/Microsoft_AAD_IAM/ActiveDirectoryMenuBlade/~/RegisteredApps" target="_blank" style="color: var(--dragon-azure);">
+                        Azure App Registrations
+                    </a>
+                </li>
+                <li>
+                    <i class="fas fa-external-link-alt"></i>
+                    <a href="https://portal.azure.com/#view/Microsoft_Azure_Subscription/SubscriptionsBlade" target="_blank" style="color: var(--dragon-azure);">
+                        Azure Subscriptions
+                    </a>
+                </li>
+                <li>
+                    <i class="fas fa-external-link-alt"></i>
+                    <a href="https://docs.microsoft.com/en-us/azure/role-based-access-control/role-assignments-portal" target="_blank" style="color: var(--dragon-azure);">
+                        Assign RBAC roles
+                    </a>
+                </li>
+                <li>
+                    <i class="fas fa-external-link-alt"></i>
+                    <a href="https://docs.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits" target="_blank" style="color: var(--dragon-azure);">
+                        Service limits
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Security Note -->
+        <div class="info-card">
+            <h3><i class="fas fa-shield-alt"></i> Security Note</h3>
+            <p style="color: var(--dragon-ash); line-height: 1.6;">
+                Your credentials are encrypted using industry-standard AES-256 encryption before being stored in our database. 
+                We never store secrets in plain text and all API calls are made over TLS 1.3.
+            </p>
+            <div class="form-hint" style="margin-top: 1rem;">
+                <i class="fas fa-check-circle text-success"></i> SOC 2 Type II compliant
+            </div>
+            <div class="form-hint">
+                <i class="fas fa-check-circle text-success"></i> GDPR compliant
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Client Secret Creation Modal -->
+<div class="modal" id="secretModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-key"></i> How to Create a Client Secret</h3>
+            <button class="modal-close" onclick="closeModal('secretModal')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <ol class="steps-guide" style="counter-reset: step; color: var(--dragon-ash);">
+                <li>Go to <a href="https://portal.azure.com/#view/Microsoft_AAD_IAM/ActiveDirectoryMenuBlade/~/RegisteredApps" target="_blank">Azure App Registrations</a></li>
+                <li>Select your application or create a new one</li>
+                <li>Click on "Certificates & secrets" in the left menu</li>
+                <li>Click "New client secret"</li>
+                <li>Add a description and select expiration (recommended: 12 months)</li>
+                <li>Click "Add"</li>
+                <li><strong>Copy the secret value immediately</strong> - it won't be shown again</li>
+            </ol>
+            <div class="alert alert-warning" style="margin-top: 1rem;">
+                <i class="fas fa-exclamation-triangle"></i>
+                Make sure to copy the secret value now. You won't be able to see it again!
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-primary" onclick="closeModal('secretModal')">Got it</button>
+        </div>
+    </div>
+</div>
+
+<script>
+/* ==============================
+   GLOBAL CONFIG
+============================== */
+let currentStep = 1;
+const totalSteps = 4;
+
+
+/* ==============================
+   PASSWORD VISIBILITY
+============================== */
+function togglePassword(fieldId) {
+    const field = document.getElementById(fieldId);
+    const button = field.nextElementSibling;
+    const icon = button.querySelector('i');
+
+    if (field.type === 'password') {
+        field.type = 'text';
+        icon.className = 'fas fa-eye-slash';
+    } else {
+        field.type = 'password';
+        icon.className = 'fas fa-eye';
+    }
+}
+
+
+/* ==============================
+   STEP NAVIGATION
+============================== */
+function nextStep() {
+    if (currentStep >= totalSteps) return;
+
+    if (!validateStep(currentStep)) return;
+
+    document.getElementById(`step${currentStep}`).style.display = 'none';
+
+    currentStep++;
+    document.getElementById(`step${currentStep}`).style.display = 'block';
+
+    updateNavigation();
+    updateProgress();
+
+    if (currentStep === 4) updateSummary();
+}
+
+function prevStep() {
+    if (currentStep <= 1) return;
+
+    document.getElementById(`step${currentStep}`).style.display = 'none';
+
+    currentStep--;
+    document.getElementById(`step${currentStep}`).style.display = 'block';
+
+    updateNavigation();
+    updateProgress();
+}
+
+
+/* ==============================
+   STEP VALIDATION
+============================== */
+function validateStep(step) {
+
+    switch (step) {
+
+        case 1:
+            const subId = document.getElementById('subscription_id').value.trim();
+            const tenantId = document.getElementById('tenant_id').value.trim();
+            const clientId = document.getElementById('client_id').value.trim();
+            const clientSecret = document.getElementById('client_secret').value.trim();
+
+            if (!subId || !tenantId || !clientId || !clientSecret) {
+                alert('Please fill in all required fields');
+                return false;
+            }
+
+            // Azure UUID validation
+            const uuidRegex =
+                /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+            if (!uuidRegex.test(subId) ||
+                !uuidRegex.test(tenantId) ||
+                !uuidRegex.test(clientId)) {
+
+                alert('Invalid Azure UUID format');
+                return false;
+            }
+
+            return true;
+
+        case 3:
+            const confirmPerms =
+                document.getElementById('confirmPermissions').checked;
+
+            if (!confirmPerms) {
+                alert('Please confirm required permissions');
+                return false;
+            }
+            return true;
+
+        default:
+            return true;
+    }
+}
+
+
+/* ==============================
+   NAVIGATION UI
+============================== */
+function updateNavigation() {
+
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const submitBtn = document.getElementById('submitBtn');
+
+    prevBtn.style.display = currentStep > 1 ? 'inline-flex' : 'none';
+
+    if (currentStep === totalSteps) {
+        nextBtn.style.display = 'none';
+        submitBtn.style.display = 'inline-flex';
+    } else {
+        nextBtn.style.display = 'inline-flex';
+        submitBtn.style.display = 'none';
+    }
+}
+
+
+/* ==============================
+   PROGRESS BAR
+============================== */
+function updateProgress() {
+
+    const progressFill = document.querySelector('.progress-fill');
+    progressFill.style.width =
+        (currentStep / totalSteps) * 100 + '%';
+
+    document.querySelectorAll('.progress-step')
+        .forEach((step, index) => {
+
+            const stepNum = index + 1;
+            step.classList.remove('active', 'completed');
+
+            if (stepNum === currentStep)
+                step.classList.add('active');
+            else if (stepNum < currentStep)
+                step.classList.add('completed');
+        });
+}
+
+
+/* ==============================
+   AZURE CONNECTION TEST
+============================== */
+function testAzureConnection() {
+
+    const btn = document.getElementById('testConnectionBtn');
+    const originalText = btn.innerHTML;
+
+    btn.innerHTML =
+        '<i class="fas fa-spinner fa-spin"></i> Testing...';
+    btn.disabled = true;
+
+    const data = {
+        subscription_id: document.getElementById('subscription_id').value,
+        tenant_id: document.getElementById('tenant_id').value,
+        client_id: document.getElementById('client_id').value,
+        client_secret: document.getElementById('client_secret').value
+    };
+
+    fetch('{{ url_for("cloud.test_azure_connection") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token() }}'
+        },
+        body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success)
+            showNotification('Connection successful!', 'success');
+        else
+            showNotification('Connection failed: ' + data.error, 'error');
+    })
+    .catch(() =>
+        showNotification('Error testing connection', 'error')
+    )
+    .finally(() => {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+    });
+}
+
+
+/* ==============================
+   LOCATION SELECTOR
+============================== */
+function toggleAllLocations() {
+    const checkboxes =
+        document.querySelectorAll('input[name="selected_locations"]');
+
+    const allChecked =
+        Array.from(checkboxes).every(cb => cb.checked);
+
+    checkboxes.forEach(cb => cb.checked = !allChecked);
+}
+
+
+/* ==============================
+   SUMMARY
+============================== */
+function updateSummary() {
+
+    const summary = document.getElementById('configSummary');
+
+    const accountName =
+        document.getElementById('account_name').value || 'Azure Account';
+
+    const subId =
+        document.getElementById('subscription_id').value;
+
+    const tenantId =
+        document.getElementById('tenant_id').value;
+
+    summary.innerHTML = `
+        <li><strong>Account:</strong> ${accountName}</li>
+        <li><strong>Subscription:</strong> ${subId}</li>
+        <li><strong>Tenant:</strong> ${tenantId}</li>
+    `;
+}
+
+
+/* ==============================
+   NOTIFICATIONS
+============================== */
+function showNotification(message, type) {
+
+    const toast = document.createElement('div');
+    toast.className = `alert alert-${type}`;
+    toast.innerHTML = message;
+
+    let container = document.querySelector('.flash-messages');
+
+    if (!container) {
+        container = document.createElement('div');
+        container.className = 'flash-messages';
+        document.body.prepend(container);
+    }
+
+    container.appendChild(toast);
+
+    setTimeout(() => toast.remove(), 5000);
+}
+
+
+/* ==============================
+   UUID FORMATTER (AZURE FIX)
+============================== */
+function formatUUID(value) {
+
+    value = value.replace(/[^0-9a-f]/gi, "").substring(0, 32);
+
+    const parts = [];
+
+    if (value.length > 0)  parts.push(value.substring(0,8));
+    if (value.length > 8)  parts.push(value.substring(8,12));
+    if (value.length > 12) parts.push(value.substring(12,16));
+    if (value.length > 16) parts.push(value.substring(16,20));
+    if (value.length > 20) parts.push(value.substring(20,32));
+
+    return parts.join("-");
+}
+
+
+/* ==============================
+   INIT
+============================== */
+document.addEventListener('DOMContentLoaded', () => {
+
+    // hide steps
+    for (let i = 2; i <= totalSteps; i++) {
+        document.getElementById(`step${i}`).style.display = 'none';
+    }
+
+    updateNavigation();
+    updateProgress();
+
+    // UUID auto-format
+    ["subscription_id","tenant_id","client_id"].forEach(id => {
+
+        const field = document.getElementById(id);
+        if (!field) return;
+
+        field.addEventListener("input", e => {
+            const cursor = e.target.selectionStart;
+            e.target.value = formatUUID(e.target.value);
+            e.target.setSelectionRange(cursor, cursor);
+        });
+    });
+
+});
+</script>
+    
+
+<style>
+    /* Additional styles for password field */
+    .password-field {
+        position: relative;
+    }
+
+    .btn-show-password {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: var(--dragon-smoke);
+        cursor: pointer;
+        padding: 4px;
+        transition: color 0.3s ease;
+        height: 24px;
+        width: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-show-password:hover {
+        color: white;
+    }
+
+    /* Modal styles */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(5px);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+    }
+
+    .modal.active {
+        display: flex;
+    }
+
+    .modal-content {
+        background: linear-gradient(135deg, rgba(17, 24, 39, 0.98), rgba(31, 41, 55, 0.98));
+        border: 1px solid rgba(0, 120, 212, 0.3);
+        border-radius: 16px;
+        width: 100%;
+        max-width: 600px;
+        max-height: 90vh;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .modal-header h3 {
+        color: white;
+        font-size: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin: 0;
+    }
+
+    .modal-header h3 i {
+        color: var(--dragon-azure);
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        color: var(--dragon-smoke);
+        font-size: 1.25rem;
+        cursor: pointer;
+        transition: color 0.3s ease;
+    }
+
+    .modal-close:hover {
+        color: white;
+    }
+
+    .modal-body {
+        padding: 1.5rem;
+        overflow-y: auto;
+    }
+
+    .modal-footer {
+        padding: 1.5rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    /* Info sidebar */
+    .info-sidebar {
+        margin-top: 2rem;
+    }
+
+    @media (min-width: 992px) {
+        .setup-container {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 2rem;
+        }
+        
+        .info-sidebar {
+            margin-top: 0;
+        }
+    }
+
+    /* Text colors */
+    .text-success {
+        color: var(--dragon-emerald);
+    }
+
+    .text-warning {
+        color: var(--dragon-fire);
+    }
+
+    .text-azure {
+        color: var(--dragon-azure);
+    }
+
+    /* Links */
+    a {
+        color: var(--dragon-azure);
+        text-decoration: none;
+    }
+
+    a:hover {
+        text-decoration: underline;
+    }
+
+    /* Form validation */
+    .form-control:invalid {
+        border-color: var(--dragon-red);
+    }
+
+    .form-control:invalid:focus {
+        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+    }
+</style>
+{% endblock %}

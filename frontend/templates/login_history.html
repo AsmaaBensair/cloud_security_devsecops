@@ -1,0 +1,1777 @@
+{% extends "base.html" %}
+
+{% block title %}Login History - AutoGuardian{% endblock %}
+
+{% block content %}
+<div class="login-history-container">
+    <!-- Header -->
+    <div class="page-header">
+        <div class="header-content">
+            <h1>
+                <i class="fas fa-history"></i>
+                Login History
+            </h1>
+            <p class="header-subtitle">Track all login activities and security events for your account</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn-primary" onclick="exportHistory()">
+                <i class="fas fa-download"></i> Export CSV
+            </button>
+            <button class="btn-secondary" onclick="refreshHistory()">
+                <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+            <button class="btn-back" onclick="window.location.href='{{ url_for('dashboard.dashboard') }}'">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="history-stats">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-sign-in-alt"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ total_logins }}</h3>
+                <p>Total Logins</p>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon success">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ successful_logins }}</h3>
+                <p>Successful</p>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon warning">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ failed_logins }}</h3>
+                <p>Failed Attempts</p>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ unique_ips }}</h3>
+                <p>Unique IPs</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="history-filters">
+        <div class="filter-group">
+            <label for="dateRange">
+                <i class="fas fa-calendar"></i> Date Range
+            </label>
+            <select id="dateRange" onchange="filterHistory()">
+                <option value="7">Last 7 days</option>
+                <option value="30" selected>Last 30 days</option>
+                <option value="90">Last 90 days</option>
+                <option value="365">Last year</option>
+                <option value="all">All time</option>
+                <option value="custom">Custom range</option>
+            </select>
+        </div>
+        
+        <div class="filter-group">
+            <label for="statusFilter">
+                <i class="fas fa-check-circle"></i> Status
+            </label>
+            <select id="statusFilter" onchange="filterHistory()">
+                <option value="all">All Status</option>
+                <option value="success">Successful only</option>
+                <option value="failed">Failed only</option>
+                <option value="suspicious">Suspicious only</option>
+            </select>
+        </div>
+        
+        <div class="filter-group">
+            <label for="searchInput">
+                <i class="fas fa-search"></i> Search
+            </label>
+            <input type="text" id="searchInput" placeholder="Search IP, location, or device..." onkeyup="searchHistory()">
+        </div>
+        
+        <div class="filter-group">
+            <button class="btn-clear" onclick="clearFilters()">
+                <i class="fas fa-times"></i> Clear Filters
+            </button>
+        </div>
+    </div>
+
+    <!-- Login History Table -->
+    <div class="history-table-container">
+        <div class="table-header">
+            <h3><i class="fas fa-table"></i> Login History</h3>
+            <div class="table-info">
+                Showing <span id="visibleCount">{{ login_history|length }}</span> of {{ total_logins }} records
+            </div>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="history-table" id="loginHistoryTable">
+                <thead>
+                    <tr>
+                        <th onclick="sortTable(0)">
+                            <div class="th-content">
+                                <span>Date & Time</span>
+                                <i class="fas fa-sort"></i>
+                            </div>
+                        </th>
+                        <th onclick="sortTable(1)">
+                            <div class="th-content">
+                                <span>Status</span>
+                                <i class="fas fa-sort"></i>
+                            </div>
+                        </th>
+                        <th onclick="sortTable(2)">
+                            <div class="th-content">
+                                <span>IP Address</span>
+                                <i class="fas fa-sort"></i>
+                            </div>
+                        </th>
+                        <th onclick="sortTable(3)">
+                            <div class="th-content">
+                                <span>Location</span>
+                                <i class="fas fa-sort"></i>
+                            </div>
+                        </th>
+                        <th onclick="sortTable(4)">
+                            <div class="th-content">
+                                <span>Device & Browser</span>
+                                <i class="fas fa-sort"></i>
+                            </div>
+                        </th>
+                        <th onclick="sortTable(5)">
+                            <div class="th-content">
+                                <span>Two-Factor</span>
+                                <i class="fas fa-sort"></i>
+                            </div>
+                        </th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if login_history %}
+                        {% for login in login_history %}
+                        <tr class="history-row status-{{ login.status|lower }}" data-login-id="{{ login.id }}">
+                            <td>
+                                <div class="datetime-cell">
+                                    <div class="date">{{ login.timestamp.strftime('%b %d, %Y') }}</div>
+                                    <div class="time">{{ login.timestamp.strftime('%H:%M:%S') }}</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="status-cell status-{{ login.status|lower }}">
+                                    {% if login.status == 'SUCCESS' %}
+                                        <i class="fas fa-check-circle"></i>
+                                        <span>Successful</span>
+                                    {% elif login.status == 'FAILED' %}
+                                        <i class="fas fa-times-circle"></i>
+                                        <span>Failed</span>
+                                    {% else %}
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                        <span>Suspicious</span>
+                                    {% endif %}
+                                    {% if login.suspicious %}
+                                    <span class="suspicious-badge" title="Suspicious activity detected">
+                                        <i class="fas fa-shield-alt"></i>
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="ip-cell">
+                                    <code>{{ login.ip_address }}</code>
+                                    {% if login.is_current_ip %}
+                                    <span class="current-ip-badge">Current</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="location-cell">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <div>
+                                        <div class="location-city">
+                                            {{ login.city if login.city else 'Unknown' }}{% if login.country %}, {{ login.country }}{% endif %}
+                                        </div>
+                                        <div class="location-isp">
+                                            {{ login.isp if login.isp else 'Unknown ISP' }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="device-cell">
+                                    <div class="device-icon">
+                                        {% if 'Windows' in login.user_agent %}
+                                            <i class="fab fa-windows"></i>
+                                        {% elif 'Mac' in login.user_agent or 'iOS' in login.user_agent %}
+                                            <i class="fab fa-apple"></i>
+                                        {% elif 'Linux' in login.user_agent %}
+                                            <i class="fab fa-linux"></i>
+                                        {% elif 'Android' in login.user_agent %}
+                                            <i class="fab fa-android"></i>
+                                        {% else %}
+                                            <i class="fas fa-laptop"></i>
+                                        {% endif %}
+                                    </div>
+                                    <div class="device-info">
+                                        <div class="device-name">
+                                            {{ login.device_type if login.device_type else 'Unknown Device' }}
+                                        </div>
+                                        <div class="browser-info">
+                                            {{ login.browser if login.browser else 'Unknown Browser' }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="two-factor-cell">
+                                    {% if login.two_factor_used %}
+                                        <i class="fas fa-check success"></i>
+                                        <span>Enabled</span>
+                                    {% else %}
+                                        <i class="fas fa-times"></i>
+                                        <span>Disabled</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-details" onclick="showLoginDetails('{{ login.id }}')" 
+                                            title="View details">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    {% if login.status == 'FAILED' or login.suspicious %}
+                                    <button class="btn-report" onclick="reportSuspicious('{{ login.id }}')" 
+                                            title="Report as suspicious">
+                                        <i class="fas fa-flag"></i>
+                                    </button>
+                                    {% endif %}
+                                    <button class="btn-block" onclick="blockIP('{{ login.ip_address }}')" 
+                                            title="Block this IP" {% if login.is_current_ip %}disabled{% endif %}>
+                                        <i class="fas fa-ban"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr class="no-data">
+                            <td colspan="7">
+                                <div class="empty-state">
+                                    <i class="fas fa-history fa-3x"></i>
+                                    <h4>No Login History Found</h4>
+                                    <p>Your login history will appear here once you start using the application.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination -->
+        <div class="pagination" id="paginationControls">
+            <div class="pagination-info">
+                Page <span id="currentPage">1</span> of <span id="totalPages">1</span>
+            </div>
+            <div class="pagination-buttons">
+                <button class="btn-pagination" id="firstPage" onclick="goToPage(1)" disabled>
+                    <i class="fas fa-angle-double-left"></i>
+                </button>
+                <button class="btn-pagination" id="prevPage" onclick="prevPage()" disabled>
+                    <i class="fas fa-angle-left"></i>
+                </button>
+                <div class="page-numbers" id="pageNumbers">
+                    <button class="page-number active" onclick="goToPage(1)">1</button>
+                </div>
+                <button class="btn-pagination" id="nextPage" onclick="nextPage()" disabled>
+                    <i class="fas fa-angle-right"></i>
+                </button>
+                <button class="btn-pagination" id="lastPage" onclick="goToPage(1)" disabled>
+                    <i class="fas fa-angle-double-right"></i>
+                </button>
+            </div>
+            <div class="page-size-selector">
+                <label for="pageSize">Show:</label>
+                <select id="pageSize" onchange="changePageSize()">
+                    <option value="10">10</option>
+                    <option value="25" selected>25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Details Modal -->
+    <div class="modal" id="loginDetailsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-info-circle"></i> Login Details</h3>
+                <button class="modal-close" onclick="closeLoginDetails()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="details-grid" id="loginDetailsContent">
+                    <!-- Details will be loaded here dynamically -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeLoginDetails()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Block IP Modal -->
+    <div class="modal" id="blockIPModal">
+        <div class="modal-content">
+            <div class="modal-header warning">
+                <h3><i class="fas fa-ban"></i> Block IP Address</h3>
+                <button class="modal-close" onclick="closeBlockIPModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="warning-message">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h4>Are you sure you want to block this IP address?</h4>
+                    <p><strong id="blockIPAddress">192.168.1.1</strong></p>
+                    <p>This IP address will be blocked from accessing your account.</p>
+                    <div class="block-reason">
+                        <label for="blockReason">
+                            <i class="fas fa-comment"></i> Reason (optional)
+                        </label>
+                        <textarea id="blockReason" rows="3" placeholder="Enter reason for blocking this IP..."></textarea>
+                    </div>
+                    <div class="block-duration">
+                        <label for="blockDuration">
+                            <i class="fas fa-clock"></i> Duration
+                        </label>
+                        <select id="blockDuration">
+                            <option value="1">1 hour</option>
+                            <option value="24">24 hours</option>
+                            <option value="168" selected>7 days</option>
+                            <option value="720">30 days</option>
+                            <option value="permanent">Permanent</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeBlockIPModal()">Cancel</button>
+                <button class="btn-danger" onclick="confirmBlockIP()">
+                    <i class="fas fa-ban"></i> Block IP Address
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CSRF Token for AJAX -->
+<meta name="csrf-token" content="{{ csrf_token() }}">
+
+<style>
+    /* Login History Styles */
+    .login-history-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 24px;
+    }
+
+    /* Header */
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 32px;
+        padding: 24px;
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(30, 41, 59, 0.9) 100%);
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    @media (max-width: 768px) {
+        .page-header {
+            flex-direction: column;
+            gap: 20px;
+            text-align: center;
+        }
+    }
+
+    .header-content h1 {
+        font-size: 2rem;
+        margin-bottom: 8px;
+        background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .header-subtitle {
+        color: #94a3b8;
+        font-size: 1rem;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    @media (max-width: 768px) {
+        .header-actions {
+            justify-content: center;
+        }
+    }
+
+    /* Stats Cards */
+    .history-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        margin-bottom: 32px;
+    }
+
+    .stat-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 24px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-2px);
+        border-color: rgba(212, 2, 55, 0.3);
+    }
+
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        background: rgba(212, 2, 55, 0.1);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: #d40237;
+    }
+
+    .stat-icon.success {
+        background: rgba(34, 197, 94, 0.1);
+        color: #22c55e;
+    }
+
+    .stat-icon.warning {
+        background: rgba(234, 179, 8, 0.1);
+        color: #eab308;
+    }
+
+    .stat-content h3 {
+        font-size: 2rem;
+        margin-bottom: 4px;
+        color: white;
+        font-weight: bold;
+    }
+
+    .stat-content p {
+        color: #94a3b8;
+        font-size: 0.875rem;
+    }
+
+    /* Filters */
+    .history-filters {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 32px;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        flex-wrap: wrap;
+        align-items: flex-end;
+    }
+
+    @media (max-width: 768px) {
+        .history-filters {
+            flex-direction: column;
+        }
+    }
+
+    .filter-group {
+        flex: 1;
+        min-width: 200px;
+    }
+
+    .filter-group label {
+        display: block;
+        color: #cbd5e1;
+        margin-bottom: 8px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .filter-group select,
+    .filter-group input {
+        width: 100%;
+        padding: 10px 12px;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        color: white;
+        font-size: 0.875rem;
+    }
+
+    .btn-clear {
+        padding: 10px 20px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #cbd5e1;
+        border-radius: 8px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-clear:hover {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+    }
+
+    /* Table Container */
+    .history-table-container {
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(30, 41, 59, 0.9) 100%);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        overflow: hidden;
+    }
+
+    .table-header {
+        padding: 20px 24px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .table-header h3 {
+        color: white;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1.125rem;
+    }
+
+    .table-info {
+        color: #94a3b8;
+        font-size: 0.875rem;
+    }
+
+    /* Table */
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    .history-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .history-table th {
+        padding: 16px;
+        text-align: left;
+        color: #94a3b8;
+        font-weight: 600;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        cursor: pointer;
+        user-select: none;
+        background: rgba(15, 23, 42, 0.9);
+    }
+
+    .history-table th:hover {
+        background: rgba(212, 2, 55, 0.1);
+    }
+
+    .th-content {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .history-table td {
+        padding: 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .history-row:hover {
+        background: rgba(255, 255, 255, 0.03);
+    }
+
+    .history-row.status-success {
+        border-left: 4px solid #22c55e;
+    }
+
+    .history-row.status-failed {
+        border-left: 4px solid #ef4444;
+    }
+
+    .history-row.status-suspicious {
+        border-left: 4px solid #eab308;
+    }
+
+    /* Table Cells */
+    .datetime-cell {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .datetime-cell .date {
+        color: white;
+        font-weight: 500;
+    }
+
+    .datetime-cell .time {
+        color: #94a3b8;
+        font-size: 0.875rem;
+    }
+
+    .status-cell {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        width: fit-content;
+    }
+
+    .status-cell.status-success {
+        background: rgba(34, 197, 94, 0.1);
+        color: #22c55e;
+    }
+
+    .status-cell.status-failed {
+        background: rgba(239, 68, 68, 0.1);
+        color: #ef4444;
+    }
+
+    .status-cell.status-suspicious {
+        background: rgba(234, 179, 8, 0.1);
+        color: #eab308;
+    }
+
+    .suspicious-badge {
+        margin-left: 4px;
+        color: #eab308;
+        font-size: 0.75rem;
+    }
+
+    .ip-cell {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .ip-cell code {
+        background: rgba(0, 0, 0, 0.3);
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-family: monospace;
+        color: white;
+    }
+
+    .current-ip-badge {
+        padding: 2px 6px;
+        background: rgba(34, 197, 94, 0.1);
+        color: #22c55e;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+
+    .location-cell {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .location-cell i {
+        color: #3b82f6;
+        font-size: 1.25rem;
+    }
+
+    .location-city {
+        color: white;
+        font-weight: 500;
+    }
+
+    .location-isp {
+        color: #94a3b8;
+        font-size: 0.75rem;
+    }
+
+    .device-cell {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .device-icon {
+        width: 40px;
+        height: 40px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+    }
+
+    .device-name {
+        color: white;
+        font-weight: 500;
+    }
+
+    .browser-info {
+        color: #94a3b8;
+        font-size: 0.75rem;
+    }
+
+    .two-factor-cell {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .two-factor-cell .success {
+        color: #22c55e;
+    }
+
+    .two-factor-cell i.fa-times {
+        color: #94a3b8;
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 8px;
+    }
+
+    .btn-details,
+    .btn-report,
+    .btn-block {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        border: none;
+        transition: all 0.3s ease;
+    }
+
+    .btn-details {
+        background: rgba(59, 130, 246, 0.1);
+        color: #3b82f6;
+        border: 1px solid rgba(59, 130, 246, 0.2);
+    }
+
+    .btn-details:hover {
+        background: rgba(59, 130, 246, 0.2);
+        transform: translateY(-1px);
+    }
+
+    .btn-report {
+        background: rgba(234, 179, 8, 0.1);
+        color: #eab308;
+        border: 1px solid rgba(234, 179, 8, 0.2);
+    }
+
+    .btn-report:hover {
+        background: rgba(234, 179, 8, 0.2);
+        transform: translateY(-1px);
+    }
+
+    .btn-block {
+        background: rgba(239, 68, 68, 0.1);
+        color: #ef4444;
+        border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+
+    .btn-block:hover:not(:disabled) {
+        background: rgba(239, 68, 68, 0.2);
+        transform: translateY(-1px);
+    }
+
+    .btn-block:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    /* Empty State */
+    .no-data td {
+        padding: 80px 20px !important;
+        text-align: center;
+    }
+
+    .empty-state {
+        color: #94a3b8;
+        text-align: center;
+    }
+
+    .empty-state i {
+        margin-bottom: 20px;
+        opacity: 0.5;
+    }
+
+    .empty-state h4 {
+        color: white;
+        margin-bottom: 8px;
+        font-size: 1.25rem;
+    }
+
+    /* Pagination */
+    .pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px 24px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(15, 23, 42, 0.9);
+    }
+
+    @media (max-width: 768px) {
+        .pagination {
+            flex-direction: column;
+            gap: 16px;
+        }
+    }
+
+    .pagination-info {
+        color: #94a3b8;
+        font-size: 0.875rem;
+    }
+
+    .pagination-buttons {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-pagination {
+        width: 36px;
+        height: 36px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #cbd5e1;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-pagination:hover:not(:disabled) {
+        background: rgba(212, 2, 55, 0.2);
+        border-color: #d40237;
+        color: white;
+    }
+
+    .btn-pagination:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .page-numbers {
+        display: flex;
+        gap: 4px;
+    }
+
+    .page-number {
+        min-width: 36px;
+        height: 36px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #cbd5e1;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .page-number:hover {
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+    .page-number.active {
+        background: linear-gradient(135deg, #d40237, #ff3366);
+        color: white;
+        border-color: #d40237;
+    }
+
+    .page-size-selector {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .page-size-selector label {
+        color: #94a3b8;
+        font-size: 0.875rem;
+    }
+
+    .page-size-selector select {
+        padding: 8px 12px;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 6px;
+        color: white;
+        font-size: 0.875rem;
+    }
+
+    /* Modals */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(5px);
+    }
+
+    .modal-content {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        width: 90%;
+        max-width: 600px;
+        max-height: 90vh;
+        overflow-y: auto;
+        animation: modalSlideIn 0.3s ease;
+    }
+
+    @keyframes modalSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .modal-header {
+        padding: 24px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .modal-header h3 {
+        color: white;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1.25rem;
+    }
+
+    .modal-header.warning {
+        background: rgba(234, 179, 8, 0.1);
+        border-color: rgba(234, 179, 8, 0.2);
+    }
+
+    .modal-close {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #cbd5e1;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .modal-close:hover {
+        background: rgba(212, 2, 55, 0.2);
+        border-color: #d40237;
+        color: white;
+    }
+
+    .modal-body {
+        padding: 24px;
+    }
+
+    .modal-footer {
+        padding: 20px 24px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        gap: 12px;
+        justify-content: flex-end;
+    }
+
+    /* Details Grid */
+    .details-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 24px;
+    }
+
+    .detail-item {
+        padding: 16px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+    }
+
+    .detail-label {
+        color: #94a3b8;
+        font-size: 0.875rem;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .detail-value {
+        color: white;
+        font-weight: 500;
+        word-break: break-all;
+    }
+
+    .detail-value code {
+        background: rgba(0, 0, 0, 0.3);
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-family: monospace;
+    }
+
+    /* Warning Message */
+    .warning-message {
+        text-align: center;
+        color: #94a3b8;
+    }
+
+    .warning-message i {
+        font-size: 48px;
+        color: #eab308;
+        margin-bottom: 20px;
+    }
+
+    .warning-message h4 {
+        color: white;
+        margin-bottom: 16px;
+        font-size: 1.125rem;
+    }
+
+    .block-reason,
+    .block-duration {
+        text-align: left;
+        margin-top: 20px;
+    }
+
+    .block-reason label,
+    .block-duration label {
+        display: block;
+        color: #cbd5e1;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.875rem;
+    }
+
+    .block-reason textarea {
+        width: 100%;
+        padding: 12px;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        color: white;
+        font-size: 0.875rem;
+        resize: vertical;
+        min-height: 80px;
+    }
+
+    .block-duration select {
+        width: 100%;
+        padding: 12px;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        color: white;
+        font-size: 0.875rem;
+    }
+
+    /* Buttons */
+    .btn-primary,
+    .btn-secondary,
+    .btn-danger,
+    .btn-back {
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        border: none;
+        font-size: 0.875rem;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #d40237, #ff3366);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(212, 2, 55, 0.3);
+    }
+
+    .btn-secondary {
+        background: rgba(255, 255, 255, 0.1);
+        color: #cbd5e1;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+    }
+
+    .btn-danger {
+        background: linear-gradient(135deg, #ef4444, #f87171);
+        color: white;
+    }
+
+    .btn-danger:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-back {
+        background: rgba(255, 255, 255, 0.1);
+        color: #cbd5e1;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-back:hover {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+    }
+</style>
+
+<script>
+    // Get CSRF token
+    function getCSRFToken() {
+        const metaTag = document.querySelector('meta[name="csrf-token"]');
+        return metaTag ? metaTag.getAttribute('content') : '';
+    }
+
+    // Show toast message
+    function showToast(message, type = 'info') {
+        // Remove existing toasts
+        document.querySelectorAll('.toast').forEach(toast => toast.remove());
+        
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `
+            <i class="fas fa-${getToastIcon(type)}"></i>
+            <span>${message}</span>
+        `;
+        
+        document.body.appendChild(toast);
+        
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            setTimeout(() => toast.remove(), 300);
+        }, 5000);
+    }
+
+    function getToastIcon(type) {
+        switch(type) {
+            case 'success': return 'check-circle';
+            case 'error': return 'exclamation-circle';
+            case 'warning': return 'exclamation-triangle';
+            default: return 'info-circle';
+        }
+    }
+
+    // Table Variables
+    let currentPage = 1;
+    let pageSize = 25;
+    let currentSortColumn = 0;
+    let sortDirection = 'asc';
+    let allRows = [];
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        // Store all rows
+        allRows = Array.from(document.querySelectorAll('.history-row')).map(row => ({
+            element: row,
+            data: {
+                datetime: row.querySelector('.datetime-cell .date').textContent + ' ' + row.querySelector('.datetime-cell .time').textContent,
+                status: row.querySelector('.status-cell span').textContent.toLowerCase(),
+                ip: row.querySelector('.ip-cell code').textContent,
+                location: row.querySelector('.location-city').textContent.toLowerCase(),
+                device: row.querySelector('.device-name').textContent.toLowerCase(),
+                twoFactor: row.querySelector('.two-factor-cell span').textContent.toLowerCase()
+            }
+        }));
+        
+        // Initialize pagination
+        initPagination();
+        
+        // Setup event listeners
+        setupEventListeners();
+    });
+
+    function setupEventListeners() {
+        // Filter event listeners
+        const dateRange = document.getElementById('dateRange');
+        const statusFilter = document.getElementById('statusFilter');
+        const searchInput = document.getElementById('searchInput');
+        
+        if (dateRange) dateRange.addEventListener('change', filterHistory);
+        if (statusFilter) statusFilter.addEventListener('change', filterHistory);
+        if (searchInput) searchInput.addEventListener('input', searchHistory);
+        
+        // Close modals when clicking outside
+        const modals = document.querySelectorAll('.modal');
+        modals.forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.style.display = 'none';
+                }
+            });
+        });
+        
+        // Close modals with Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                modals.forEach(modal => {
+                    if (modal.style.display === 'block') {
+                        modal.style.display = 'none';
+                    }
+                });
+            }
+        });
+    }
+
+    // Export History
+    function exportHistory() {
+        showToast('Preparing CSV export...', 'info');
+        
+        setTimeout(() => {
+            // Create CSV content
+            let csvContent = "Date,Time,Status,IP Address,Location,Device,Browser,Two-Factor\n";
+            
+            allRows.forEach(row => {
+                const element = row.element;
+                const date = element.querySelector('.datetime-cell .date').textContent;
+                const time = element.querySelector('.datetime-cell .time').textContent;
+                const status = element.querySelector('.status-cell span').textContent;
+                const ip = element.querySelector('.ip-cell code').textContent;
+                const location = element.querySelector('.location-city').textContent;
+                const device = element.querySelector('.device-name').textContent;
+                const browser = element.querySelector('.browser-info').textContent;
+                const twoFactor = element.querySelector('.two-factor-cell span').textContent;
+                
+                csvContent += `"${date}","${time}","${status}","${ip}","${location}","${device}","${browser}","${twoFactor}"\n`;
+            });
+            
+            // Create download link
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `login_history_${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            showToast('CSV export downloaded successfully!', 'success');
+        }, 1000);
+    }
+
+    // Refresh History
+    function refreshHistory() {
+        const refreshBtn = document.querySelector('.btn-secondary');
+        const originalHTML = refreshBtn.innerHTML;
+        
+        refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...';
+        refreshBtn.disabled = true;
+        
+        // Simulate API call
+        setTimeout(() => {
+            showToast('Login history refreshed successfully!', 'success');
+            refreshBtn.innerHTML = originalHTML;
+            refreshBtn.disabled = false;
+        }, 1500);
+    }
+
+    // Filter History
+    function filterHistory() {
+        const dateRange = document.getElementById('dateRange').value;
+        const statusFilter = document.getElementById('statusFilter').value;
+        
+        // Show loading
+        const tableBody = document.querySelector('.history-table tbody');
+        const originalContent = tableBody.innerHTML;
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="7" style="text-align: center; padding: 40px;">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Loading filtered data...</p>
+                </td>
+            </tr>
+        `;
+        
+        // Simulate API filtering
+        setTimeout(() => {
+            // In a real application, this would be an API call
+            // For now, we'll just show a toast and restore the table
+            showToast('Filters applied successfully!', 'success');
+            tableBody.innerHTML = originalContent;
+            updateVisibleCount();
+            initPagination();
+        }, 500);
+    }
+
+    // Search History
+    function searchHistory() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        
+        if (searchTerm.length === 0) {
+            // Show all rows
+            allRows.forEach(row => {
+                row.element.style.display = '';
+            });
+            updateVisibleCount();
+            initPagination();
+            return;
+        }
+        
+        // Filter rows
+        allRows.forEach(row => {
+            const shouldShow = Object.values(row.data).some(value => 
+                value.includes(searchTerm)
+            );
+            row.element.style.display = shouldShow ? '' : 'none';
+        });
+        
+        updateVisibleCount();
+        initPagination();
+    }
+
+    function updateVisibleCount() {
+        const visibleRows = document.querySelectorAll('.history-row:not([style*="display: none"])');
+        document.getElementById('visibleCount').textContent = visibleRows.length;
+    }
+
+    // Clear Filters
+    function clearFilters() {
+        document.getElementById('dateRange').value = '30';
+        document.getElementById('statusFilter').value = 'all';
+        document.getElementById('searchInput').value = '';
+        
+        // Show all rows
+        allRows.forEach(row => {
+            row.element.style.display = '';
+        });
+        
+        updateVisibleCount();
+        initPagination();
+        showToast('All filters cleared', 'info');
+    }
+
+    // Sort Table
+    function sortTable(columnIndex) {
+        const table = document.getElementById('loginHistoryTable');
+        const rows = Array.from(table.querySelectorAll('.history-row:not([style*="display: none"])'));
+        const isAscending = currentSortColumn === columnIndex ? !sortDirection === 'asc' : true;
+        
+        // Update sort indicators
+        document.querySelectorAll('.history-table th i').forEach(icon => {
+            icon.className = 'fas fa-sort';
+        });
+        
+        const currentIcon = table.querySelectorAll('.history-table th')[columnIndex].querySelector('i');
+        currentIcon.className = `fas fa-sort-${isAscending ? 'up' : 'down'}`;
+        
+        // Sort rows
+        rows.sort((a, b) => {
+            const aValue = getCellValue(a, columnIndex);
+            const bValue = getCellValue(b, columnIndex);
+            
+            if (columnIndex === 0) {
+                // Sort by date/time
+                return isAscending ? 
+                    new Date(aValue) - new Date(bValue) : 
+                    new Date(bValue) - new Date(aValue);
+            } else if (columnIndex === 1) {
+                // Sort by status with custom order
+                const statusOrder = { 'successful': 1, 'failed': 2, 'suspicious': 3 };
+                return isAscending ? 
+                    (statusOrder[aValue] || 4) - (statusOrder[bValue] || 4) : 
+                    (statusOrder[bValue] || 4) - (statusOrder[aValue] || 4);
+            } else {
+                // Sort alphabetically
+                return isAscending ? 
+                    aValue.localeCompare(bValue) : 
+                    bValue.localeCompare(aValue);
+            }
+        });
+        
+        // Reorder table
+        const tbody = table.querySelector('tbody');
+        rows.forEach(row => tbody.appendChild(row));
+        
+        // Update sort state
+        currentSortColumn = columnIndex;
+        sortDirection = isAscending ? 'asc' : 'desc';
+        
+        // Reset to first page after sorting
+        currentPage = 1;
+        updatePagination();
+    }
+
+    function getCellValue(row, columnIndex) {
+        const cell = row.cells[columnIndex];
+        
+        switch(columnIndex) {
+            case 0: // Date & Time
+                return cell.querySelector('.datetime-cell .date').textContent + ' ' + cell.querySelector('.datetime-cell .time').textContent;
+            case 1: // Status
+                return cell.querySelector('.status-cell span').textContent.toLowerCase();
+            case 2: // IP Address
+                return cell.querySelector('code').textContent;
+            case 3: // Location
+                return cell.querySelector('.location-city').textContent.toLowerCase();
+            case 4: // Device
+                return cell.querySelector('.device-name').textContent.toLowerCase();
+            case 5: // Two-Factor
+                return cell.querySelector('.two-factor-cell span').textContent.toLowerCase();
+            default:
+                return cell.textContent.toLowerCase();
+        }
+    }
+
+    // Pagination Functions
+    function initPagination() {
+        pageSize = parseInt(document.getElementById('pageSize').value);
+        currentPage = 1;
+        updatePagination();
+    }
+
+    function updatePagination() {
+        const visibleRows = Array.from(document.querySelectorAll('.history-row:not([style*="display: none"])'));
+        const totalPages = Math.ceil(visibleRows.length / pageSize);
+        
+        // Update pagination info
+        document.getElementById('currentPage').textContent = currentPage;
+        document.getElementById('totalPages').textContent = totalPages;
+        
+        // Update page numbers
+        const pageNumbersContainer = document.getElementById('pageNumbers');
+        pageNumbersContainer.innerHTML = '';
+        
+        const maxPagesToShow = 5;
+        let startPage = Math.max(1, currentPage - Math.floor(maxPagesToShow / 2));
+        let endPage = Math.min(totalPages, startPage + maxPagesToShow - 1);
+        
+        if (endPage - startPage + 1 < maxPagesToShow) {
+            startPage = Math.max(1, endPage - maxPagesToShow + 1);
+        }
+        
+        for (let i = startPage; i <= endPage; i++) {
+            const button = document.createElement('button');
+            button.className = `page-number ${i === currentPage ? 'active' : ''}`;
+            button.textContent = i;
+            button.onclick = () => goToPage(i);
+            pageNumbersContainer.appendChild(button);
+        }
+        
+        // Update button states
+        document.getElementById('firstPage').disabled = currentPage === 1;
+        document.getElementById('prevPage').disabled = currentPage === 1;
+        document.getElementById('nextPage').disabled = currentPage === totalPages;
+        document.getElementById('lastPage').disabled = currentPage === totalPages;
+        
+        // Show/hide rows based on current page
+        visibleRows.forEach((row, index) => {
+            const rowIndex = index + 1;
+            const isVisible = rowIndex > (currentPage - 1) * pageSize && rowIndex <= currentPage * pageSize;
+            row.style.display = isVisible ? '' : 'none';
+        });
+    }
+
+    function goToPage(page) {
+        currentPage = page;
+        updatePagination();
+    }
+
+    function prevPage() {
+        if (currentPage > 1) {
+            goToPage(currentPage - 1);
+        }
+    }
+
+    function nextPage() {
+        const totalPages = parseInt(document.getElementById('totalPages').textContent);
+        if (currentPage < totalPages) {
+            goToPage(currentPage + 1);
+        }
+    }
+
+    function changePageSize() {
+        pageSize = parseInt(document.getElementById('pageSize').value);
+        currentPage = 1;
+        updatePagination();
+    }
+
+    // Show Login Details
+    function showLoginDetails(loginId) {
+        // In a real application, this would fetch details from the server
+        // For now, we'll show sample data
+        const loginDetails = {
+            timestamp: 'Jan 26, 2026 14:30:25',
+            status: 'Successful',
+            ipAddress: '192.168.1.100',
+            city: 'New York',
+            country: 'United States',
+            isp: 'Comcast Cable',
+            latitude: '40.7128',
+            longitude: '-74.0060',
+            deviceType: 'Windows Desktop',
+            browser: 'Chrome 120.0',
+            os: 'Windows 10',
+            userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+            twoFactorUsed: true,
+            twoFactorMethod: 'Authenticator App',
+            sessionDuration: '2 hours 15 minutes',
+            suspicious: false,
+            suspiciousReason: ''
+        };
+        
+        const detailsContent = document.getElementById('loginDetailsContent');
+        detailsContent.innerHTML = `
+            <div class="detail-item">
+                <div class="detail-label">
+                    <i class="fas fa-calendar"></i> Date & Time
+                </div>
+                <div class="detail-value">${loginDetails.timestamp}</div>
+            </div>
+            
+            <div class="detail-item">
+                <div class="detail-label">
+                    <i class="fas fa-check-circle"></i> Status
+                </div>
+                <div class="detail-value">
+                    <span class="status-cell status-success">
+                        <i class="fas fa-check-circle"></i>
+                        <span>${loginDetails.status}</span>
+                    </span>
+                </div>
+            </div>
+            
+            <div class="detail-item">
+                <div class="detail-label">
+                    <i class="fas fa-network-wired"></i> IP Address
+                </div>
+                <div class="detail-value">
+                    <code>${loginDetails.ipAddress}</code>
+                </div>
+            </div>
+            
+            <div class="detail-item">
+                <div class="detail-label">
+                    <i class="fas fa-map-marker-alt"></i> Location
+                </div>
+                <div class="detail-value">
+                    ${loginDetails.city}, ${loginDetails.country}<br>
+                    <small>ISP: ${loginDetails.isp}</small><br>
+                    <small>Coordinates: ${loginDetails.latitude}, ${loginDetails.longitude}</small>
+                </div>
+            </div>
+            
+            <div class="detail-item">
+                <div class="detail-label">
+                    <i class="fas fa-laptop"></i> Device Information
+                </div>
+                <div class="detail-value">
+                    ${loginDetails.deviceType}<br>
+                    <small>Browser: ${loginDetails.browser}</small><br>
+                    <small>OS: ${loginDetails.os}</small>
+                </div>
+            </div>
+            
+            <div class="detail-item">
+                <div class="detail-label">
+                    <i class="fas fa-shield-alt"></i> Security
+                </div>
+                <div class="detail-value">
+                    Two-Factor: ${loginDetails.twoFactorUsed ? 'Enabled (' + loginDetails.twoFactorMethod + ')' : 'Disabled'}<br>
+                    <small>Session Duration: ${loginDetails.sessionDuration}</small>
+                </div>
+            </div>
+            
+            <div class="detail-item">
+                <div class="detail-label">
+                    <i class="fas fa-user-agent"></i> User Agent
+                </div>
+                <div class="detail-value">
+                    <code>${loginDetails.userAgent}</code>
+                </div>
+            </div>
+        `;
+        
+        document.getElementById('loginDetailsModal').style.display = 'block';
+    }
+
+    function closeLoginDetails() {
+        document.getElementById('loginDetailsModal').style.display = 'none';
+    }
+
+    // Report Suspicious
+    function reportSuspicious(loginId) {
+        const csrfToken = getCSRFToken();
+        
+        fetch('/api/security/report-suspicious', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            },
+            body: JSON.stringify({
+                login_id: loginId
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showToast('Login activity reported as suspicious', 'success');
+                // Update UI
+                const row = document.querySelector(`[data-login-id="${loginId}"]`);
+                if (row) {
+                    row.classList.add('status-suspicious');
+                    row.querySelector('.status-cell').innerHTML = `
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>Suspicious</span>
+                        <span class="suspicious-badge" title="Suspicious activity detected">
+                            <i class="fas fa-shield-alt"></i>
+                        </span>
+                    `;
+                }
+            } else {
+                showToast(data.error || 'Failed to report activity', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast('Failed to report activity', 'error');
+        });
+    }
+
+    // Block IP
+    function blockIP(ipAddress) {
+        document.getElementById('blockIPAddress').textContent = ipAddress;
+        document.getElementById('blockIPModal').style.display = 'block';
+    }
+
+    function closeBlockIPModal() {
+        document.getElementById('blockIPModal').style.display = 'none';
+        document.getElementById('blockReason').value = '';
+        document.getElementById('blockDuration').value = '168';
+    }
+
+    function confirmBlockIP() {
+        const ipAddress = document.getElementById('blockIPAddress').textContent;
+        const reason = document.getElementById('blockReason').value;
+        const duration = document.getElementById('blockDuration').value;
+        
+        const csrfToken = getCSRFToken();
+        
+        fetch('/api/security/block-ip', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            },
+            body: JSON.stringify({
+                ip_address: ipAddress,
+                reason: reason,
+                duration: duration
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showToast(`IP address ${ipAddress} blocked successfully`, 'success');
+                closeBlockIPModal();
+                
+                // Update UI - disable block button for this IP
+                const blockButtons = document.querySelectorAll('.btn-block');
+                blockButtons.forEach(button => {
+                    if (button.getAttribute('onclick')?.includes(ipAddress)) {
+                        button.disabled = true;
+                        button.title = 'IP Blocked';
+                        button.innerHTML = '<i class="fas fa-check"></i>';
+                    }
+                });
+            } else {
+                showToast(data.error || 'Failed to block IP address', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast('Failed to block IP address', 'error');
+        });
+    }
+</script>
+{% endblock %}

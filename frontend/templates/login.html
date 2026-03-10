@@ -1,0 +1,1791 @@
+<!-- templates/auth/login.html -->
+{% extends "base.html" %}
+
+{% block title %}Login - AutoGuardian{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="login-header">
+        <div class="login-header-content">
+            <div class="login-logo">
+                <div class="logo-image">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+            </div>
+            <div class="login-info">
+                <h1>Welcome Back</h1>
+                <p class="login-subtitle">
+                    Secure access to your cloud infrastructure dashboard
+                </p>
+                <div class="login-features">
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>24/7 Security Monitoring</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Real-time Threat Detection</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Automated Compliance</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Form Errors -->
+    {% if form and form.errors %}
+        <div class="alert alert-danger">
+            <strong>Please fix the following errors:</strong>
+            <ul>
+                {% for field, errors in form.errors.items() %}
+                    {% for error in errors %}
+                        <li>{{ form[field].label.text if form[field].label else field }}: {{ error }}</li>
+                    {% endfor %}
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    <div class="login-content">
+        <div class="login-left">
+            <div class="login-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-sign-in-alt"></i> Sign In to Your Account</h3>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('auth.login') }}" id="loginForm" class="login-form">
+                        {{ form.hidden_tag() }}
+                        
+                        <!-- Email Field -->
+                        <div class="form-group">
+                            <label for="email">
+                                <i class="fas fa-envelope"></i> Email Address *
+                            </label>
+                            {{ form.email(class="form-control", placeholder="you@company.com", id="email", type="email") }}
+                            {% if form.email.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.email.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-hint">Enter your registered email address</div>
+                        </div>
+                        
+                        <!-- Password Field -->
+                        <div class="form-group">
+                            <label for="password">
+                                <i class="fas fa-key"></i> Password *
+                            </label>
+                            <div class="password-field">
+                                {{ form.password(class="form-control", id="password", placeholder="Enter your password") }}
+                                <button type="button" class="btn-show-password" onclick="togglePassword('password')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            {% if form.password.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.password.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-hint">Enter your secure password</div>
+                        </div>
+                        
+                        <!-- Remember Me & Forgot Password -->
+                        <div class="form-options">
+                            <div class="remember-me">
+                                <label class="checkbox-label">
+                                    {{ form.remember(class="remember-checkbox") }}
+                                    <span>Remember me</span>
+                                </label>
+                            </div>
+                            <div class="forgot-password">
+                                <a href="{{ url_for('auth.forgot_password') }}" class="forgot-link">
+                                    <i class="fas fa-question-circle"></i> Forgot Password?
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <!-- Security Check -->
+                        <div class="security-check">
+                            <div class="security-icon">
+                                <i class="fas fa-shield-check"></i>
+                            </div>
+                            <div class="security-text">
+                                <p>Secure login enabled. Your connection is encrypted.</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Submit Button -->
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary btn-login" id="loginButton">
+                                <i class="fas fa-sign-in-alt"></i> Sign In
+                            </button>
+                        </div>
+                        
+                        <!-- Divider -->
+                        <div class="auth-divider">
+                            <span>New to AutoGuardian?</span>
+                        </div>
+                        
+                        <!-- Register Link -->
+                        <a href="{{ url_for('auth.register') }}" class="btn-secondary">
+                            <i class="fas fa-user-plus"></i> Create New Account
+                        </a>
+                        
+                        <!-- Social Login (Optional) -->
+                        <div class="social-login">
+                            <p class="social-text">Or sign in with</p>
+                            <div class="social-buttons">
+                                <button type="button" class="social-btn google" onclick="socialLogin('google')">
+                                    <i class="fab fa-google"></i> Google
+                                </button>
+                                <button type="button" class="social-btn github" onclick="socialLogin('github')">
+                                    <i class="fab fa-github"></i> GitHub
+                                </button>
+                                <button type="button" class="social-btn microsoft" onclick="socialLogin('microsoft')">
+                                    <i class="fab fa-microsoft"></i> Microsoft
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Security Features -->
+            <div class="security-features-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-lock"></i> Enhanced Security</h3>
+                </div>
+                <div class="card-body">
+                    <div class="security-list">
+                        <div class="security-item">
+                            <div class="security-icon">
+                                <i class="fas fa-fingerprint"></i>
+                            </div>
+                            <div class="security-content">
+                                <h4>Multi-Factor Authentication</h4>
+                                <p>Optional 2FA for added security</p>
+                            </div>
+                        </div>
+                        
+                        <div class="security-item">
+                            <div class="security-icon">
+                                <i class="fas fa-history"></i>
+                            </div>
+                            <div class="security-content">
+                                <h4>Session Management</h4>
+                                <p>Monitor and control active sessions</p>
+                            </div>
+                        </div>
+                        
+                        <div class="security-item">
+                            <div class="security-icon">
+                                <i class="fas fa-bell"></i>
+                            </div>
+                            <div class="security-content">
+                                <h4>Login Notifications</h4>
+                                <p>Get alerted on new device logins</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cloud Provider Quick Access -->
+            <div class="cloud-quick-access">
+                <div class="card-header">
+                    <h3><i class="fas fa-rocket"></i> Quick Access</h3>
+                </div>
+                <div class="card-body">
+                    <div class="provider-buttons">
+                        <button class="provider-btn aws" onclick="quickProviderLogin('aws')">
+                            <i class="fab fa-aws"></i>
+                            <span>AWS Console</span>
+                        </button>
+                        <button class="provider-btn azure" onclick="quickProviderLogin('azure')">
+                            <i class="fab fa-microsoft"></i>
+                            <span>Azure Portal</span>
+                        </button>
+                        <button class="provider-btn gcp" onclick="quickProviderLogin('gcp')">
+                            <i class="fab fa-google"></i>
+                            <span>GCP Console</span>
+                        </button>
+                    </div>
+                    <p class="provider-note">
+                        <i class="fas fa-info-circle"></i>
+                        Sign in first to access your cloud consoles
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="login-right">
+            <!-- Recent Activity -->
+            <div class="activity-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-history"></i> Recent Activity</h3>
+                </div>
+                <div class="card-body">
+                    <div class="activity-list">
+                        <div class="activity-item">
+                            <div class="activity-icon success">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="activity-content">
+                                <h4>Security Scan Completed</h4>
+                                <p>2 hours ago • No threats detected</p>
+                            </div>
+                        </div>
+                        
+                        <div class="activity-item">
+                            <div class="activity-icon warning">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="activity-content">
+                                <h4>Unusual Access Attempt</h4>
+                                <p>Yesterday • Blocked from unknown IP</p>
+                            </div>
+                        </div>
+                        
+                        <div class="activity-item">
+                            <div class="activity-icon info">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                            </div>
+                            <div class="activity-content">
+                                <h4>Cloud Sync Successful</h4>
+                                <p>2 days ago • All resources updated</p>
+                            </div>
+                        </div>
+                        
+                        <div class="activity-item">
+                            <div class="activity-icon success">
+                                <i class="fas fa-shield-check"></i>
+                            </div>
+                            <div class="activity-content">
+                                <h4>Compliance Check Passed</h4>
+                                <p>3 days ago • All standards met</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cloud Status with Provider Icons -->
+            <div class="cloud-status-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-cloud"></i> Supported Clouds</h3>
+                </div>
+                <div class="card-body">
+                    <div class="cloud-status-list">
+                        <div class="cloud-status-item">
+                            <div class="status-indicator online"></div>
+                            <div class="provider-icon aws-icon">
+                                <i class="fab fa-aws"></i>
+                            </div>
+                            <div class="status-content">
+                                <h4>AWS</h4>
+                                <p>Amazon Web Services</p>
+                            </div>
+                            <div class="status-badge">
+                                <span class="badge success">Available</span>
+                            </div>
+                        </div>
+                        
+                        <div class="cloud-status-item">
+                            <div class="status-indicator online"></div>
+                            <div class="provider-icon azure-icon">
+                                <i class="fab fa-microsoft"></i>
+                            </div>
+                            <div class="status-content">
+                                <h4>Azure</h4>
+                                <p>Microsoft Azure</p>
+                            </div>
+                            <div class="status-badge">
+                                <span class="badge success">Available</span>
+                            </div>
+                        </div>
+                        
+                        <div class="cloud-status-item">
+                            <div class="status-indicator online"></div>
+                            <div class="provider-icon gcp-icon">
+                                <i class="fab fa-google"></i>
+                            </div>
+                            <div class="status-content">
+                                <h4>GCP</h4>
+                                <p>Google Cloud Platform</p>
+                            </div>
+                            <div class="status-badge">
+                                <span class="badge success">Available</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="stats-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-chart-bar"></i> Security Stats</h3>
+                </div>
+                <div class="card-body">
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-icon">
+                                <i class="fas fa-eye"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3>24/7</h3>
+                                <p>Monitoring</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-icon">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3>99.9%</h3>
+                                <p>Uptime</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-icon">
+                                <i class="fas fa-bolt"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3>&lt;5min</h3>
+                                <p>Response Time</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-icon">
+                                <i class="fas fa-check-double"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3>100%</h3>
+                                <p>Compliance</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Support Section -->
+            <div class="support-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-headset"></i> Need Help?</h3>
+                </div>
+                <div class="card-body">
+                    <div class="support-content">
+                        <div class="support-item">
+                            <i class="fas fa-envelope"></i>
+                            <div>
+                                <h4>Email Support</h4>
+                                <p>support@autoguardian.com</p>
+                            </div>
+                        </div>
+                        
+                        <div class="support-item">
+                            <i class="fas fa-phone"></i>
+                            <div>
+                                <h4>Phone Support</h4>
+                                <p>+1 (555) 123-4567</p>
+                            </div>
+                        </div>
+                        
+                        <div class="support-item">
+                            <i class="fas fa-comments"></i>
+                            <div>
+                                <h4>Live Chat</h4>
+                                <p>Available 24/7</p>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="#" class="btn-support">
+                        <i class="fas fa-question-circle"></i> Visit Help Center
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Setup Required Modal (for users who need to complete cloud setup) -->
+<div class="modal" id="setupModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-cloud-upload-alt"></i> Cloud Setup Required</h3>
+            <button class="modal-close" onclick="closeModal('setupModal')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="setup-modal-content">
+                <div class="setup-icon">
+                    <i class="fas fa-cog fa-spin"></i>
+                </div>
+                <h4>Complete Your Cloud Configuration</h4>
+                <p>To start monitoring your infrastructure, please complete the setup for your cloud provider.</p>
+                
+                <div class="setup-provider-info" id="setupProviderInfo">
+                    <!-- Will be filled dynamically -->
+                </div>
+                
+                <div class="setup-actions">
+                    <button class="btn-primary" onclick="redirectToSetup()">
+                        <i class="fas fa-arrow-right"></i> Go to Setup
+                    </button>
+                    <button class="btn-secondary" onclick="closeModal('setupModal')">
+                        Later
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Toggle password visibility
+    function togglePassword(fieldId) {
+        const field = document.getElementById(fieldId);
+        if (!field) return;
+        
+        const button = field.nextElementSibling;
+        const icon = button ? button.querySelector('i') : null;
+        
+        if (field.type === 'password') {
+            field.type = 'text';
+            if (icon) icon.className = 'fas fa-eye-slash';
+        } else {
+            field.type = 'password';
+            if (icon) icon.className = 'fas fa-eye';
+        }
+    }
+    
+    // Social login buttons
+    function socialLogin(provider) {
+        // Show loading state
+        const buttons = document.querySelectorAll('.social-btn');
+        buttons.forEach(btn => {
+            btn.disabled = true;
+        });
+        
+        const clickedBtn = event.currentTarget;
+        const originalText = clickedBtn.innerHTML;
+        clickedBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Connecting...';
+        
+        // Simulate API call
+        setTimeout(() => {
+            clickedBtn.innerHTML = originalText;
+            buttons.forEach(btn => {
+                btn.disabled = false;
+            });
+            
+            // Redirect to OAuth endpoint
+            window.location.href = `/auth/oauth/${provider}`;
+        }, 1000);
+    }
+    
+    // Quick provider login (just for UI, actual login happens through main form)
+    function quickProviderLogin(provider) {
+        const providerNames = {
+            'aws': 'AWS',
+            'azure': 'Azure',
+            'gcp': 'Google Cloud'
+        };
+        
+        alert(`Please sign in first to access your ${providerNames[provider]} console.`);
+        document.getElementById('email').focus();
+    }
+    
+    // Modal functions
+    function openModal(modalId, provider) {
+        const modal = document.getElementById(modalId);
+        if (!modal) return;
+        
+        const providerInfo = document.getElementById('setupProviderInfo');
+        
+        // Set provider info
+        const providerDetails = {
+            'aws': {
+                name: 'Amazon Web Services (AWS)',
+                icon: 'fab fa-aws',
+                color: '#FF9900',
+                steps: [
+                    'Configure AWS Access Key',
+                    'Set up IAM roles',
+                    'Select default region'
+                ]
+            },
+            'azure': {
+                name: 'Microsoft Azure',
+                icon: 'fab fa-microsoft',
+                color: '#0078D4',
+                steps: [
+                    'Configure Subscription ID',
+                    'Set up Tenant ID',
+                    'Add Client credentials'
+                ]
+            },
+            'gcp': {
+                name: 'Google Cloud Platform',
+                icon: 'fab fa-google',
+                color: '#4285F4',
+                steps: [
+                    'Configure Project ID',
+                    'Upload Service Account JSON',
+                    'Set up permissions'
+                ]
+            }
+        };
+        
+        const providerData = providerDetails[provider];
+        
+        if (providerData && providerInfo) {
+            let stepsHtml = '';
+            providerData.steps.forEach(step => {
+                stepsHtml += `<li><i class="fas fa-check-circle" style="color: ${providerData.color};"></i> ${step}</li>`;
+            });
+            
+            providerInfo.innerHTML = `
+                <div class="provider-setup-info">
+                    <div class="setup-provider-header">
+                        <i class="${providerData.icon}" style="color: ${providerData.color}; font-size: 2rem;"></i>
+                        <h5>${providerData.name}</h5>
+                    </div>
+                    <p>You need to complete the following steps:</p>
+                    <ul>${stepsHtml}</ul>
+                </div>
+            `;
+        }
+        
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (modal) {
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+    }
+    
+    function redirectToSetup() {
+        // This will be handled by the backend redirect
+        // The provider is stored in session and will be used by the backend
+        window.location.href = '/cloud/setup';
+    }
+    
+    // Check for setup required message in flash
+    document.addEventListener('DOMContentLoaded', function() {
+        // Check if there's a flash message about setup required
+        const flashMessages = document.querySelectorAll('.alert-info');
+        flashMessages.forEach(message => {
+            if (message.textContent.includes('complete your cloud setup')) {
+                // Extract provider from message or use default
+                const provider = detectProviderFromMessage(message.textContent);
+                setTimeout(() => {
+                    openModal('setupModal', provider);
+                }, 500);
+            }
+        });
+        
+        // Form submission
+        const loginForm = document.getElementById('loginForm');
+        if (loginForm) {
+            loginForm.addEventListener('submit', function(e) {
+                const email = document.getElementById('email');
+                const password = document.getElementById('password');
+                
+                if (!email || !password || !email.value || !password.value) {
+                    e.preventDefault();
+                    alert('Please fill in all required fields.');
+                    return false;
+                }
+                
+                // Add loading state to submit button
+                const submitBtn = document.getElementById('loginButton');
+                if (submitBtn) {
+                    const originalText = submitBtn.innerHTML;
+                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing In...';
+                    submitBtn.disabled = true;
+                    
+                    // Store original text to restore if needed
+                    submitBtn.dataset.originalText = originalText;
+                }
+                
+                return true;
+            });
+        }
+        
+        // Reset button state on page load
+        window.addEventListener('pageshow', function() {
+            const submitBtn = document.getElementById('loginButton');
+            if (submitBtn) {
+                submitBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Sign In';
+                submitBtn.disabled = false;
+            }
+        });
+        
+        // Close modals when clicking outside
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeModal(this.id);
+                }
+            });
+        });
+        
+        // Keyboard shortcut for modals (ESC to close)
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal.active').forEach(modal => {
+                    closeModal(modal.id);
+                });
+            }
+        });
+        
+        // Pre-fill email if coming from registration
+        const urlParams = new URLSearchParams(window.location.search);
+        const email = urlParams.get('email');
+        if (email) {
+            const emailField = document.getElementById('email');
+            if (emailField) {
+                emailField.value = email;
+            }
+        }
+    });
+    
+    // Helper function to detect provider from message
+    function detectProviderFromMessage(message) {
+        const lowerMessage = message.toLowerCase();
+        if (lowerMessage.includes('aws')) return 'aws';
+        if (lowerMessage.includes('azure')) return 'azure';
+        if (lowerMessage.includes('gcp') || lowerMessage.includes('google')) return 'gcp';
+        return 'aws'; // default
+    }
+</script>
+
+<style>
+    /* Login Container */
+    .login-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem 1.5rem;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* Login Header */
+    .login-header {
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95));
+        border-radius: 16px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        border: 1px solid rgba(212, 2, 55, 0.2);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .login-header-content {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+    }
+
+    .login-logo {
+        flex-shrink: 0;
+    }
+
+    .logo-image {
+        width: 100px;
+        height: 100px;
+        background: linear-gradient(135deg, #d40237, #ff3366);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        color: white;
+        box-shadow: 0 8px 25px rgba(212, 2, 55, 0.4);
+    }
+
+    .login-info {
+        flex: 1;
+    }
+
+    .login-info h1 {
+        font-size: 2.5rem;
+        color: white;
+        margin-bottom: 0.75rem;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .login-subtitle {
+        color: #94a3b8;
+        font-size: 1.1rem;
+        margin-bottom: 1.5rem;
+        line-height: 1.6;
+    }
+
+    .login-features {
+        display: flex;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    .feature-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #22c55e;
+        font-size: 0.95rem;
+    }
+
+    .feature-item i {
+        font-size: 0.9rem;
+    }
+
+    /* Login Content */
+    .login-content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+    }
+
+    @media (max-width: 1200px) {
+        .login-content {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Cards */
+    .login-card, .security-features-card, .activity-card,
+    .cloud-status-card, .stats-card, .support-card, .cloud-quick-access {
+        background: rgba(15, 23, 42, 0.95);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        margin-bottom: 2rem;
+        overflow: hidden;
+    }
+
+    .card-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(15, 23, 42, 0.8);
+    }
+
+    .card-header h3 {
+        color: white;
+        font-size: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin: 0;
+        font-weight: 600;
+    }
+
+    .card-body {
+        padding: 1.5rem;
+    }
+
+    /* Form Styles */
+    .form-group {
+        position: relative;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #cbd5e1;
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+        font-weight: 500;
+    }
+
+    .form-group label i {
+        color: #d40237;
+        width: 16px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.875rem 1rem;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 10px;
+        color: white;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        box-sizing: border-box;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #d40237;
+        box-shadow: 0 0 0 3px rgba(212, 2, 55, 0.1);
+        background: rgba(0, 0, 0, 0.4);
+    }
+
+    .form-hint {
+        color: #64748b;
+        font-size: 0.85rem;
+        margin-top: 0.5rem;
+        line-height: 1.4;
+    }
+
+    .invalid-feedback {
+        color: #ef4444;
+        font-size: 0.85rem;
+        margin-top: 0.5rem;
+        display: block;
+    }
+
+    /* Password Field */
+    .password-field {
+        position: relative;
+    }
+
+    .btn-show-password {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: #94a3b8;
+        cursor: pointer;
+        padding: 4px;
+        transition: color 0.3s ease;
+        height: 24px;
+        width: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-show-password:hover {
+        color: white;
+    }
+
+    /* Form Options */
+    .form-options {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 1.5rem 0;
+    }
+
+    .remember-me {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #cbd5e1;
+        cursor: pointer;
+        font-size: 0.95rem;
+    }
+
+    .checkbox-label input[type="checkbox"] {
+        accent-color: #d40237;
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+    }
+
+    .forgot-link {
+        color: #d40237;
+        text-decoration: none;
+        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: color 0.3s ease;
+    }
+
+    .forgot-link:hover {
+        color: #ff3366;
+        text-decoration: underline;
+    }
+
+    /* Security Check */
+    .security-check {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: rgba(34, 197, 94, 0.1);
+        border: 1px solid rgba(34, 197, 94, 0.2);
+        border-radius: 10px;
+        margin: 1.5rem 0;
+    }
+
+    .security-icon {
+        color: #22c55e;
+        font-size: 1.5rem;
+    }
+
+    .security-text p {
+        color: #86efac;
+        margin: 0;
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+
+    /* Form Actions */
+    .form-actions {
+        margin: 2rem 0;
+    }
+
+    .btn-login {
+        width: 100%;
+        padding: 1rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #d40237, #ff3366);
+        color: white;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        box-shadow: 0 8px 25px rgba(212, 2, 55, 0.3);
+    }
+
+    .btn-login:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 35px rgba(212, 2, 55, 0.4);
+        background: linear-gradient(135deg, #b3022f, #e62e5c);
+    }
+
+    .btn-login:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    /* Auth Divider */
+    .auth-divider {
+        display: flex;
+        align-items: center;
+        margin: 1.5rem 0;
+        color: #64748b;
+        font-size: 0.95rem;
+    }
+
+    .auth-divider::before,
+    .auth-divider::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .auth-divider span {
+        padding: 0 1rem;
+    }
+
+    /* Register Button */
+    .btn-secondary {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        padding: 1rem;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+        color: #cbd5e1;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        margin-bottom: 1.5rem;
+    }
+
+    .btn-secondary:hover {
+        background: rgba(212, 2, 55, 0.1);
+        border-color: #d40237;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    /* Social Login */
+    .social-login {
+        margin-top: 2rem;
+    }
+
+    .social-text {
+        text-align: center;
+        color: #94a3b8;
+        margin-bottom: 1rem;
+        font-size: 0.9rem;
+    }
+
+    .social-buttons {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+    }
+
+    .social-btn {
+        padding: 0.75rem;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        background: rgba(0, 0, 0, 0.2);
+        color: #cbd5e1;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    .social-btn:hover {
+        transform: translateY(-2px);
+        border-color: rgba(212, 2, 55, 0.3);
+        background: rgba(212, 2, 55, 0.1);
+    }
+
+    .social-btn.google:hover {
+        border-color: rgba(220, 38, 38, 0.3);
+        background: rgba(220, 38, 38, 0.1);
+    }
+
+    .social-btn.github:hover {
+        border-color: rgba(107, 114, 128, 0.3);
+        background: rgba(107, 114, 128, 0.1);
+    }
+
+    .social-btn.microsoft:hover {
+        border-color: rgba(59, 130, 246, 0.3);
+        background: rgba(59, 130, 246, 0.1);
+    }
+
+    .social-btn:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    /* Security Features */
+    .security-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .security-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .security-item:hover {
+        background: rgba(212, 2, 55, 0.1);
+        transform: translateX(5px);
+    }
+
+    .security-item .security-icon {
+        color: #d40237;
+        font-size: 1.25rem;
+    }
+
+    .security-content h4 {
+        color: white;
+        margin-bottom: 0.25rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+    }
+
+    .security-content p {
+        color: #94a3b8;
+        font-size: 0.85rem;
+        margin: 0;
+        line-height: 1.4;
+    }
+
+    /* Quick Access Provider Buttons */
+    .provider-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .provider-btn {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 1rem;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        color: #cbd5e1;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .provider-btn:hover {
+        transform: translateY(-2px);
+        border-color: rgba(212, 2, 55, 0.3);
+        background: rgba(212, 2, 55, 0.1);
+    }
+
+    .provider-btn.aws:hover i {
+        color: #FF9900;
+    }
+
+    .provider-btn.azure:hover i {
+        color: #0078D4;
+    }
+
+    .provider-btn.gcp:hover i {
+        color: #4285F4;
+    }
+
+    .provider-btn i {
+        font-size: 2rem;
+        transition: color 0.3s ease;
+    }
+
+    .provider-btn span {
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    .provider-note {
+        color: #64748b;
+        font-size: 0.8rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 1rem 0 0 0;
+    }
+
+    /* Activity List */
+    .activity-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .activity-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .activity-item:hover {
+        background: rgba(212, 2, 55, 0.1);
+        transform: translateX(5px);
+    }
+
+    .activity-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        flex-shrink: 0;
+    }
+
+    .activity-icon.success {
+        background: rgba(34, 197, 94, 0.1);
+        color: #22c55e;
+    }
+
+    .activity-icon.warning {
+        background: rgba(234, 179, 8, 0.1);
+        color: #eab308;
+    }
+
+    .activity-icon.info {
+        background: rgba(59, 130, 246, 0.1);
+        color: #3b82f6;
+    }
+
+    .activity-content h4 {
+        color: white;
+        margin-bottom: 0.25rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+    }
+
+    .activity-content p {
+        color: #94a3b8;
+        font-size: 0.85rem;
+        margin: 0;
+        line-height: 1.4;
+    }
+
+    /* Cloud Status with Provider Icons */
+    .cloud-status-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .cloud-status-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .cloud-status-item:hover {
+        background: rgba(212, 2, 55, 0.1);
+        transform: translateX(5px);
+    }
+
+    .status-indicator {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+
+    .status-indicator.online {
+        background: #22c55e;
+        box-shadow: 0 0 10px rgba(34, 197, 94, 0.5);
+    }
+
+    .provider-icon {
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        flex-shrink: 0;
+    }
+
+    .aws-icon i {
+        color: #FF9900;
+    }
+
+    .azure-icon i {
+        color: #0078D4;
+    }
+
+    .gcp-icon i {
+        color: #4285F4;
+    }
+
+    .status-content {
+        flex: 1;
+    }
+
+    .status-content h4 {
+        color: white;
+        margin-bottom: 0.25rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+    }
+
+    .status-content p {
+        color: #94a3b8;
+        font-size: 0.85rem;
+        margin: 0;
+        line-height: 1.4;
+    }
+
+    .badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .badge.success {
+        background: rgba(34, 197, 94, 0.2);
+        color: #22c55e;
+        border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+
+    .stat-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .stat-item:hover {
+        background: rgba(212, 2, 55, 0.1);
+        transform: scale(1.05);
+    }
+
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        background: rgba(212, 2, 55, 0.1);
+        color: #d40237;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        flex-shrink: 0;
+    }
+
+    .stat-content h3 {
+        color: white;
+        margin-bottom: 0.25rem;
+        font-size: 1.5rem;
+        font-weight: 700;
+        line-height: 1;
+    }
+
+    .stat-content p {
+        color: #94a3b8;
+        font-size: 0.85rem;
+        margin: 0;
+        line-height: 1.4;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* Support Card */
+    .support-content {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .support-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .support-item:hover {
+        background: rgba(212, 2, 55, 0.1);
+        transform: translateX(5px);
+    }
+
+    .support-item i {
+        color: #d40237;
+        font-size: 1.25rem;
+        width: 24px;
+    }
+
+    .support-item h4 {
+        color: white;
+        margin-bottom: 0.25rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+    }
+
+    .support-item p {
+        color: #94a3b8;
+        font-size: 0.85rem;
+        margin: 0;
+        line-height: 1.4;
+    }
+
+    .btn-support {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        padding: 0.875rem;
+        background: rgba(59, 130, 246, 0.1);
+        border: 1px solid rgba(59, 130, 246, 0.2);
+        border-radius: 10px;
+        color: #3b82f6;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-support:hover {
+        background: rgba(59, 130, 246, 0.2);
+        border-color: #3b82f6;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    /* Modal */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(5px);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+    }
+
+    .modal.active {
+        display: flex;
+    }
+
+    .modal-content {
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.98), rgba(30, 41, 59, 0.98));
+        border: 1px solid rgba(212, 2, 55, 0.3);
+        border-radius: 16px;
+        width: 100%;
+        max-width: 500px;
+        max-height: 90vh;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-shrink: 0;
+    }
+
+    .modal-header h3 {
+        color: white;
+        font-size: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin: 0;
+        font-weight: 600;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        color: #94a3b8;
+        font-size: 1.25rem;
+        cursor: pointer;
+        padding: 0.25rem;
+        transition: color 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-close:hover {
+        color: white;
+    }
+
+    .modal-body {
+        padding: 1.5rem;
+        overflow-y: auto;
+        flex: 1;
+    }
+
+    /* Setup Modal Content */
+    .setup-modal-content {
+        text-align: center;
+    }
+
+    .setup-icon {
+        font-size: 4rem;
+        color: #d40237;
+        margin-bottom: 1.5rem;
+    }
+
+    .setup-modal-content h4 {
+        color: white;
+        margin-bottom: 1rem;
+        font-size: 1.25rem;
+        font-weight: 600;
+    }
+
+    .setup-modal-content p {
+        color: #94a3b8;
+        margin-bottom: 1.5rem;
+        line-height: 1.6;
+    }
+
+    .setup-provider-info {
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .setup-provider-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .setup-provider-header h5 {
+        color: white;
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .setup-provider-info ul {
+        list-style: none;
+        padding: 0;
+        margin: 1rem 0 0 0;
+        text-align: left;
+    }
+
+    .setup-provider-info li {
+        color: #cbd5e1;
+        padding: 0.5rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .setup-provider-info li i {
+        width: 20px;
+    }
+
+    .setup-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+    }
+
+    .setup-actions .btn-primary,
+    .setup-actions .btn-secondary {
+        width: auto;
+        padding: 0.75rem 1.5rem;
+        margin: 0;
+    }
+
+    .setup-actions .btn-primary {
+        background: linear-gradient(135deg, #d40237, #ff3366);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .setup-actions .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(212, 2, 55, 0.3);
+    }
+
+    .setup-actions .btn-secondary {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #cbd5e1;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .setup-actions .btn-secondary:hover {
+        background: rgba(212, 2, 55, 0.1);
+        border-color: #d40237;
+        color: white;
+    }
+
+    /* Flash Messages */
+    .flash-messages {
+        margin-bottom: 2rem;
+    }
+
+    .alert {
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+        border: 1px solid transparent;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .alert-success {
+        background: rgba(34, 197, 94, 0.1);
+        border-color: rgba(34, 197, 94, 0.2);
+        color: #22c55e;
+    }
+
+    .alert-danger {
+        background: rgba(239, 68, 68, 0.1);
+        border-color: rgba(239, 68, 68, 0.2);
+        color: #ef4444;
+    }
+
+    .alert-info {
+        background: rgba(59, 130, 246, 0.1);
+        border-color: rgba(59, 130, 246, 0.2);
+        color: #3b82f6;
+    }
+
+    .close {
+        background: none;
+        border: none;
+        color: inherit;
+        font-size: 1.5rem;
+        cursor: pointer;
+        padding: 0;
+        margin-left: 1rem;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .login-header-content {
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .logo-image {
+            width: 80px;
+            height: 80px;
+            font-size: 2.5rem;
+            margin: 0 auto;
+        }
+        
+        .login-info h1 {
+            font-size: 2rem;
+        }
+        
+        .login-features {
+            justify-content: center;
+        }
+        
+        .form-options {
+            flex-direction: column;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+        
+        .social-buttons {
+            grid-template-columns: 1fr;
+        }
+        
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .provider-buttons {
+            flex-direction: column;
+        }
+        
+        .setup-actions {
+            flex-direction: column;
+        }
+        
+        .setup-actions .btn-primary,
+        .setup-actions .btn-secondary {
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .login-container {
+            padding: 1rem;
+        }
+        
+        .login-header {
+            padding: 1.5rem;
+        }
+        
+        .card-body {
+            padding: 1rem;
+        }
+    }
+
+    /* Loading Animation */
+    .fa-spinner {
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    /* Placeholder Styling */
+    ::placeholder {
+        color: #64748b;
+        opacity: 1;
+    }
+
+    /* Focus States */
+    *:focus {
+        outline: none;
+    }
+
+    *:focus-visible {
+        outline: 2px solid #d40237;
+        outline-offset: 2px;
+    }
+</style>
+{% endblock %}

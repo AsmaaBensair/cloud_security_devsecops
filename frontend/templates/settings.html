@@ -1,0 +1,2149 @@
+<!-- templates/account/settings.html -->
+{% extends "base.html" %}
+
+{% block title %}Account Settings - AutoGuardian SOC{% endblock %}
+
+{% block content %}
+<style>
+    /* Dragon Red SOC Theme Variables */
+    :root {
+        --dragon-red: #dc2626;
+        --dragon-red-dark: #b91c1c;
+        --dragon-red-light: #f87171;
+        --dragon-red-glow: rgba(220, 38, 38, 0.15);
+        --dragon-blood: #7f1d1d;
+        --dragon-scale: #1f2937;
+        --dragon-scale-dark: #111827;
+        --dragon-scale-light: #374151;
+        --dragon-smoke: #6b7280;
+        --dragon-smoke-light: #9ca3af;
+        --dragon-ash: #d1d5db;
+        --dragon-bone: #f3f4f6;
+        --dragon-fire: #f97316;
+        --dragon-gold: #fbbf24;
+        --dragon-emerald: #10b981;
+        --dragon-sapphire: #3b82f6;
+        --dragon-onyx: #000000;
+    }
+
+    /* SOC Settings Container */
+    .soc-settings {
+        background-color: var(--dragon-scale-dark);
+        min-height: 100vh;
+        color: var(--dragon-ash);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    /* SOC Header */
+    .soc-header {
+        background: linear-gradient(135deg, rgba(17, 24, 39, 0.98), rgba(31, 41, 55, 0.98));
+        border-bottom: 1px solid var(--dragon-blood);
+        padding: 0 30px;
+        height: 70px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        z-index: 100;
+        backdrop-filter: blur(10px);
+    }
+
+    .soc-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .soc-logo {
+        width: 36px;
+        height: 36px;
+        background: linear-gradient(135deg, var(--dragon-red) 0%, var(--dragon-red-dark) 100%);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.2rem;
+        box-shadow: 0 4px 12px var(--dragon-red-glow);
+    }
+
+    .soc-brand-text {
+        font-size: 1.4rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, var(--dragon-red-light) 0%, var(--dragon-red) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        letter-spacing: -0.5px;
+    }
+
+    /* Main Content */
+    .soc-main-content {
+        padding: 30px;
+        max-width: 1400px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    /* Settings Header */
+    .settings-header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding: 30px;
+        background: linear-gradient(135deg, var(--dragon-scale) 0%, rgba(31, 41, 55, 0.8) 100%);
+        border-radius: 16px;
+        border: 1px solid var(--dragon-scale-light);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .settings-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--dragon-red) 0%, var(--dragon-fire) 50%, var(--dragon-gold) 100%);
+    }
+
+    .settings-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--dragon-bone);
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+    }
+
+    .settings-title i {
+        color: var(--dragon-red);
+        font-size: 2.2rem;
+    }
+
+    .settings-subtitle {
+        color: var(--dragon-smoke);
+        font-size: 1.1rem;
+        max-width: 600px;
+        margin: 0 auto 25px auto;
+        line-height: 1.6;
+    }
+
+    /* Settings Layout */
+    .settings-layout {
+        display: grid;
+        grid-template-columns: 250px 1fr;
+        gap: 30px;
+    }
+
+    @media (max-width: 992px) {
+        .settings-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Settings Sidebar */
+    .settings-sidebar {
+        background: linear-gradient(135deg, var(--dragon-scale) 0%, rgba(31, 41, 55, 0.8) 100%);
+        border-radius: 16px;
+        border: 1px solid var(--dragon-scale-light);
+        overflow: hidden;
+        height: fit-content;
+    }
+
+    .sidebar-nav {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .nav-item {
+        padding: 20px;
+        text-decoration: none;
+        color: var(--dragon-ash);
+        border-bottom: 1px solid var(--dragon-scale-light);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        transition: all 0.3s ease;
+    }
+
+    .nav-item:last-child {
+        border-bottom: none;
+    }
+
+    .nav-item:hover {
+        background: rgba(55, 65, 81, 0.3);
+        color: var(--dragon-red-light);
+    }
+
+    .nav-item.active {
+        background: rgba(220, 38, 38, 0.1);
+        color: var(--dragon-red-light);
+        border-left: 4px solid var(--dragon-red);
+    }
+
+    .nav-item i {
+        width: 20px;
+        text-align: center;
+    }
+
+    .nav-item span {
+        font-weight: 500;
+    }
+
+    /* Settings Content */
+    .settings-content {
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+    }
+
+    /* Settings Section */
+    .settings-section {
+        background: linear-gradient(135deg, var(--dragon-scale) 0%, rgba(31, 41, 55, 0.8) 100%);
+        border-radius: 16px;
+        border: 1px solid var(--dragon-scale-light);
+        overflow: hidden;
+    }
+
+    .section-header {
+        padding: 25px 30px;
+        border-bottom: 1px solid var(--dragon-scale-light);
+        background: rgba(17, 24, 39, 0.5);
+    }
+
+    .section-header h2 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--dragon-bone);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .section-header i {
+        color: var(--dragon-red);
+    }
+
+    .section-body {
+        padding: 30px;
+    }
+
+    /* Profile Section */
+    .profile-header {
+        display: flex;
+        align-items: center;
+        gap: 25px;
+        margin-bottom: 40px;
+    }
+
+    .profile-avatar {
+        position: relative;
+    }
+
+    .avatar-img {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--dragon-scale) 0%, var(--dragon-scale-dark) 100%);
+        border: 4px solid var(--dragon-red);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        color: var(--dragon-red-light);
+    }
+
+    .avatar-change {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        background: var(--dragon-red);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .avatar-change:hover {
+        background: var(--dragon-red-dark);
+        transform: scale(1.1);
+    }
+
+    .profile-info h3 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--dragon-bone);
+        margin: 0 0 10px 0;
+    }
+
+    .profile-info p {
+        color: var(--dragon-smoke);
+        margin: 0 0 20px 0;
+    }
+
+    .profile-stats {
+        display: flex;
+        gap: 30px;
+    }
+
+    .stat-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .stat-value {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--dragon-red-light);
+        margin-bottom: 5px;
+    }
+
+    .stat-label {
+        font-size: 0.85rem;
+        color: var(--dragon-smoke);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    /* Form Styles */
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 25px;
+        margin-bottom: 30px;
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    .form-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--dragon-ash);
+        font-size: 0.95rem;
+        font-weight: 500;
+        margin-bottom: 8px;
+    }
+
+    .form-label i {
+        color: var(--dragon-red);
+        width: 16px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 14px 16px;
+        background-color: rgba(0, 0, 0, 0.3);
+        border: 1px solid var(--dragon-scale-light);
+        border-radius: 10px;
+        color: var(--dragon-ash);
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--dragon-red);
+        box-shadow: 0 0 0 3px var(--dragon-red-glow);
+    }
+
+    .form-control::placeholder {
+        color: var(--dragon-smoke);
+    }
+
+    .form-text {
+        font-size: 0.85rem;
+        color: var(--dragon-smoke);
+        margin-top: 5px;
+    }
+
+    /* Checkbox and Radio */
+    .checkbox-group,
+    .radio-group {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .checkbox-label,
+    .radio-label {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        color: var(--dragon-ash);
+        font-size: 0.95rem;
+    }
+
+    .checkbox-label input[type="checkbox"],
+    .radio-label input[type="radio"] {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--dragon-red);
+        cursor: pointer;
+    }
+
+    /* Cloud Type Selection */
+    .cloud-type-selection {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-top: 20px;
+    }
+
+    .cloud-type-card {
+        background: rgba(55, 65, 81, 0.3);
+        border: 2px solid var(--dragon-scale-light);
+        border-radius: 12px;
+        padding: 25px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: center;
+    }
+
+    .cloud-type-card:hover {
+        border-color: var(--dragon-sapphire);
+        transform: translateY(-2px);
+    }
+
+    .cloud-type-card.selected {
+        border-color: var(--dragon-red);
+        background: rgba(220, 38, 38, 0.05);
+        box-shadow: 0 8px 25px var(--dragon-red-glow);
+    }
+
+    .cloud-type-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--dragon-scale) 0%, var(--dragon-scale-dark) 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 15px;
+        font-size: 1.8rem;
+        color: var(--dragon-sapphire);
+        border: 2px solid var(--dragon-scale-light);
+    }
+
+    .cloud-type-card.selected .cloud-type-icon {
+        background: rgba(59, 130, 246, 0.1);
+        color: var(--dragon-sapphire);
+        border-color: var(--dragon-sapphire);
+    }
+
+    .cloud-type-name {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--dragon-bone);
+        margin-bottom: 10px;
+    }
+
+    .cloud-type-desc {
+        font-size: 0.85rem;
+        color: var(--dragon-smoke);
+        line-height: 1.4;
+    }
+
+    /* Notification Settings */
+    .notification-categories {
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+    }
+
+    .notification-category {
+        border-bottom: 1px solid var(--dragon-scale-light);
+        padding-bottom: 30px;
+    }
+
+    .notification-category:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .category-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .category-header i {
+        color: var(--dragon-sapphire);
+        font-size: 1.2rem;
+    }
+
+    .category-header h4 {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--dragon-bone);
+        margin: 0;
+    }
+
+    /* Security Settings */
+    .security-items {
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+    }
+
+    .security-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 12px;
+        border: 1px solid var(--dragon-scale-light);
+    }
+
+    .security-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .security-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 10px;
+        background: rgba(220, 38, 38, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--dragon-red);
+        font-size: 1.2rem;
+    }
+
+    .security-details h4 {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--dragon-bone);
+        margin: 0 0 5px 0;
+    }
+
+    .security-details p {
+        font-size: 0.85rem;
+        color: var(--dragon-smoke);
+        margin: 0;
+    }
+
+    /* API Keys Section */
+    .api-keys-list {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .api-key-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 12px;
+        border: 1px solid var(--dragon-scale-light);
+    }
+
+    .api-key-info {
+        flex: 1;
+    }
+
+    .api-key-name {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--dragon-bone);
+        margin-bottom: 5px;
+    }
+
+    .api-key-details {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        font-size: 0.85rem;
+        color: var(--dragon-smoke);
+    }
+
+    .api-key-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    /* Danger Zone */
+    .danger-zone {
+        background: rgba(220, 38, 38, 0.05);
+        border: 1px solid var(--dragon-red);
+        border-radius: 12px;
+        padding: 30px;
+    }
+
+    .danger-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .danger-header i {
+        color: var(--dragon-red);
+        font-size: 1.5rem;
+    }
+
+    .danger-header h3 {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--dragon-red-light);
+        margin: 0;
+    }
+
+    .danger-content p {
+        color: var(--dragon-smoke);
+        margin-bottom: 25px;
+        line-height: 1.6;
+    }
+
+    /* Buttons */
+    .btn {
+        padding: 12px 24px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--dragon-red) 0%, var(--dragon-red-dark) 100%);
+        color: white;
+        box-shadow: 0 4px 15px var(--dragon-red-glow);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px var(--dragon-red-glow);
+    }
+
+    .btn-secondary {
+        background: var(--dragon-scale-light);
+        color: var(--dragon-ash);
+    }
+
+    .btn-secondary:hover {
+        background: var(--dragon-scale);
+        transform: translateY(-2px);
+    }
+
+    .btn-outline {
+        background: transparent;
+        color: var(--dragon-ash);
+        border: 1px solid var(--dragon-scale-light);
+    }
+
+    .btn-outline:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--dragon-ash);
+    }
+
+    .btn-danger {
+        background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+        color: white;
+        box-shadow: 0 4px 15px rgba(220, 38, 38, 0.3);
+    }
+
+    .btn-danger:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(220, 38, 38, 0.4);
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, var(--dragon-emerald) 0%, #0d9488 100%);
+        color: white;
+        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-success:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-sm {
+        padding: 8px 16px;
+        font-size: 0.85rem;
+    }
+
+    /* Form Actions */
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 15px;
+        padding-top: 30px;
+        border-top: 1px solid var(--dragon-scale-light);
+        margin-top: 30px;
+    }
+
+    /* Flash Messages */
+    .flash-messages {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 1000;
+        width: 90%;
+        max-width: 600px;
+    }
+
+    .alert {
+        padding: 16px 20px;
+        border-radius: 12px;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border: 1px solid transparent;
+        backdrop-filter: blur(10px);
+    }
+
+    .alert-success {
+        background: rgba(16, 185, 129, 0.2);
+        border-color: rgba(16, 185, 129, 0.3);
+        color: var(--dragon-emerald);
+    }
+
+    .alert-danger {
+        background: var(--dragon-red-glow);
+        border-color: rgba(220, 38, 38, 0.3);
+        color: var(--dragon-red-light);
+    }
+
+    .alert-warning {
+        background: rgba(245, 158, 11, 0.2);
+        border-color: rgba(245, 158, 11, 0.3);
+        color: #f59e0b;
+    }
+
+    /* Modal */
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(5px);
+        z-index: 2000;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .modal-overlay.active {
+        display: flex;
+    }
+
+    .modal-container {
+        background: linear-gradient(135deg, var(--dragon-scale) 0%, var(--dragon-scale-dark) 100%);
+        border-radius: 16px;
+        width: 100%;
+        max-width: 500px;
+        border: 1px solid var(--dragon-scale-light);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        overflow: hidden;
+    }
+
+    .modal-header {
+        padding: 20px;
+        border-bottom: 1px solid var(--dragon-scale-light);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .modal-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--dragon-bone);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        color: var(--dragon-smoke);
+        cursor: pointer;
+        font-size: 1.2rem;
+        padding: 4px;
+        transition: color 0.3s ease;
+    }
+
+    .modal-close:hover {
+        color: var(--dragon-ash);
+    }
+
+    .modal-body {
+        padding: 20px;
+    }
+
+    .modal-footer {
+        padding: 20px;
+        border-top: 1px solid var(--dragon-scale-light);
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        background: rgba(17, 24, 39, 0.5);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .soc-main-content {
+            padding: 15px;
+        }
+        
+        .soc-header {
+            padding: 0 15px;
+            height: 60px;
+        }
+        
+        .settings-header {
+            padding: 20px 15px;
+        }
+        
+        .settings-title {
+            font-size: 2rem;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .profile-header {
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .profile-stats {
+            justify-content: center;
+        }
+        
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .cloud-type-selection {
+            grid-template-columns: 1fr;
+        }
+        
+        .security-item,
+        .api-key-item {
+            flex-direction: column;
+            gap: 15px;
+            align-items: flex-start;
+        }
+        
+        .security-item .btn,
+        .api-key-item .btn {
+            align-self: stretch;
+        }
+        
+        .form-actions {
+            flex-direction: column;
+        }
+        
+        .form-actions .btn {
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .flash-messages {
+            top: 80px;
+        }
+    }
+
+    /* Loading States */
+    .loading {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .loading::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+        animation: loading 1.5s infinite;
+    }
+
+    @keyframes loading {
+        0% { left: -100%; }
+        100% { left: 100%; }
+    }
+
+    /* Scrollbar Styling */
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: var(--dragon-scale);
+        border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: var(--dragon-scale-light);
+        border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--dragon-smoke);
+    }
+</style>
+
+<div class="soc-settings">
+    <!-- SOC Header -->
+    <header class="soc-header">
+        <div class="soc-brand">
+            <div class="soc-logo">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <div class="soc-brand-text">AutoGuardian SOC</div>
+        </div>
+        
+        <div class="header-actions">
+            <a href="{{ url_for('dashboard.index') }}" class="btn btn-secondary" style="padding: 8px 16px;">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </header>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <div>
+                            <i class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'danger' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+                            {{ message }}
+                        </div>
+                        <button type="button" class="alert-close" onclick="this.parentElement.style.display='none'">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="soc-main-content">
+        <!-- Settings Header -->
+        <div class="settings-header">
+            <h1 class="settings-title">
+                <i class="fas fa-cog"></i>
+                Account Settings
+            </h1>
+            
+            <p class="settings-subtitle">
+                Manage your account preferences, security settings, and notification preferences.
+            </p>
+        </div>
+
+        <!-- Settings Layout -->
+        <div class="settings-layout">
+            <!-- Settings Sidebar -->
+            <div class="settings-sidebar">
+                <nav class="sidebar-nav">
+                    <a href="#profile" class="nav-item active" onclick="showSection('profile')">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </a>
+                    <a href="#account" class="nav-item" onclick="showSection('account')">
+                        <i class="fas fa-sliders-h"></i>
+                        <span>Account</span>
+                    </a>
+                    <a href="#notifications" class="nav-item" onclick="showSection('notifications')">
+                        <i class="fas fa-bell"></i>
+                        <span>Notifications</span>
+                    </a>
+                    <a href="#security" class="nav-item" onclick="showSection('security')">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Security</span>
+                    </a>
+                    <a href="#api" class="nav-item" onclick="showSection('api')">
+                        <i class="fas fa-key"></i>
+                        <span>API Keys</span>
+                    </a>
+                    <a href="#danger" class="nav-item" onclick="showSection('danger')">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>Danger Zone</span>
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Settings Content -->
+            <div class="settings-content">
+                <!-- Profile Section -->
+                <div class="settings-section" id="profileSection">
+                    <div class="section-header">
+                        <h2><i class="fas fa-user"></i> Profile Information</h2>
+                    </div>
+                    
+                    <div class="section-body">
+                        <!-- Profile Header -->
+                        <div class="profile-header">
+                            <div class="profile-avatar">
+                                <div class="avatar-img">
+                                    <i class="fas fa-user-shield"></i>
+                                </div>
+                                <button class="avatar-change">
+                                    <i class="fas fa-camera"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="profile-info">
+                                <h3>{{ current_user.username }}</h3>
+                                <p>{{ current_user.email }}</p>
+                                
+                                <div class="profile-stats">
+                                    <div class="stat-item">
+                                        <div class="stat-value">{{ cloud_accounts|length if cloud_accounts else 0 }}</div>
+                                        <div class="stat-label">Cloud Accounts</div>
+                                    </div>
+                                    <div class="stat-item">
+                                        <div class="stat-value">
+                                            {% if current_user.created_at %}
+                                                {{ ((now - current_user.created_at).days / 30)|round|int }}
+                                            {% else %}
+                                                0
+                                            {% endif %}
+                                        </div>
+                                        <div class="stat-label">Months Active</div>
+                                    </div>
+                                    <div class="stat-item">
+                                        <div class="stat-value">95%</div>
+                                        <div class="stat-label">Security Score</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Profile Form -->
+                        <form method="POST" action="{{ url_for('profile.update_profile') }}">
+                            {{ profile_form.hidden_tag() }}
+                            
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <i class="fas fa-user"></i> Username
+                                    </label>
+                                    {{ profile_form.username(class="form-control", value=current_user.username) }}
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <i class="fas fa-envelope"></i> Email Address
+                                    </label>
+                                    {{ profile_form.email(class="form-control", value=current_user.email) }}
+                                </div>
+                            </div>
+                            
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <i class="fas fa-user-tie"></i> First Name
+                                    </label>
+                                    {{ profile_form.first_name(class="form-control", value=current_user.first_name or '') }}
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <i class="fas fa-user-tie"></i> Last Name
+                                    </label>
+                                    {{ profile_form.last_name(class="form-control", value=current_user.last_name or '') }}
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <i class="fas fa-phone"></i> Phone Number
+                                </label>
+                                {{ profile_form.phone(class="form-control", value=current_user.phone or '') }}
+                                <div class="form-text">Used for emergency notifications</div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <i class="fas fa-globe"></i> Timezone
+                                </label>
+                                <select name="timezone" class="form-control">
+                                    <option value="UTC" {% if current_user.timezone == 'UTC' %}selected{% endif %}>UTC</option>
+                                    <option value="America/New_York" {% if current_user.timezone == 'America/New_York' %}selected{% endif %}>Eastern Time (ET)</option>
+                                    <option value="America/Chicago" {% if current_user.timezone == 'America/Chicago' %}selected{% endif %}>Central Time (CT)</option>
+                                    <option value="America/Denver" {% if current_user.timezone == 'America/Denver' %}selected{% endif %}>Mountain Time (MT)</option>
+                                    <option value="America/Los_Angeles" {% if current_user.timezone == 'America/Los_Angeles' %}selected{% endif %}>Pacific Time (PT)</option>
+                                    <option value="Europe/London" {% if current_user.timezone == 'Europe/London' %}selected{% endif %}>London (GMT)</option>
+                                    <option value="Europe/Paris" {% if current_user.timezone == 'Europe/Paris' %}selected{% endif %}>Paris (CET)</option>
+                                    <option value="Asia/Tokyo" {% if current_user.timezone == 'Asia/Tokyo' %}selected{% endif %}>Tokyo (JST)</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="reset" class="btn btn-outline">Reset</button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Save Changes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Account Settings Section -->
+                <div class="settings-section" id="accountSection" style="display: none;">
+                    <div class="section-header">
+                        <h2><i class="fas fa-sliders-h"></i> Account Settings</h2>
+                    </div>
+                    
+                    <div class="section-body">
+                        <!-- Cloud Type Selection -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-cloud"></i> Cloud Type
+                            </label>
+                            <div class="cloud-type-selection">
+                                <div class="cloud-type-card {% if current_user.cloud_type == 'public' %}selected{% endif %}" onclick="selectCloudType('public')">
+                                    <div class="cloud-type-icon">
+                                        <i class="fas fa-globe"></i>
+                                    </div>
+                                    <div class="cloud-type-name">Public Cloud</div>
+                                    <div class="cloud-type-desc">
+                                        Use only public cloud providers (AWS, Azure, GCP)
+                                    </div>
+                                    <input type="radio" name="cloud_type" value="public" 
+                                           {% if current_user.cloud_type == 'public' %}checked{% endif %} style="display: none;">
+                                </div>
+                                
+                                <div class="cloud-type-card {% if current_user.cloud_type == 'private' %}selected{% endif %}" onclick="selectCloudType('private')">
+                                    <div class="cloud-type-icon">
+                                        <i class="fas fa-server"></i>
+                                    </div>
+                                    <div class="cloud-type-name">Private Cloud</div>
+                                    <div class="cloud-type-desc">
+                                        Use only private/on-premise infrastructure
+                                    </div>
+                                    <input type="radio" name="cloud_type" value="private" 
+                                           {% if current_user.cloud_type == 'private' %}checked{% endif %} style="display: none;">
+                                </div>
+                                
+                                <div class="cloud-type-card {% if current_user.cloud_type == 'hybrid' %}selected{% endif %}" onclick="selectCloudType('hybrid')">
+                                    <div class="cloud-type-icon">
+                                        <i class="fas fa-network-wired"></i>
+                                    </div>
+                                    <div class="cloud-type-name">Hybrid Cloud</div>
+                                    <div class="cloud-type-desc">
+                                        Use both public and private cloud providers
+                                    </div>
+                                    <input type="radio" name="cloud_type" value="hybrid" 
+                                           {% if current_user.cloud_type == 'hybrid' %}checked{% endif %} style="display: none;">
+                                </div>
+                            </div>
+                            <div class="form-text">
+                                This setting determines which cloud providers are available during setup.
+                                <a href="#" style="color: var(--dragon-sapphire);">Learn more</a>
+                            </div>
+                        </div>
+                        
+                        <!-- Data Retention -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-database"></i> Data Retention Period
+                            </label>
+                            <select name="data_retention" class="form-control">
+                                <option value="7" {% if current_user.data_retention_days == 7 %}selected{% endif %}>7 days</option>
+                                <option value="30" {% if current_user.data_retention_days == 30 %}selected{% endif %}>30 days (Default)</option>
+                                <option value="90" {% if current_user.data_retention_days == 90 %}selected{% endif %}>90 days</option>
+                                <option value="365" {% if current_user.data_retention_days == 365 %}selected{% endif %}>1 year</option>
+                                <option value="730" {% if current_user.data_retention_days == 730 %}selected{% endif %}>2 years</option>
+                            </select>
+                            <div class="form-text">
+                                How long to keep monitoring data and logs
+                            </div>
+                        </div>
+                        
+                        <!-- Scan Frequency -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-sync-alt"></i> Default Scan Frequency
+                            </label>
+                            <select name="scan_frequency" class="form-control">
+                                <option value="5m" {% if current_user.default_scan_frequency == '5m' %}selected{% endif %}>Every 5 minutes</option>
+                                <option value="15m" {% if current_user.default_scan_frequency == '15m' %}selected{% endif %}>Every 15 minutes (Default)</option>
+                                <option value="30m" {% if current_user.default_scan_frequency == '30m' %}selected{% endif %}>Every 30 minutes</option>
+                                <option value="1h" {% if current_user.default_scan_frequency == '1h' %}selected{% endif %}>Hourly</option>
+                                <option value="6h" {% if current_user.default_scan_frequency == '6h' %}selected{% endif %}>Every 6 hours</option>
+                            </select>
+                            <div class="form-text">
+                                Default frequency for security scans
+                            </div>
+                        </div>
+                        
+                        <!-- Theme Preference -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-palette"></i> Theme Preference
+                            </label>
+                            <div class="radio-group">
+                                <label class="radio-label">
+                                    <input type="radio" name="theme" value="dark" checked>
+                                    <span>Dark Mode</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="theme" value="light">
+                                    <span>Light Mode</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="theme" value="auto">
+                                    <span>Auto (System Preference)</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-outline" onclick="resetAccountSettings()">Reset to Defaults</button>
+                            <button type="button" class="btn btn-primary" onclick="saveAccountSettings()">
+                                <i class="fas fa-save"></i> Save Account Settings
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notifications Section -->
+                <div class="settings-section" id="notificationsSection" style="display: none;">
+                    <div class="section-header">
+                        <h2><i class="fas fa-bell"></i> Notification Preferences</h2>
+                    </div>
+                    
+                    <div class="section-body">
+                        <form method="POST" action="{{ url_for('profile.update_email_notifications') }}">
+                            {{ notification_form.hidden_tag() }}
+                            
+                            <div class="notification-categories">
+                                <!-- Security Alerts -->
+                                <div class="notification-category">
+                                    <div class="category-header">
+                                        <i class="fas fa-shield-alt"></i>
+                                        <h4>Security Alerts</h4>
+                                    </div>
+                                    
+                                    <div class="checkbox-group">
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" name="alert_critical" checked>
+                                            <span>Critical Security Events</span>
+                                        </label>
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" name="alert_high" checked>
+                                            <span>High Severity Events</span>
+                                        </label>
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" name="alert_medium" checked>
+                                            <span>Medium Severity Events</span>
+                                        </label>
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" name="alert_low">
+                                            <span>Low Severity Events</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <!-- System Events -->
+                                <div class="notification-category">
+                                    <div class="category-header">
+                                        <i class="fas fa-server"></i>
+                                        <h4>System Events</h4>
+                                    </div>
+                                    
+                                    <div class="checkbox-group">
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" name="system_updates" checked>
+                                            <span>System Updates & Maintenance</span>
+                                        </label>
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" name="system_errors" checked>
+                                            <span>System Errors</span>
+                                        </label>
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" name="backup_status" checked>
+                                            <span>Backup Status</span>
+                                        </label>
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" name="resource_alerts">
+                                            <span>Resource Usage Alerts</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <!-- Compliance -->
+                                <div class="notification-category">
+                                    <div class="category-header">
+                                        <i class="fas fa-clipboard-check"></i>
+                                        <h4>Compliance Reports</h4>
+                                    </div>
+                                    
+                                    <div class="checkbox-group">
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" name="compliance_daily" checked>
+                                            <span>Daily Compliance Summary</span>
+                                        </label>
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" name="compliance_weekly" checked>
+                                            <span>Weekly Compliance Report</span>
+                                        </label>
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" name="compliance_monthly" checked>
+                                            <span>Monthly Compliance Report</span>
+                                        </label>
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" name="compliance_violations" checked>
+                                            <span>Compliance Violations</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Notification Channels -->
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <i class="fas fa-broadcast-tower"></i> Notification Channels
+                                </label>
+                                <div class="checkbox-group">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" name="channel_email" checked>
+                                        <span>Email Notifications</span>
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" name="channel_sms">
+                                        <span>SMS Alerts (Critical Only)</span>
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" name="channel_slack">
+                                        <span>Slack Notifications</span>
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" name="channel_webhook">
+                                        <span>Webhook Notifications</span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <!-- Quiet Hours -->
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <i class="fas fa-moon"></i> Quiet Hours Start
+                                    </label>
+                                    <input type="time" name="quiet_start" class="form-control" value="22:00">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <i class="fas fa-sun"></i> Quiet Hours End
+                                    </label>
+                                    <input type="time" name="quiet_end" class="form-control" value="07:00">
+                                    <div class="form-text">Only critical alerts during quiet hours</div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="reset" class="btn btn-outline">Reset</button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Save Notification Settings
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Security Section -->
+                <div class="settings-section" id="securitySection" style="display: none;">
+                    <div class="section-header">
+                        <h2><i class="fas fa-shield-alt"></i> Security Settings</h2>
+                    </div>
+                    
+                    <div class="section-body">
+                        <!-- Password Change -->
+                        <div class="form-group">
+                            <h3 style="color: var(--dragon-bone); margin-bottom: 20px;">Change Password</h3>
+                            
+                            <form method="POST" action="{{ url_for('auth.change_password') }}">
+                                {{ password_form.hidden_tag() }}
+                                
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-lock"></i> Current Password
+                                        </label>
+                                        {{ password_form.current_password(class="form-control", placeholder="Enter current password") }}
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-key"></i> New Password
+                                        </label>
+                                        {{ password_form.new_password(class="form-control", placeholder="Enter new password") }}
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-key"></i> Confirm New Password
+                                        </label>
+                                        {{ password_form.confirm_password(class="form-control", placeholder="Confirm new password") }}
+                                    </div>
+                                </div>
+                                
+                                <div style="margin-bottom: 30px;">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-key"></i> Change Password
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <!-- Two-Factor Authentication -->
+                        <div class="security-items">
+                            <div class="security-item">
+                                <div class="security-info">
+                                    <div class="security-icon">
+                                        <i class="fas fa-mobile-alt"></i>
+                                    </div>
+                                    <div class="security-details">
+                                        <h4>Two-Factor Authentication</h4>
+                                        <p>Add an extra layer of security to your account</p>
+                                    </div>
+                                </div>
+                                <button class="btn btn-{% if current_user.two_factor_enabled %}success{% else %}outline{% endif %}" onclick="toggle2FA()">
+                                    <i class="fas fa-{% if current_user.two_factor_enabled %}check{% else %}plus{% endif %}-circle"></i>
+                                    {% if current_user.two_factor_enabled %}Disable{% else %}Enable{% endif %} 2FA
+                                </button>
+                            </div>
+                            
+                            <div class="security-item">
+                                <div class="security-info">
+                                    <div class="security-icon">
+                                        <i class="fas fa-history"></i>
+                                    </div>
+                                    <div class="security-details">
+                                        <h4>Login History</h4>
+                                        <p>View your recent login activity and sessions</p>
+                                    </div>
+                                </div>
+                                <button class="btn btn-outline" onclick="viewLoginHistory()">
+                                    <i class="fas fa-eye"></i> View History
+                                </button>
+                            </div>
+                            
+                            <div class="security-item">
+                                <div class="security-info">
+                                    <div class="security-icon">
+                                        <i class="fas fa-desktop"></i>
+                                    </div>
+                                    <div class="security-details">
+                                        <h4>Active Sessions</h4>
+                                        <p>Manage your active login sessions</p>
+                                    </div>
+                                </div>
+                                <button class="btn btn-outline" onclick="manageSessions()">
+                                    <i class="fas fa-list"></i> Manage Sessions
+                                </button>
+                            </div>
+                            
+                            <div class="security-item">
+                                <div class="security-info">
+                                    <div class="security-icon">
+                                        <i class="fas fa-user-lock"></i>
+                                    </div>
+                                    <div class="security-details">
+                                        <h4>IP Whitelist</h4>
+                                        <p>Restrict login to specific IP addresses</p>
+                                    </div>
+                                </div>
+                                <button class="btn btn-outline" onclick="manageIPWhitelist()">
+                                    <i class="fas fa-network-wired"></i> Manage IPs
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- API Keys Section -->
+                <div class="settings-section" id="apiSection" style="display: none;">
+                    <div class="section-header">
+                        <h2><i class="fas fa-key"></i> API Keys Management</h2>
+                    </div>
+                    
+                    <div class="section-body">
+                        <!-- Create New API Key -->
+                        <div class="form-group" style="margin-bottom: 40px;">
+                            <h3 style="color: var(--dragon-bone); margin-bottom: 20px;">Create New API Key</h3>
+                            
+                            <form method="POST" action="{{ url_for('alerts.create_alert_api') }}">
+                                {{ api_form.hidden_tag() }}
+                                
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-tag"></i> Key Name
+                                        </label>
+                                        {{ api_form.key_name(class="form-control", placeholder="e.g., Production API, CI/CD Pipeline") }}
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="fas fa-calendar"></i> Expiration
+                                        </label>
+                                        <select name="expiration" class="form-control">
+                                            <option value="30">30 days</option>
+                                            <option value="90" selected>90 days</option>
+                                            <option value="365">1 year</option>
+                                            <option value="0">Never expire</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <i class="fas fa-tasks"></i> Permissions
+                                    </label>
+                                    <div class="checkbox-group">
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" name="permissions[]" value="read" checked>
+                                            <span>Read Access</span>
+                                        </label>
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" name="permissions[]" value="write">
+                                            <span>Write Access</span>
+                                        </label>
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" name="permissions[]" value="admin">
+                                            <span>Admin Access</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-plus-circle"></i> Generate API Key
+                                </button>
+                            </form>
+                        </div>
+                        
+                        <!-- API Keys List -->
+                        <h3 style="color: var(--dragon-bone); margin-bottom: 20px;">Your API Keys</h3>
+                        
+                        <div class="api-keys-list">
+                            {% if api_keys %}
+                                {% for key in api_keys %}
+                                    <div class="api-key-item">
+                                        <div class="api-key-info">
+                                            <div class="api-key-name">{{ key.name }}</div>
+                                            <div class="api-key-details">
+                                                <span>Created: {{ key.created_at.strftime('%Y-%m-%d') }}</span>
+                                                <span>Expires: {{ key.expires_at.strftime('%Y-%m-%d') if key.expires_at else 'Never' }}</span>
+                                                <span>Permissions: {{ key.permissions|join(', ') }}</span>
+                                            </div>
+                                        </div>
+                                        <div class="api-key-actions">
+                                            <button class="btn btn-sm btn-outline" onclick="copyApiKey('{{ key.key }}')">
+                                                <i class="fas fa-copy"></i> Copy
+                                            </button>
+                                            <button class="btn btn-sm btn-danger" onclick="revokeApiKey('{{ key.id }}')">
+                                                <i class="fas fa-trash"></i> Revoke
+                                            </button>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <div style="text-align: center; padding: 40px; color: var(--dragon-smoke);">
+                                    <i class="fas fa-key" style="font-size: 3rem; margin-bottom: 20px; opacity: 0.5;"></i>
+                                    <h4 style="color: var(--dragon-smoke); margin-bottom: 10px;">No API Keys</h4>
+                                    <p>You haven't created any API keys yet.</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- API Documentation -->
+                        <div style="margin-top: 40px; padding-top: 30px; border-top: 1px solid var(--dragon-scale-light);">
+                            <h3 style="color: var(--dragon-bone); margin-bottom: 15px;">API Documentation</h3>
+                            <p style="color: var(--dragon-smoke); margin-bottom: 20px;">
+                                Need help integrating with our API? Check out our comprehensive documentation.
+                            </p>
+                            <a href="{{ url_for('home.settings') }}" class="btn btn-outline">
+                                <i class="fas fa-book"></i> View API Documentation
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Danger Zone Section -->
+                <div class="settings-section" id="dangerSection" style="display: none;">
+                    <div class="section-header">
+                        <h2><i class="fas fa-exclamation-triangle"></i> Danger Zone</h2>
+                    </div>
+                    
+                    <div class="section-body">
+                        <div class="danger-zone">
+                            <div class="danger-header">
+                                <i class="fas fa-trash-alt"></i>
+                                <h3>Delete Account</h3>
+                            </div>
+                            
+                            <div class="danger-content">
+                                <p>
+                                    Once you delete your account, there is no going back. This action cannot be undone.
+                                    All your data, cloud connections, and monitoring configurations will be permanently deleted.
+                                </p>
+                                
+                                <div style="display: flex; gap: 15px;">
+                                    <button class="btn btn-danger" onclick="showDeleteAccountModal()">
+                                        <i class="fas fa-trash"></i> Delete Account
+                                    </button>
+                                    <button class="btn btn-outline" onclick="exportData()">
+                                        <i class="fas fa-download"></i> Export My Data First
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Data Export -->
+                        <div style="margin-top: 30px; padding: 25px; background: rgba(0, 0, 0, 0.2); border-radius: 12px; border: 1px solid var(--dragon-scale-light);">
+                            <div class="danger-header">
+                                <i class="fas fa-database"></i>
+                                <h3>Data Management</h3>
+                            </div>
+                            
+                            <div style="margin-top: 20px;">
+                                <p style="color: var(--dragon-smoke); margin-bottom: 20px;">
+                                    Manage your data export and privacy settings.
+                                </p>
+                                
+                                <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                                    <button class="btn btn-outline" onclick="requestDataExport()">
+                                        <i class="fas fa-file-export"></i> Request Data Export
+                                    </button>
+                                    <button class="btn btn-outline" onclick="clearActivityLogs()">
+                                        <i class="fas fa-eraser"></i> Clear Activity Logs
+                                    </button>
+                                    <button class="btn btn-outline" onclick="updatePrivacySettings()">
+                                        <i class="fas fa-user-secret"></i> Privacy Settings
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Delete Account Modal -->
+<div class="modal-overlay" id="deleteAccountModal">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h3 class="modal-title">
+                <i class="fas fa-exclamation-triangle"></i>
+                Delete Your Account
+            </h3>
+            <button class="modal-close" onclick="closeDeleteAccountModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div style="text-align: center;">
+                <div style="font-size: 4rem; color: var(--dragon-red); margin-bottom: 20px;">
+                    <i class="fas fa-skull-crossbones"></i>
+                </div>
+                <h4 style="color: var(--dragon-bone); margin-bottom: 15px;">Are you absolutely sure?</h4>
+                <p style="color: var(--dragon-smoke); margin-bottom: 25px; line-height: 1.6;">
+                    This action cannot be undone. This will permanently delete your AutoGuardian SOC account,
+                    remove all your data, and disconnect all cloud integrations.
+                </p>
+                
+                <div style="background: rgba(220, 38, 38, 0.1); padding: 20px; border-radius: 10px; margin-bottom: 25px; text-align: left;">
+                    <h5 style="color: var(--dragon-red-light); margin-bottom: 10px;">What will be deleted:</h5>
+                    <ul style="color: var(--dragon-smoke); margin: 0; padding-left: 20px;">
+                        <li>Your account profile</li>
+                        <li>All cloud connections ({{ cloud_accounts|length if cloud_accounts else 0 }} accounts)</li>
+                        <li>Security monitoring data</li>
+                        <li>Compliance reports</li>
+                        <li>Audit logs and activity history</li>
+                        <li>API keys and integrations</li>
+                    </ul>
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 25px;">
+                    <label class="form-label" style="justify-content: center;">
+                        <i class="fas fa-keyboard"></i>
+                        Type "DELETE" to confirm
+                    </label>
+                    <input type="text" id="deleteConfirm" class="form-control" placeholder="Type DELETE here">
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeDeleteAccountModal()">Cancel</button>
+            <button class="btn btn-danger" onclick="confirmDeleteAccount()" id="confirmDeleteBtn" disabled>
+                <i class="fas fa-trash"></i> Delete My Account
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- 2FA Setup Modal -->
+<div class="modal-overlay" id="twoFAModal">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h3 class="modal-title">
+                <i class="fas fa-mobile-alt"></i>
+                Two-Factor Authentication
+            </h3>
+            <button class="modal-close" onclick="closeTwoFAModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div id="twoFASetup">
+                <!-- Content will be loaded dynamically -->
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeTwoFAModal()">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Current active section
+    let currentSection = 'profile';
+    
+    // Initialize the page
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Settings page loaded');
+        
+        // Initialize form validation
+        setupFormValidation();
+        
+        // Set up cloud type selection
+        setupCloudTypeSelection();
+        
+        // Set up delete confirmation
+        setupDeleteConfirmation();
+    });
+    
+    // Show section
+    function showSection(sectionId) {
+        console.log('Showing section:', sectionId);
+        
+        // Hide all sections
+        document.querySelectorAll('.settings-section').forEach(section => {
+            section.style.display = 'none';
+        });
+        
+        // Show selected section
+        const section = document.getElementById(sectionId + 'Section');
+        if (section) {
+            section.style.display = 'block';
+        }
+        
+        // Update active nav item
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.classList.remove('active');
+        });
+        
+        const activeNav = document.querySelector(`.nav-item[href="#${sectionId}"]`);
+        if (activeNav) {
+            activeNav.classList.add('active');
+        }
+        
+        currentSection = sectionId;
+    }
+    
+    // Cloud type selection
+    function setupCloudTypeSelection() {
+        const cards = document.querySelectorAll('.cloud-type-card');
+        cards.forEach(card => {
+            card.addEventListener('click', function() {
+                cards.forEach(c => c.classList.remove('selected'));
+                this.classList.add('selected');
+                
+                const radio = this.querySelector('input[type="radio"]');
+                if (radio) {
+                    radio.checked = true;
+                }
+            });
+        });
+    }
+    
+    function selectCloudType(type) {
+        console.log('Selected cloud type:', type);
+        const cards = document.querySelectorAll('.cloud-type-card');
+        cards.forEach(card => {
+            card.classList.remove('selected');
+        });
+        
+        const selectedCard = document.querySelector(`.cloud-type-card[onclick="selectCloudType('${type}')"]`);
+        if (selectedCard) {
+            selectedCard.classList.add('selected');
+            const radio = selectedCard.querySelector('input[type="radio"]');
+            if (radio) {
+                radio.checked = true;
+            }
+        }
+    }
+    
+    // Save account settings
+    function saveAccountSettings() {
+        const cloudType = document.querySelector('input[name="cloud_type"]:checked');
+        const dataRetention = document.querySelector('select[name="data_retention"]');
+        const scanFrequency = document.querySelector('select[name="scan_frequency"]');
+        
+        if (!cloudType) {
+            showError('Please select a cloud type');
+            return;
+        }
+        
+        console.log('Saving account settings:', {
+            cloud_type: cloudType.value,
+            data_retention: dataRetention ? dataRetention.value : null,
+            scan_frequency: scanFrequency ? scanFrequency.value : null
+        });
+        
+        // Show success message
+        showSuccess('Account settings saved successfully!');
+        
+        // Simulate API call
+        setTimeout(() => {
+            // In a real app, you would submit a form or make an API call
+            console.log('Settings saved to server');
+        }, 1000);
+    }
+    
+    function resetAccountSettings() {
+        if (confirm('Reset all account settings to default values?')) {
+            console.log('Resetting account settings');
+            
+            // Reset cloud type to hybrid
+            selectCloudType('hybrid');
+            
+            // Reset other settings
+            const dataRetention = document.querySelector('select[name="data_retention"]');
+            const scanFrequency = document.querySelector('select[name="scan_frequency"]');
+            
+            if (dataRetention) dataRetention.value = '30';
+            if (scanFrequency) scanFrequency.value = '15m';
+            
+            showSuccess('Account settings reset to defaults');
+        }
+    }
+    
+    // 2FA Functions
+    function toggle2FA() {
+        console.log('Toggling 2FA');
+        
+        // Show modal for 2FA setup
+        document.getElementById('twoFAModal').classList.add('active');
+        
+        // Load 2FA setup content
+        const container = document.getElementById('twoFASetup');
+        if (!container) return;
+        
+        if ({{ 'true' if current_user.two_factor_enabled else 'false' }}) {
+            // Disable 2FA
+            container.innerHTML = `
+                <div style="text-align: center;">
+                    <div style="font-size: 3rem; color: var(--dragon-red); margin-bottom: 20px;">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h4 style="color: var(--dragon-bone); margin-bottom: 15px;">Disable Two-Factor Authentication</h4>
+                    <p style="color: var(--dragon-smoke); margin-bottom: 25px;">
+                        Are you sure you want to disable 2FA? This will make your account less secure.
+                    </p>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-key"></i> Enter Current 2FA Code
+                        </label>
+                        <input type="text" class="form-control" placeholder="6-digit code" maxlength="6">
+                    </div>
+                    
+                    <div style="margin-top: 30px;">
+                        <button class="btn btn-danger" onclick="disable2FA()">
+                            <i class="fas fa-ban"></i> Disable 2FA
+                        </button>
+                    </div>
+                </div>
+            `;
+        } else {
+            // Enable 2FA
+            container.innerHTML = `
+                <div style="text-align: center;">
+                    <div style="font-size: 3rem; color: var(--dragon-sapphire); margin-bottom: 20px;">
+                        <i class="fas fa-qrcode"></i>
+                    </div>
+                    <h4 style="color: var(--dragon-bone); margin-bottom: 15px;">Setup Two-Factor Authentication</h4>
+                    <p style="color: var(--dragon-smoke); margin-bottom: 25px;">
+                        Scan this QR code with your authenticator app (Google Authenticator, Authy, etc.)
+                    </p>
+                    
+                    <div style="background: white; padding: 20px; border-radius: 10px; display: inline-block; margin-bottom: 25px;">
+                        <!-- QR Code would go here -->
+                        <div style="width: 200px; height: 200px; background: #f3f4f6; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-qrcode" style="font-size: 4rem; color: #666;"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-key"></i> Enter 6-digit Code
+                        </label>
+                        <input type="text" id="twoFACode" class="form-control" placeholder="000000" maxlength="6">
+                        <div class="form-text">Enter the code from your authenticator app</div>
+                    </div>
+                    
+                    <div style="margin-top: 30px;">
+                        <button class="btn btn-success" onclick="enable2FA()">
+                            <i class="fas fa-check"></i> Enable 2FA
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+    }
+    
+    function closeTwoFAModal() {
+        document.getElementById('twoFAModal').classList.remove('active');
+    }
+    
+    function enable2FA() {
+        const code = document.getElementById('twoFACode');
+        if (!code || !code.value || code.value.length !== 6) {
+            showError('Please enter a valid 6-digit code');
+            return;
+        }
+        
+        console.log('Enabling 2FA with code:', code.value);
+        closeTwoFAModal();
+        showSuccess('Two-factor authentication enabled successfully!');
+        
+        // In a real app, you would verify the code with the server
+    }
+    
+    function disable2FA() {
+        console.log('Disabling 2FA');
+        closeTwoFAModal();
+        showSuccess('Two-factor authentication disabled');
+        
+        // In a real app, you would send a request to the server
+    }
+    
+    // API Key Functions
+    function copyApiKey(key) {
+        navigator.clipboard.writeText(key).then(() => {
+            showSuccess('API key copied to clipboard');
+        }).catch(err => {
+            console.error('Failed to copy:', err);
+            showError('Failed to copy API key');
+        });
+    }
+    
+    function revokeApiKey(keyId) {
+        if (confirm('Are you sure you want to revoke this API key?')) {
+            console.log('Revoking API key:', keyId);
+            showSuccess('API key revoked successfully');
+            
+            // In a real app, you would send a DELETE request to the server
+        }
+    }
+    
+    // Security Functions
+    function viewLoginHistory() {
+        console.log('Viewing login history');
+        alert('Login history feature coming soon!');
+    }
+    
+    function manageSessions() {
+        console.log('Managing sessions');
+        alert('Session management coming soon!');
+    }
+    
+    function manageIPWhitelist() {
+        console.log('Managing IP whitelist');
+        alert('IP whitelist management coming soon!');
+    }
+    
+    // Danger Zone Functions
+    function setupDeleteConfirmation() {
+        const input = document.getElementById('deleteConfirm');
+        const button = document.getElementById('confirmDeleteBtn');
+        
+        if (input && button) {
+            input.addEventListener('input', function() {
+                button.disabled = this.value.toUpperCase() !== 'DELETE';
+            });
+        }
+    }
+    
+    function showDeleteAccountModal() {
+        document.getElementById('deleteAccountModal').classList.add('active');
+    }
+    
+    function closeDeleteAccountModal() {
+        document.getElementById('deleteAccountModal').classList.remove('active');
+        const input = document.getElementById('deleteConfirm');
+        if (input) input.value = '';
+    }
+    
+    function confirmDeleteAccount() {
+        console.log('Deleting account');
+        
+        // Show loading state
+        const button = document.getElementById('confirmDeleteBtn');
+        if (button) {
+            button.disabled = true;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting...';
+        }
+        
+        // Simulate API call
+        setTimeout(() => {
+            closeDeleteAccountModal();
+            alert('Account deletion requested. You will receive a confirmation email.');
+            // In a real app, you would redirect to logout or homepage
+        }, 2000);
+    }
+    
+    function exportData() {
+        console.log('Exporting data');
+        showSuccess('Data export requested. You will receive an email when it\'s ready.');
+    }
+    
+    function requestDataExport() {
+        console.log('Requesting data export');
+        showSuccess('Data export requested. You will receive an email when it\'s ready.');
+    }
+    
+    function clearActivityLogs() {
+        if (confirm('Clear all activity logs? This action cannot be undone.')) {
+            console.log('Clearing activity logs');
+            showSuccess('Activity logs cleared');
+        }
+    }
+    
+    function updatePrivacySettings() {
+        console.log('Updating privacy settings');
+        alert('Privacy settings page coming soon!');
+    }
+    
+    // Form validation
+    function setupFormValidation() {
+        // Add validation for password change form
+        const passwordForm = document.querySelector('form[action*="change_password"]');
+        if (passwordForm) {
+            passwordForm.addEventListener('submit', function(e) {
+                const newPassword = this.querySelector('input[name="new_password"]');
+                const confirmPassword = this.querySelector('input[name="confirm_password"]');
+                
+                if (newPassword && confirmPassword && newPassword.value !== confirmPassword.value) {
+                    e.preventDefault();
+                    showError('New passwords do not match');
+                    return false;
+                }
+                
+                if (newPassword && newPassword.value.length < 8) {
+                    e.preventDefault();
+                    showError('Password must be at least 8 characters long');
+                    return false;
+                }
+            });
+        }
+    }
+    
+    // Notification functions
+    function showSuccess(message) {
+        // Create success notification
+        const successDiv = document.createElement('div');
+        successDiv.className = 'alert alert-success';
+        successDiv.innerHTML = `
+            <div>
+                <i class="fas fa-check-circle"></i>
+                ${message}
+            </div>
+            <button type="button" class="alert-close" onclick="this.parentElement.remove()">
+                <i class="fas fa-times"></i>
+            </button>
+        `;
+        
+        // Add to flash messages container
+        const container = document.querySelector('.flash-messages');
+        if (container) {
+            container.appendChild(successDiv);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                if (successDiv.parentElement) {
+                    successDiv.remove();
+                }
+            }, 5000);
+        } else {
+            alert(message);
+        }
+    }
+    
+    function showError(message) {
+        // Create error notification
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'alert alert-danger';
+        errorDiv.innerHTML = `
+            <div>
+                <i class="fas fa-exclamation-triangle"></i>
+                ${message}
+            </div>
+            <button type="button" class="alert-close" onclick="this.parentElement.remove()">
+                <i class="fas fa-times"></i>
+            </button>
+        `;
+        
+        // Add to flash messages container
+        const container = document.querySelector('.flash-messages');
+        if (container) {
+            container.appendChild(errorDiv);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                if (errorDiv.parentElement) {
+                    errorDiv.remove();
+                }
+            }, 5000);
+        } else {
+            alert(message);
+        }
+    }
+</script>
+{% endblock %}

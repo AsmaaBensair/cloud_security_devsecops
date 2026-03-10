@@ -1,0 +1,2020 @@
+<!-- templates/home/support.html -->
+{% extends "base.html" %}
+
+{% block title %}Support - AutoGuardian Cloud Security{% endblock %}
+
+{% block content %}
+<div class="support-container">
+    <!-- Hero Section -->
+    <div class="support-hero">
+        <div class="hero-content">
+            <div class="hero-header">
+                <span class="hero-badge"><i class="fas fa-headset"></i> Support Center</span>
+                <h1 class="hero-title">Get Expert Assistance</h1>
+                <p class="hero-subtitle">24/7 support for your cloud security platform. Quick solutions to technical issues.</p>
+            </div>
+            
+            <div class="hero-stats">
+                {% if support_stats %}
+                <div class="stat-item">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <div>
+                        <h3>{{ support_stats.response_time }}</h3>
+                        <p>Avg. Response Time</p>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-check-circle"></i>
+                    <div>
+                        <h3>{{ support_stats.resolution_rate }}%</h3>
+                        <p>Resolution Rate</p>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-clock"></i>
+                    <div>
+                        <h3>24/7</h3>
+                        <p>Support Available</p>
+                    </div>
+                </div>
+                {% else %}
+                <div class="stat-item">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <div>
+                        <h3>15min</h3>
+                        <p>Avg. Response Time</p>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-check-circle"></i>
+                    <div>
+                        <h3>99%</h3>
+                        <p>Resolution Rate</p>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-clock"></i>
+                    <div>
+                        <h3>24/7</h3>
+                        <p>Support Available</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-help-section">
+        <div class="section-header">
+            <h2><i class="fas fa-bolt"></i> Quick Help</h2>
+            <p>Choose how you'd like to get support</p>
+        </div>
+        
+        <div class="quick-help-grid">
+            <a href="#documentation" class="help-card">
+                <div class="help-icon">
+                    <i class="fas fa-book"></i>
+                </div>
+                <div class="help-content">
+                    <h3>Documentation</h3>
+                    <p>Browse guides, tutorials, and API references</p>
+                </div>
+            </a>
+            
+            <a href="#troubleshooting" class="help-card">
+                <div class="help-icon">
+                    <i class="fas fa-tools"></i>
+                </div>
+                <div class="help-content">
+                    <h3>Troubleshooting</h3>
+                    <p>Common issues and solutions</p>
+                </div>
+            </a>
+            
+            <div class="help-card" onclick="openContactModal()">
+                <div class="help-icon">
+                    <i class="fas fa-envelope"></i>
+                </div>
+                <div class="help-content">
+                    <h3>Contact Support</h3>
+                    <p>Submit a support ticket</p>
+                </div>
+            </div>
+            
+            <a href="#status" class="help-card">
+                <div class="help-icon">
+                    <i class="fas fa-server"></i>
+                </div>
+                <div class="help-content">
+                    <h3>System Status</h3>
+                    <p>Check platform status</p>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="support-content">
+        <div class="container">
+            <div class="content-grid">
+                <!-- Left Column -->
+                <div class="left-column">
+                    <!-- Documentation Section -->
+                    <section class="docs-section" id="documentation">
+                        <div class="section-header">
+                            <h2><i class="fas fa-book"></i> Documentation</h2>
+                            <div class="search-container">
+                                <i class="fas fa-search"></i>
+                                <input type="text" placeholder="Search documentation..." id="docSearch">
+                            </div>
+                        </div>
+                        
+                        <div class="docs-tabs">
+                            <button class="doc-tab active" data-target="getting-started">
+                                <i class="fas fa-rocket"></i>
+                                <span>Getting Started</span>
+                            </button>
+                            <button class="doc-tab" data-target="api">
+                                <i class="fas fa-code"></i>
+                                <span>API Reference</span>
+                            </button>
+                            <button class="doc-tab" data-target="security">
+                                <i class="fas fa-shield-alt"></i>
+                                <span>Security Guides</span>
+                            </button>
+                        </div>
+                        
+                        <div class="docs-content active" id="getting-started">
+                            {% if docs.getting_started %}
+                            {% for doc in docs.getting_started %}
+                            <div class="doc-item">
+                                <div class="doc-icon">
+                                    <i class="fas fa-{{ doc.icon }}"></i>
+                                </div>
+                                <div class="doc-info">
+                                    <h3>{{ doc.title }}</h3>
+                                    <p>{{ doc.description }}</p>
+                                    <a href="{{ doc.link }}" class="doc-link">Read Guide →</a>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% else %}
+                            <div class="doc-item">
+                                <div class="doc-icon">
+                                    <i class="fas fa-user-plus"></i>
+                                </div>
+                                <div class="doc-info">
+                                    <h3>Account Setup & Onboarding</h3>
+                                    <p>Complete guide to setting up your AutoGuardian account and initial configuration.</p>
+                                    <a href="#" class="doc-link">Read Guide →</a>
+                                </div>
+                            </div>
+                            <div class="doc-item">
+                                <div class="doc-icon">
+                                    <i class="fas fa-cloud"></i>
+                                </div>
+                                <div class="doc-info">
+                                    <h3>Connect Cloud Services</h3>
+                                    <p>Step-by-step instructions for connecting AWS, Azure, GCP with secure API integrations.</p>
+                                    <a href="#" class="doc-link">Read Guide →</a>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="docs-content" id="api">
+                            {% if docs.api %}
+                            {% for doc in docs.api %}
+                            <div class="doc-item">
+                                <div class="doc-icon">
+                                    <i class="fas fa-{{ doc.icon }}"></i>
+                                </div>
+                                <div class="doc-info">
+                                    <h3>{{ doc.title }}</h3>
+                                    <p>{{ doc.description }}</p>
+                                    <a href="{{ doc.link }}" class="doc-link">View API Docs →</a>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% endif %}
+                        </div>
+                    </section>
+
+                    <!-- Troubleshooting Section -->
+                    <section class="trouble-section" id="troubleshooting">
+                        <div class="section-header">
+                            <h2><i class="fas fa-tools"></i> Troubleshooting</h2>
+                        </div>
+                        
+                        <div class="trouble-list">
+                            <div class="trouble-item">
+                                <div class="trouble-header">
+                                    <i class="fas fa-unlink"></i>
+                                    <h3>Connection & Integration Issues</h3>
+                                    <i class="fas fa-chevron-down"></i>
+                                </div>
+                                <div class="trouble-content">
+                                    <p><strong>Common Issues:</strong></p>
+                                    <ul>
+                                        <li>Verify API keys and permissions in cloud provider console</li>
+                                        <li>Check firewall rules and network access to cloud APIs</li>
+                                        <li>Review API rate limits and implement exponential backoff</li>
+                                    </ul>
+                                    <button class="btn-secondary" onclick="runDiagnostic()">
+                                        <i class="fas fa-play-circle"></i> Run Diagnostic
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="trouble-item">
+                                <div class="trouble-header">
+                                    <i class="fas fa-bell-slash"></i>
+                                    <h3>Alert & Notification Problems</h3>
+                                    <i class="fas fa-chevron-down"></i>
+                                </div>
+                                <div class="trouble-content">
+                                    <p><strong>Why alerts might not work:</strong></p>
+                                    <ul>
+                                        <li>Check notification settings and alert configuration</li>
+                                        <li>Verify email filters aren't marking alerts as spam</li>
+                                        <li>Ensure webhook endpoints are properly configured</li>
+                                    </ul>
+                                    <button class="btn-secondary" onclick="testAlerts()">
+                                        <i class="fas fa-paper-plane"></i> Test Alerts
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Right Column -->
+                <div class="right-column">
+                    <!-- System Status Card -->
+                    <div class="status-card" id="status">
+                        <div class="card-header">
+                            <h3><i class="fas fa-server"></i> System Status</h3>
+                            <div class="status-indicator">
+                                <span class="status-dot"></span>
+                                <span class="status-text">All Systems Operational</span>
+                            </div>
+                        </div>
+                        
+                        <div class="status-list">
+                            {% if system_status %}
+                            {% for service in system_status %}
+                            <div class="status-item">
+                                <div class="service-info">
+                                    <h4>{{ service.name }}</h4>
+                                    <p>{{ service.description }}</p>
+                                </div>
+                                <div class="status-badge {{ service.status|lower }}">
+                                    {% if service.status == 'Operational' %}
+    <i class="fas fa-check-circle"></i>
+{% else %}
+    <i class="fas fa-exclamation-triangle"></i>
+{% endif %}
+
+                                    <span>{{ service.status }}</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% else %}
+                            <div class="status-item">
+                                <div class="service-info">
+                                    <h4>API Service</h4>
+                                    <p>REST API endpoints</p>
+                                </div>
+                                <div class="status-badge operational">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>Operational</span>
+                                </div>
+                            </div>
+                            
+                            <div class="status-item">
+                                <div class="service-info">
+                                    <h4>Monitoring</h4>
+                                    <p>Real-time security monitoring</p>
+                                </div>
+                                <div class="status-badge operational">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>Operational</span>
+                                </div>
+                            </div>
+                            
+                            <div class="status-item">
+                                <div class="service-info">
+                                    <h4>Database</h4>
+                                    <p>Primary data storage</p>
+                                </div>
+                                <div class="status-badge operational">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>Operational</span>
+                                </div>
+                            </div>
+                            
+                            <div class="status-item">
+                                <div class="service-info">
+                                    <h4>Notification Service</h4>
+                                    <p>Email & SMS alerts</p>
+                                </div>
+                                <div class="status-badge degraded">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    <span>Degraded</span>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="card-footer">
+                            <div class="update-time">
+                                <i class="fas fa-clock"></i>
+                                <span>Last updated: <span id="statusTime">{{ current_time.strftime('%I:%M %p') if current_time else 'Just now' }}</span></span>
+                            </div>
+                            <button class="btn-refresh" onclick="refreshStatus()">
+                                <i class="fas fa-sync-alt"></i>
+                                Refresh
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Contact Form -->
+                    <div class="contact-card" id="contact">
+                        <div class="card-header">
+                            <h3><i class="fas fa-envelope"></i> Contact Support</h3>
+                            <span class="priority-badge">High Priority</span>
+                        </div>
+                        
+                        <form id="supportForm" class="contact-form">
+                            <div class="form-group">
+                                <label for="subject"><i class="fas fa-tag"></i> Subject *</label>
+                                <input type="text" id="subject" placeholder="Brief description of your issue" required>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="category"><i class="fas fa-folder"></i> Category *</label>
+                                    <select id="category" required>
+                                        <option value="">Select category</option>
+                                        <option value="technical">Technical Issue</option>
+                                        <option value="billing">Billing & Account</option>
+                                        <option value="feature">Feature Request</option>
+                                        <option value="security">Security Incident</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="priority"><i class="fas fa-flag"></i> Priority *</label>
+                                    <select id="priority" required>
+                                        <option value="low">Low</option>
+                                        <option value="medium" selected>Medium</option>
+                                        <option value="high">High</option>
+                                        <option value="critical">Critical</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="description"><i class="fas fa-align-left"></i> Description *</label>
+                                <textarea id="description" rows="4" placeholder="Please provide detailed information..." required></textarea>
+                                <div class="char-count">0/2000</div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="attachments"><i class="fas fa-paperclip"></i> Attachments</label>
+                                <div class="file-upload" onclick="document.getElementById('fileInput').click()">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <p>Drop files or <span>browse</span></p>
+                                    <small>Max 10MB each (PNG, JPG, PDF, TXT)</small>
+                                    <input type="file" id="fileInput" multiple style="display: none;">
+                                </div>
+                                <div class="file-list" id="fileList"></div>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="button" class="btn-secondary" onclick="saveDraft()">
+                                    <i class="fas fa-save"></i> Save Draft
+                                </button>
+                                <button type="submit" class="btn-primary">
+                                    <i class="fas fa-paper-plane"></i> Submit Ticket
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Recent Tickets -->
+                    <div class="tickets-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-ticket-alt"></i> Recent Tickets</h3>
+                            <a href="{{ url_for('home.tickets') }}" class="view-all">View All →</a>
+                        </div>
+                        
+                        <div class="tickets-list">
+                            {% if recent_tickets %}
+                            {% for ticket in recent_tickets %}
+                            <div class="ticket-item">
+                                <div class="ticket-header">
+                                    <span class="ticket-id">#{{ ticket.id }}</span>
+                                    <span class="ticket-status {{ ticket.status|lower }}">{{ ticket.status }}</span>
+                                </div>
+                                <p class="ticket-title">{{ ticket.subject }}</p>
+                                <div class="ticket-meta">
+                                    <span><i class="far fa-clock"></i> {{ ticket.created_at|time_ago }}</span>
+                                    <span><i class="fas fa-user"></i> {{ ticket.user.name }}</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% else %}
+                            <div class="ticket-item">
+                                <div class="ticket-header">
+                                    <span class="ticket-id">#AG-2024-001</span>
+                                    <span class="ticket-status resolved">Resolved</span>
+                                </div>
+                                <p class="ticket-title">AWS Integration Issue</p>
+                                <div class="ticket-meta">
+                                    <span><i class="far fa-clock"></i> 2 days ago</span>
+                                    <span><i class="fas fa-user"></i> John Doe</span>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Quick Contact -->
+                    <div class="contact-info-card">
+                        <h3><i class="fas fa-phone-alt"></i> Quick Contact</h3>
+                        <div class="contact-info">
+                            <div class="info-item">
+                                <i class="fas fa-phone"></i>
+                                <div>
+                                    <h4>Phone Support</h4>
+                                    <p>+1 (800) 555-1234</p>
+                                    <small>Available 24/7 for critical incidents</small>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-envelope"></i>
+                                <div>
+                                    <h4>Email</h4>
+                                    <p>support@autoguardian.com</p>
+                                    <small>Response within 2 hours</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Contact Modal -->
+<div class="modal" id="contactModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-headset"></i> Contact Options</h3>
+            <button class="modal-close" onclick="closeModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="contact-options">
+                <div class="contact-option" onclick="startLiveChat()">
+                    <div class="option-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <div class="option-info">
+                        <h4>Live Chat</h4>
+                        <p>Real-time chat with support team</p>
+                        <span class="status available">Available now</span>
+                    </div>
+                </div>
+                <div class="contact-option" onclick="scrollToForm()">
+                    <div class="option-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="option-info">
+                        <h4>Submit Ticket</h4>
+                        <p>Detailed support request</p>
+                        <span class="status">Response within 2 hours</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* ===== SUPPORT PAGE STYLES ===== */
+    .support-container {
+        background: #0f172a;
+        min-height: 100vh;
+        color: white;
+    }
+
+    /* Hero Section */
+    .support-hero {
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95));
+        padding: 3rem 2rem 4rem;
+        border-bottom: 1px solid rgba(212, 2, 55, 0.3);
+    }
+
+    .hero-content {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .hero-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .hero-badge {
+        display: inline-block;
+        padding: 0.5rem 1.25rem;
+        background: rgba(212, 2, 55, 0.2);
+        border: 1px solid rgba(212, 2, 55, 0.3);
+        border-radius: 6px;
+        color: #ff3366;
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+    }
+
+    .hero-badge i {
+        margin-right: 0.5rem;
+    }
+
+    .hero-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        background: linear-gradient(135deg, #ffffff, #ff3366);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .hero-subtitle {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 1.1rem;
+        max-width: 600px;
+        margin: 0 auto;
+        line-height: 1.6;
+    }
+
+    .hero-stats {
+        display: flex;
+        justify-content: center;
+        gap: 2rem;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .stat-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem 1.5rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        min-width: 180px;
+    }
+
+    .stat-item i {
+        color: #ff3366;
+        font-size: 1.5rem;
+        background: rgba(212, 2, 55, 0.1);
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .stat-item h3 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin: 0;
+        background: linear-gradient(135deg, #ffffff, #ff3366);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .stat-item p {
+        color: rgba(255, 255, 255, 0.7);
+        margin: 0;
+        font-size: 0.9rem;
+    }
+
+    /* Quick Help Section */
+    .quick-help-section {
+        padding: 3rem 2rem;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .section-header {
+        text-align: center;
+        margin-bottom: 2.5rem;
+    }
+
+    .section-header h2 {
+        font-size: 2rem;
+        color: white;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+    }
+
+    .section-header h2 i {
+        color: #ff3366;
+    }
+
+    .section-header p {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 1.1rem;
+    }
+
+    .quick-help-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
+    .help-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        color: inherit;
+        min-height: 100px;
+    }
+
+    .help-card:hover {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(212, 2, 55, 0.3);
+        transform: translateY(-3px);
+    }
+
+    .help-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        flex-shrink: 0;
+    }
+
+    .help-card:nth-child(1) .help-icon {
+        background: rgba(59, 130, 246, 0.1);
+        color: #3b82f6;
+    }
+
+    .help-card:nth-child(2) .help-icon {
+        background: rgba(34, 197, 94, 0.1);
+        color: #22c55e;
+    }
+
+    .help-card:nth-child(3) .help-icon {
+        background: rgba(212, 2, 55, 0.1);
+        color: #ff3366;
+    }
+
+    .help-card:nth-child(4) .help-icon {
+        background: rgba(245, 158, 11, 0.1);
+        color: #f59e0b;
+    }
+
+    .help-content h3 {
+        color: white;
+        font-size: 1.1rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .help-content p {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.9rem;
+        margin: 0;
+        line-height: 1.4;
+    }
+
+    /* Main Content Layout */
+    .support-content {
+        padding: 2rem;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .content-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 2rem;
+    }
+
+    @media (max-width: 1024px) {
+        .content-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Left Column */
+    .left-column {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    /* Documentation */
+    .docs-section {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        padding: 1.5rem;
+    }
+
+    .docs-section .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        text-align: left;
+        margin-bottom: 1.5rem;
+    }
+
+    .docs-section .section-header h2 {
+        justify-content: flex-start;
+        font-size: 1.5rem;
+        margin: 0;
+    }
+
+    .search-container {
+        position: relative;
+        width: 300px;
+    }
+
+    .search-container i {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    .search-container input {
+        width: 100%;
+        padding: 0.75rem 1rem 0.75rem 2.5rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        color: white;
+        font-size: 0.95rem;
+    }
+
+    .docs-tabs {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        padding-bottom: 0.5rem;
+    }
+
+    .doc-tab {
+        padding: 0.75rem 1.25rem;
+        background: none;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        color: rgba(255, 255, 255, 0.7);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+    }
+
+    .doc-tab:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: white;
+    }
+
+    .doc-tab.active {
+        background: rgba(212, 2, 55, 0.1);
+        border-color: rgba(212, 2, 55, 0.3);
+        color: white;
+    }
+
+    .docs-content {
+        display: none;
+    }
+
+    .docs-content.active {
+        display: block;
+    }
+
+    .doc-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 1rem;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 8px;
+        margin-bottom: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .doc-item:hover {
+        background: rgba(255, 255, 255, 0.04);
+        border-color: rgba(212, 2, 55, 0.2);
+    }
+
+    .doc-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .doc-icon {
+        width: 40px;
+        height: 40px;
+        background: rgba(212, 2, 55, 0.1);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ff3366;
+        font-size: 1rem;
+        flex-shrink: 0;
+    }
+
+    .doc-info h3 {
+        color: white;
+        font-size: 1rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .doc-info p {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.9rem;
+        margin-bottom: 0.5rem;
+        line-height: 1.4;
+    }
+
+    .doc-link {
+        color: #ff3366;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    /* Troubleshooting */
+    .trouble-section {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        padding: 1.5rem;
+    }
+
+    .trouble-section .section-header {
+        text-align: left;
+        margin-bottom: 1.5rem;
+    }
+
+    .trouble-section .section-header h2 {
+        justify-content: flex-start;
+        font-size: 1.5rem;
+        margin: 0;
+    }
+
+    .trouble-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .trouble-item {
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .trouble-header {
+        padding: 1rem 1.25rem;
+        background: rgba(255, 255, 255, 0.03);
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        cursor: pointer;
+        transition: background 0.3s ease;
+    }
+
+    .trouble-header:hover {
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .trouble-header i:first-child {
+        color: #ff3366;
+        font-size: 1.1rem;
+        width: 20px;
+    }
+
+    .trouble-header h3 {
+        flex: 1;
+        color: white;
+        font-size: 1rem;
+        margin: 0;
+    }
+
+    .trouble-header i:last-child {
+        color: rgba(255, 255, 255, 0.5);
+        transition: transform 0.3s ease;
+    }
+
+    .trouble-item.active .trouble-header i:last-child {
+        transform: rotate(180deg);
+    }
+
+    .trouble-content {
+        padding: 0;
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease;
+        background: rgba(0, 0, 0, 0.2);
+    }
+
+    .trouble-item.active .trouble-content {
+        padding: 1.25rem;
+        max-height: 500px;
+    }
+
+    .trouble-content p {
+        color: white;
+        margin-bottom: 1rem;
+        font-size: 0.95rem;
+    }
+
+    .trouble-content ul {
+        color: rgba(255, 255, 255, 0.8);
+        padding-left: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .trouble-content li {
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+        line-height: 1.4;
+    }
+
+    /* Right Column */
+    .right-column {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    /* Cards */
+    .status-card,
+    .contact-card,
+    .tickets-card,
+    .contact-info-card {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .card-header {
+        padding: 1.25rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .card-header h3 {
+        color: white;
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0;
+    }
+
+    /* Status Card */
+    .status-indicator {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .status-dot {
+        width: 8px;
+        height: 8px;
+        background: #22c55e;
+        border-radius: 50%;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+    }
+
+    .status-text {
+        color: #22c55e;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .status-list {
+        padding: 1rem 1.25rem;
+    }
+
+    .status-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .status-item:last-child {
+        border-bottom: none;
+    }
+
+    .service-info h4 {
+        color: white;
+        font-size: 0.95rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .service-info p {
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 0.8rem;
+        margin: 0;
+    }
+
+    .status-badge {
+        padding: 0.35rem 0.75rem;
+        border-radius: 6px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+
+    .status-badge.operational {
+        background: rgba(34, 197, 94, 0.1);
+        color: #22c55e;
+        border: 1px solid rgba(34, 197, 94, 0.2);
+    }
+
+    .status-badge.degraded {
+        background: rgba(245, 158, 11, 0.1);
+        color: #f59e0b;
+        border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+
+    .status-badge.outage {
+        background: rgba(239, 68, 68, 0.1);
+        color: #ef4444;
+        border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+
+    .card-footer {
+        padding: 1rem 1.25rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: rgba(0, 0, 0, 0.2);
+    }
+
+    .update-time {
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 0.85rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-refresh {
+        padding: 0.5rem 1rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 6px;
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 0.85rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn-refresh:hover {
+        background: rgba(212, 2, 55, 0.1);
+        border-color: rgba(212, 2, 55, 0.3);
+        color: white;
+    }
+
+    /* Contact Form */
+    .priority-badge {
+        padding: 0.25rem 0.75rem;
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.2);
+        border-radius: 6px;
+        color: #ef4444;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .contact-form {
+        padding: 1.25rem;
+    }
+
+    .form-group {
+        margin-bottom: 1rem;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .form-group label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: rgba(255, 255, 255, 0.8);
+        margin-bottom: 0.5rem;
+        font-size: 0.85rem;
+    }
+
+    .form-group label i {
+        color: #ff3366;
+        font-size: 0.9rem;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 0.75rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 6px;
+        color: white;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #ff3366;
+        box-shadow: 0 0 0 2px rgba(212, 2, 55, 0.1);
+    }
+
+    .form-group textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    .char-count {
+        text-align: right;
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 0.75rem;
+        margin-top: 0.25rem;
+    }
+
+    .file-upload {
+        border: 2px dashed rgba(255, 255, 255, 0.1);
+        border-radius: 6px;
+        padding: 1.5rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .file-upload:hover {
+        border-color: #ff3366;
+        background: rgba(212, 2, 55, 0.05);
+    }
+
+    .file-upload i {
+        font-size: 1.5rem;
+        color: rgba(255, 255, 255, 0.3);
+        margin-bottom: 0.75rem;
+    }
+
+    .file-upload p {
+        color: rgba(255, 255, 255, 0.8);
+        margin-bottom: 0.25rem;
+        font-size: 0.9rem;
+    }
+
+    .file-upload p span {
+        color: #ff3366;
+        text-decoration: underline;
+    }
+
+    .file-upload small {
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 0.75rem;
+        display: block;
+    }
+
+    .file-list {
+        margin-top: 0.5rem;
+    }
+
+    .file-item {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 6px;
+        padding: 0.5rem 0.75rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.5rem;
+        font-size: 0.85rem;
+    }
+
+    .file-name {
+        color: white;
+    }
+
+    .file-remove {
+        color: rgba(255, 255, 255, 0.5);
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 0.25rem;
+    }
+
+    .file-remove:hover {
+        color: #ef4444;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+
+    /* Buttons */
+    .btn-primary,
+    .btn-secondary {
+        flex: 1;
+        padding: 0.75rem;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        border: none;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #d40237, #ff3366);
+        color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(212, 2, 55, 0.3);
+    }
+
+    .btn-secondary {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: rgba(255, 255, 255, 0.8);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+        background: rgba(212, 2, 55, 0.1);
+        border-color: rgba(212, 2, 55, 0.2);
+        color: white;
+    }
+
+    .btn-primary:disabled,
+    .btn-secondary:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none !important;
+    }
+
+    /* Tickets */
+    .view-all {
+        color: #ff3366;
+        text-decoration: none;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .view-all:hover {
+        text-decoration: underline;
+    }
+
+    .tickets-list {
+        padding: 1rem 1.25rem;
+    }
+
+    .ticket-item {
+        padding: 0.75rem;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 6px;
+        margin-bottom: 0.75rem;
+    }
+
+    .ticket-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .ticket-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.5rem;
+    }
+
+    .ticket-id {
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 0.8rem;
+        font-family: monospace;
+    }
+
+    .ticket-status {
+        padding: 0.2rem 0.6rem;
+        border-radius: 4px;
+        font-size: 0.7rem;
+        font-weight: 600;
+    }
+
+    .ticket-status.open {
+        background: rgba(59, 130, 246, 0.1);
+        color: #3b82f6;
+        border: 1px solid rgba(59, 130, 246, 0.2);
+    }
+
+    .ticket-status.in-progress {
+        background: rgba(245, 158, 11, 0.1);
+        color: #f59e0b;
+        border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+
+    .ticket-status.resolved {
+        background: rgba(34, 197, 94, 0.1);
+        color: #22c55e;
+        border: 1px solid rgba(34, 197, 94, 0.2);
+    }
+
+    .ticket-title {
+        color: white;
+        font-size: 0.9rem;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+    }
+
+    .ticket-meta {
+        display: flex;
+        gap: 1rem;
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 0.75rem;
+    }
+
+    /* Quick Contact */
+    .contact-info-card {
+        padding: 1.25rem;
+    }
+
+    .contact-info-card h3 {
+        color: white;
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .contact-info {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .info-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .info-item i {
+        color: #ff3366;
+        font-size: 1.1rem;
+        margin-top: 0.25rem;
+    }
+
+    .info-item h4 {
+        color: white;
+        font-size: 0.95rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .info-item p {
+        color: white;
+        font-weight: 500;
+        margin-bottom: 0.25rem;
+        font-size: 0.9rem;
+    }
+
+    .info-item small {
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 0.8rem;
+    }
+
+    /* Modal */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+    }
+
+    .modal.active {
+        display: flex;
+    }
+
+    .modal-content {
+        background: rgba(15, 23, 42, 0.95);
+        border: 1px solid rgba(212, 2, 55, 0.3);
+        border-radius: 12px;
+        width: 100%;
+        max-width: 500px;
+        backdrop-filter: blur(10px);
+    }
+
+    .modal-header {
+        padding: 1.25rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .modal-header h3 {
+        color: white;
+        font-size: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin: 0;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        color: rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+        font-size: 1.25rem;
+        padding: 0.25rem;
+    }
+
+    .modal-close:hover {
+        color: white;
+    }
+
+    .modal-body {
+        padding: 1.25rem;
+    }
+
+    .contact-options {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .contact-option {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .contact-option:hover {
+        background: rgba(212, 2, 55, 0.1);
+        border-color: rgba(212, 2, 55, 0.2);
+    }
+
+    .option-icon {
+        width: 40px;
+        height: 40px;
+        background: rgba(212, 2, 55, 0.1);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ff3366;
+        font-size: 1.25rem;
+    }
+
+    .option-info {
+        flex: 1;
+    }
+
+    .option-info h4 {
+        color: white;
+        margin-bottom: 0.25rem;
+        font-size: 1rem;
+    }
+
+    .option-info p {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.85rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .status {
+        font-size: 0.8rem;
+    }
+
+    .status.available {
+        color: #22c55e;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+        .content-grid {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+        
+        .hero-stats {
+            flex-wrap: wrap;
+        }
+        
+        .stat-item {
+            min-width: calc(50% - 1rem);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .support-hero,
+        .quick-help-section,
+        .support-content {
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+        
+        .hero-title {
+            font-size: 2rem;
+        }
+        
+        .hero-stats {
+            flex-direction: column;
+        }
+        
+        .stat-item {
+            min-width: 100%;
+        }
+        
+        .quick-help-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .docs-section .section-header {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 1rem;
+        }
+        
+        .search-container {
+            width: 100%;
+        }
+        
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+        
+        .form-actions {
+            flex-direction: column;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .hero-title {
+            font-size: 1.75rem;
+        }
+        
+        .section-header h2 {
+            font-size: 1.5rem;
+        }
+        
+        .docs-tabs {
+            flex-direction: column;
+        }
+        
+        .doc-tab {
+            justify-content: center;
+        }
+        
+        .trouble-header {
+            padding: 0.75rem 1rem;
+        }
+    }
+</style>
+
+<script>
+    // Initialize support page
+    document.addEventListener('DOMContentLoaded', function() {
+        setupSupportPage();
+    });
+
+    function setupSupportPage() {
+        setupDocumentationTabs();
+        setupTroubleshooting();
+        setupFormValidation();
+        setupFileUpload();
+        updateStatusTime();
+    }
+
+    // Documentation tabs
+    function setupDocumentationTabs() {
+        const tabs = document.querySelectorAll('.doc-tab');
+        const contents = document.querySelectorAll('.docs-content');
+        
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                const targetId = this.dataset.target;
+                
+                // Update active tab
+                tabs.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Show content
+                contents.forEach(content => {
+                    content.classList.remove('active');
+                    if (content.id === targetId) {
+                        content.classList.add('active');
+                    }
+                });
+            });
+        });
+        
+        // Search functionality
+        const searchInput = document.getElementById('docSearch');
+        if (searchInput) {
+            searchInput.addEventListener('input', function(e) {
+                const searchTerm = e.target.value.toLowerCase();
+                const docItems = document.querySelectorAll('.doc-item');
+                
+                docItems.forEach(item => {
+                    const text = item.textContent.toLowerCase();
+                    item.style.display = text.includes(searchTerm) ? 'flex' : 'none';
+                });
+            });
+        }
+    }
+
+    // Troubleshooting accordion
+    function setupTroubleshooting() {
+        const troubleHeaders = document.querySelectorAll('.trouble-header');
+        
+        troubleHeaders.forEach(header => {
+            header.addEventListener('click', function() {
+                const item = this.parentElement;
+                const isActive = item.classList.contains('active');
+                
+                // Close all items
+                document.querySelectorAll('.trouble-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                
+                // Open clicked item if it wasn't active
+                if (!isActive) {
+                    item.classList.add('active');
+                }
+            });
+        });
+    }
+
+    // Form validation
+    function setupFormValidation() {
+        const form = document.getElementById('supportForm');
+        const description = document.getElementById('description');
+        const charCount = document.querySelector('.char-count');
+        
+        if (!form) return;
+        
+        // Character count
+        description.addEventListener('input', function() {
+            const count = this.value.length;
+            charCount.textContent = `${count}/2000`;
+            charCount.style.color = count > 1900 ? '#ef4444' : 'rgba(255, 255, 255, 0.5)';
+        });
+        
+        // Form submission
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const subject = document.getElementById('subject').value;
+            const category = document.getElementById('category').value;
+            const priority = document.getElementById('priority').value;
+            const description = document.getElementById('description').value;
+            
+            if (!subject || !category || !priority || !description) {
+                showToast('Please fill all required fields', 'error');
+                return;
+            }
+            
+            submitSupportTicket({
+                subject: subject,
+                category: category,
+                priority: priority,
+                description: description,
+                attachments: Array.from(document.getElementById('fileInput').files).map(f => f.name)
+            });
+        });
+    }
+
+    async function submitSupportTicket(data) {
+        const submitBtn = form.querySelector('.btn-primary');
+        const originalText = submitBtn.innerHTML;
+        
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+        submitBtn.disabled = true;
+        
+        try {
+            // In a real app, you would send this to your backend
+            // const response = await fetch('/api/support/tickets', {
+            //     method: 'POST',
+            //     headers: { 'Content-Type': 'application/json' },
+            //     body: JSON.stringify(data)
+            // });
+            
+            await new Promise(resolve => setTimeout(resolve, 1500)); // Simulate API call
+            
+            showToast('Support ticket submitted successfully!', 'success');
+            
+            // Reset form
+            document.getElementById('supportForm').reset();
+            document.getElementById('fileList').innerHTML = '';
+            document.querySelector('.char-count').textContent = '0/2000';
+            
+        } catch (error) {
+            showToast('Failed to submit ticket. Please try again.', 'error');
+        } finally {
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        }
+    }
+
+    // File upload
+    function setupFileUpload() {
+        const fileInput = document.getElementById('fileInput');
+        const uploadArea = document.querySelector('.file-upload');
+        const fileList = document.getElementById('fileList');
+        
+        if (!fileInput || !uploadArea) return;
+        
+        uploadArea.addEventListener('click', () => fileInput.click());
+        
+        fileInput.addEventListener('change', updateFileList);
+        
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#ff3366';
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+            
+            if (e.dataTransfer.files.length) {
+                fileInput.files = e.dataTransfer.files;
+                updateFileList();
+            }
+        });
+    }
+
+    function updateFileList() {
+        const fileInput = document.getElementById('fileInput');
+        const fileList = document.getElementById('fileList');
+        
+        if (!fileList) return;
+        
+        fileList.innerHTML = '';
+        
+        Array.from(fileInput.files).forEach((file, index) => {
+            const fileItem = document.createElement('div');
+            fileItem.className = 'file-item';
+            
+            fileItem.innerHTML = `
+                <span class="file-name">${file.name}</span>
+                <button type="button" class="file-remove" onclick="removeFile(${index})">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            fileList.appendChild(fileItem);
+        });
+    }
+
+    function removeFile(index) {
+        const fileInput = document.getElementById('fileInput');
+        const dt = new DataTransfer();
+        
+        Array.from(fileInput.files).forEach((file, i) => {
+            if (i !== index) dt.items.add(file);
+        });
+        
+        fileInput.files = dt.files;
+        updateFileList();
+    }
+
+    // Save draft
+    function saveDraft() {
+        const formData = {
+            subject: document.getElementById('subject').value,
+            category: document.getElementById('category').value,
+            priority: document.getElementById('priority').value,
+            description: document.getElementById('description').value
+        };
+        
+        localStorage.setItem('supportDraft', JSON.stringify(formData));
+        showToast('Draft saved', 'info');
+    }
+
+    // Load draft
+    function loadDraft() {
+        const draft = localStorage.getItem('supportDraft');
+        if (draft) {
+            try {
+                const data = JSON.parse(draft);
+                document.getElementById('subject').value = data.subject || '';
+                document.getElementById('category').value = data.category || '';
+                document.getElementById('priority').value = data.priority || '';
+                document.getElementById('description').value = data.description || '';
+                
+                // Update character count
+                const event = new Event('input');
+                document.getElementById('description').dispatchEvent(event);
+            } catch (e) {
+                console.error('Error loading draft:', e);
+            }
+        }
+    }
+
+    // Update status time
+    function updateStatusTime() {
+        const statusTime = document.getElementById('statusTime');
+        if (statusTime) {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString([], { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+            statusTime.textContent = timeString;
+        }
+    }
+
+    // Refresh status
+    function refreshStatus() {
+        const btn = document.querySelector('.btn-refresh');
+        const icon = btn.querySelector('i');
+        
+        btn.disabled = true;
+        icon.classList.add('fa-spin');
+        
+        setTimeout(() => {
+            updateStatusTime();
+            showToast('Status updated', 'success');
+            
+            btn.disabled = false;
+            icon.classList.remove('fa-spin');
+        }, 1000);
+    }
+
+    // Troubleshooting actions
+    function runDiagnostic() {
+        showToast('Running diagnostic tests...', 'info');
+        setTimeout(() => {
+            showToast('Diagnostic complete. All systems operational.', 'success');
+        }, 2000);
+    }
+    
+    function testAlerts() {
+        showToast('Sending test alert...', 'info');
+        setTimeout(() => {
+            showToast('Test alert sent to your email.', 'success');
+        }, 1500);
+    }
+
+    // Modal functions
+    function openContactModal() {
+        document.getElementById('contactModal').classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeModal() {
+        document.getElementById('contactModal').classList.remove('active');
+        document.body.style.overflow = '';
+    }
+    
+    function startLiveChat() {
+        closeModal();
+        showToast('Connecting to live chat...', 'info');
+        setTimeout(() => {
+            showToast('Connected to support agent', 'success');
+        }, 1000);
+    }
+    
+    function scrollToForm() {
+        closeModal();
+        const form = document.getElementById('contact');
+        if (form) {
+            form.scrollIntoView({ behavior: 'smooth' });
+            document.getElementById('subject').focus();
+        }
+    }
+
+    // Toast notifications
+    function showToast(message, type = 'info') {
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        
+        const icon = {
+            success: 'check-circle',
+            error: 'exclamation-circle',
+            warning: 'exclamation-triangle',
+            info: 'info-circle'
+        }[type] || 'info-circle';
+        
+        toast.innerHTML = `
+            <i class="fas fa-${icon}"></i>
+            <span>${message}</span>
+        `;
+        
+        document.body.appendChild(toast);
+        
+        // Remove after 5 seconds
+        setTimeout(() => {
+            toast.remove();
+        }, 5000);
+    }
+
+    // Close modal handlers
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeModal();
+    });
+    
+    document.addEventListener('click', (e) => {
+        if (e.target.classList.contains('modal')) closeModal();
+    });
+
+    // Load draft on page load
+    window.addEventListener('load', loadDraft);
+</script>
+{% endblock %}

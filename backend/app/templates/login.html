@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Login - AutoGuardian{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="container">
+        <div class="auth-container">
+            <div class="auth-left">
+                <div class="auth-header">
+                    <a href="{{ url_for('home.index') }}" class="back-link">
+                        <i class="fas fa-arrow-left"></i> Back to Home
+                    </a>
+                    <h1>Welcome Back</h1>
+                    <p>Login to access your cloud security dashboard</p>
+                </div>
+                
+                <form method="POST" action="{{ url_for('auth.login') }}" id="loginForm" class="auth-form">
+                    <div class="form-group">
+                        <label for="email">
+                            <i class="fas fa-envelope"></i> Email Address *
+                        </label>
+                        <input type="email" id="email" name="email" required 
+                               placeholder="you@company.com" class="form-control">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">
+                            <i class="fas fa-lock"></i> Password *
+                        </label>
+                        <div class="password-field">
+                            <input type="password" id="password" name="password" required 
+                                   placeholder="Enter your password" class="form-control">
+                            <button type="button" class="password-toggle" onclick="togglePassword('password')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="form-options">
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="remember">
+                                <span>Remember me</span>
+                            </label>
+                            <a href="#" class="forgot-password">Forgot password?</a>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary btn-block">
+                        <i class="fas fa-sign-in-alt"></i> Login to Dashboard
+                    </button>
+                    
+                    <div class="auth-divider">
+                        <span>Or continue with</span>
+                    </div>
+                    
+                    <div class="social-auth">
+                        <button type="button" class="btn-google">
+                            <i class="fab fa-google"></i> Google
+                        </button>
+                        <button type="button" class="btn-microsoft">
+                            <i class="fab fa-microsoft"></i> Microsoft
+                        </button>
+                    </div>
+                </form>
+                
+                <div class="auth-footer">
+                    <p>Don't have an account? <a href="{{ url_for('auth.register') }}">Create one here</a></p>
+                </div>
+            </div>
+            
+            <div class="auth-right">
+                <div class="auth-promo">
+                    <div class="promo-content">
+                        <h2>Secure Your Cloud Today</h2>
+                        <div class="login-features">
+                            <div class="feature-item">
+                                <div class="feature-icon">
+                                    <i class="fas fa-shield-alt"></i>
+                                </div>
+                                <div class="feature-text">
+                                    <h3>Real-time Security</h3>
+                                    <p>Monitor threats as they happen</p>
+                                </div>
+                            </div>
+                            <div class="feature-item">
+                                <div class="feature-icon">
+                                    <i class="fas fa-chart-bar"></i>
+                                </div>
+                                <div class="feature-text">
+                                    <h3>Advanced Analytics</h3>
+                                    <p>Get insights from your cloud data</p>
+                                </div>
+                            </div>
+                            <div class="feature-item">
+                                <div class="feature-icon">
+                                    <i class="fas fa-robot"></i>
+                                </div>
+                                <div class="feature-text">
+                                    <h3>Automated Response</h3>
+                                    <p>Let AI handle security incidents</p>
+                                </div>
+                            </div>
+                            <div class="feature-item">
+                                <div class="feature-icon">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                </div>
+                                <div class="feature-text">
+                                    <h3>Multi-cloud Support</h3>
+                                    <p>Manage all clouds in one place</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="login-stats">
+                            <div class="stat">
+                                <h3>24/7</h3>
+                                <p>Monitoring</p>
+                            </div>
+                            <div class="stat">
+                                <h3>99.9%</h3>
+                                <p>Uptime</p>
+                            </div>
+                            <div class="stat">
+                                <h3>50ms</h3>
+                                <p>Response Time</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePassword(fieldId) {
+    const field = document.getElementById(fieldId);
+    const toggle = field.parentElement.querySelector('.password-toggle i');
+    if (field.type === 'password') {
+        field.type = 'text';
+        toggle.classList.remove('fa-eye');
+        toggle.classList.add('fa-eye-slash');
+    } else {
+        field.type = 'password';
+        toggle.classList.remove('fa-eye-slash');
+        toggle.classList.add('fa-eye');
+    }
+}
+</script>
+{% endblock %}

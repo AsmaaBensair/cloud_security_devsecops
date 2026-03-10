@@ -1,0 +1,1703 @@
+<!-- templates/home/about.html -->
+{% extends "base.html" %}
+
+{% block title %}About - AutoGuardian Cloud Security{% endblock %}
+
+{% block content %}
+<div class="about-container">
+    <!-- Hero Section - Redesign moderne -->
+    <div class="about-hero">
+        <div class="hero-background">
+            <div class="bg-shape shape-1"></div>
+            <div class="bg-shape shape-2"></div>
+            <div class="bg-shape shape-3"></div>
+        </div>
+        
+        <div class="hero-content">
+            <div class="hero-header">
+                <div class="hero-badge-container">
+                    <span class="hero-badge"><i class="fas fa-shield-check"></i> Trusted Security Platform</span>
+                    <div class="badge-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+                
+                <h1 class="hero-title">
+                    <span class="title-line">Secure Your Cloud</span>
+                    <span class="title-line highlight">With Confidence</span>
+                </h1>
+                
+                <p class="hero-subtitle">Enterprise-grade security solutions powered by AI and real-time monitoring to protect your digital assets</p>
+                
+                <div class="hero-actions">
+                    <a href="{{ url_for('auth.register') }}" class="btn-primary">
+                        <i class="fas fa-rocket"></i>
+                        <span>Start Free Trial</span>
+                    </a>
+                    <a href="#features" class="btn-secondary">
+                        <i class="fas fa-play-circle"></i>
+                        <span>Watch Demo</span>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="hero-stats-container">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <div class="icon-circle">
+                                <i class="fas fa-globe-americas"></i>
+                            </div>
+                        </div>
+                        <div class="stat-content">
+                            <h3 class="stat-value" data-count="500">0+</h3>
+                            <p class="stat-label">Global Companies</p>
+                            <div class="stat-progress">
+                                <div class="progress-bar" style="width: 95%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <div class="icon-circle">
+                                <i class="fas fa-server"></i>
+                            </div>
+                        </div>
+                        <div class="stat-content">
+                            <h3 class="stat-value" data-count="10000">0+</h3>
+                            <p class="stat-label">Assets Protected</p>
+                            <div class="stat-progress">
+                                <div class="progress-bar" style="width: 98%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <div class="icon-circle">
+                                <i class="fas fa-bolt"></i>
+                            </div>
+                        </div>
+                        <div class="stat-content">
+                            <h3 class="stat-value" data-count="50">0</h3>
+                            <p class="stat-label">ms Response Time</p>
+                            <div class="stat-progress">
+                                <div class="progress-bar" style="width: 99%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <div class="icon-circle">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                        </div>
+                        <div class="stat-content">
+                            <h3 class="stat-value" data-count="99.9">99.9%</h3>
+                            <p class="stat-label">Uptime SLA</p>
+                            <div class="stat-progress">
+                                <div class="progress-bar" style="width: 99.9%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stats-footer">
+                    <div class="trust-badges">
+                        <div class="badge-item">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>Enterprise Grade</span>
+                        </div>
+                        <div class="badge-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>SOC 2 Certified</span>
+                        </div>
+                        <div class="badge-item">
+                            <i class="fas fa-lock"></i>
+                            <span>GDPR Compliant</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="hero-scroll-indicator">
+                <span>Scroll to explore</span>
+                <div class="scroll-arrow">
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Navigation - Redesign -->
+    <div class="quick-nav-section">
+        <div class="section-header">
+            <h2><i class="fas fa-bolt"></i> Why Choose AutoGuardian?</h2>
+            <p>Industry-leading security solutions trusted by enterprises worldwide</p>
+        </div>
+        
+        <div class="quick-nav-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <div class="icon-wrapper">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                </div>
+                <div class="feature-content">
+                    <h3>AI-Powered Protection</h3>
+                    <p>Advanced machine learning algorithms detect and prevent threats in real-time</p>
+                    <a href="#ai" class="feature-link">
+                        <span>Learn More</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <div class="icon-wrapper">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                </div>
+                <div class="feature-content">
+                    <h3>Multi-Cloud Security</h3>
+                    <p>Unified security across AWS, Azure, Google Cloud, and hybrid environments</p>
+                    <a href="#cloud" class="feature-link">
+                        <span>Learn More</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <div class="icon-wrapper">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                </div>
+                <div class="feature-content">
+                    <h3>24/7 Monitoring</h3>
+                    <p>Round-the-clock surveillance with instant alerts and rapid response</p>
+                    <a href="#monitoring" class="feature-link">
+                        <span>Learn More</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <div class="icon-wrapper">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                </div>
+                <div class="feature-content">
+                    <h3>Compliance Ready</h3>
+                    <p>Built-in compliance frameworks for GDPR, HIPAA, ISO 27001, and more</p>
+                    <a href="#compliance" class="feature-link">
+                        <span>Learn More</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content - Restructured like Support page -->
+    <div class="about-content">
+        <div class="container">
+            <div class="content-grid">
+                <!-- Left Column -->
+                <div class="left-column">
+                    <!-- Mission & Vision -->
+                    <section class="mission-section" id="mission">
+                        <div class="section-header">
+                            <h2><i class="fas fa-bullseye"></i> Our Mission & Vision</h2>
+                            <p>Building trust through security excellence</p>
+                        </div>
+                        
+                        <div class="mission-card">
+                            <div class="mission-content">
+                                <h3>Secure Cloud Infrastructure for Everyone</h3>
+                                <p>Our mission is to provide comprehensive, automated security solutions that protect enterprise cloud environments from evolving threats. We believe security should be proactive, not reactive.</p>
+                                <p>By combining advanced AI detection with real-time monitoring, we enable businesses to operate securely in the cloud while maintaining compliance and operational efficiency.</p>
+                                <div class="mission-features">
+                                    <div class="feature-item">
+                                        <i class="fas fa-shield-check"></i>
+                                        <span>Proactive Protection</span>
+                                    </div>
+                                    <div class="feature-item">
+                                        <i class="fas fa-robot"></i>
+                                        <span>AI-Powered Detection</span>
+                                    </div>
+                                    <div class="feature-item">
+                                        <i class="fas fa-clock"></i>
+                                        <span>24/7 Monitoring</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Technology Section -->
+                    <section class="tech-section" id="technology">
+                        <div class="section-header">
+                            <h2><i class="fas fa-cogs"></i> Our Technology Stack</h2>
+                            <p>Powerful security platform features</p>
+                        </div>
+                        
+                        <div class="tech-tabs">
+                            <button class="tech-tab active" data-target="ai-detection">
+                                <i class="fas fa-robot"></i>
+                                <span>AI Detection</span>
+                            </button>
+                            <button class="tech-tab" data-target="monitoring">
+                                <i class="fas fa-broadcast-tower"></i>
+                                <span>Monitoring</span>
+                            </button>
+                            <button class="tech-tab" data-target="response">
+                                <i class="fas fa-play-circle"></i>
+                                <span>Response</span>
+                            </button>
+                        </div>
+                        
+                        <div class="tech-content active" id="ai-detection">
+                            <div class="tech-item">
+                                <div class="tech-header">
+                                    <h3>AI-Powered Detection</h3>
+                                    <span class="tech-badge">Advanced</span>
+                                </div>
+                                <div class="tech-description">
+                                    <p>Advanced machine learning algorithms analyze behavior patterns and detect anomalies across all cloud platforms in real-time.</p>
+                                    <ul>
+                                        <li>Behavioral analysis and anomaly detection</li>
+                                        <li>Predictive threat modeling</li>
+                                        <li>Automated risk assessment</li>
+                                        <li>Real-time threat intelligence</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="tech-content" id="monitoring">
+                            <div class="tech-item">
+                                <div class="tech-header">
+                                    <h3>Real-time Monitoring</h3>
+                                    <span class="tech-badge">24/7</span>
+                                </div>
+                                <div class="tech-description">
+                                    <p>Comprehensive surveillance of your cloud infrastructure with complete visibility and instant alerting.</p>
+                                    <ul>
+                                        <li>Continuous infrastructure monitoring</li>
+                                        <li>Instant security alerts</li>
+                                        <li>Detailed audit logging</li>
+                                        <li>Performance analytics</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="tech-content" id="response">
+                            <div class="tech-item">
+                                <div class="tech-header">
+                                    <h3>Automated Response</h3>
+                                    <span class="tech-badge">Instant</span>
+                                </div>
+                                <div class="tech-description">
+                                    <p>Automated playbooks and response actions that mitigate threats before they impact your business operations.</p>
+                                    <ul>
+                                        <li>Automated threat containment</li>
+                                        <li>Incident response workflows</li>
+                                        <li>Compliance automation</li>
+                                        <li>Remediation actions</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Right Column -->
+                <div class="right-column">
+                    <!-- Company Info Card -->
+                    <div class="company-card" id="company">
+                        <div class="card-header">
+                            <h3><i class="fas fa-building"></i> Company Overview</h3>
+                        </div>
+                        
+                        <div class="company-info">
+                            <div class="info-item">
+                                <i class="fas fa-calendar-alt"></i>
+                                <div class="info-content">
+                                    <h4>Founded</h4>
+                                    <p>2020</p>
+                                </div>
+                            </div>
+                            
+                            <div class="info-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <div class="info-content">
+                                    <h4>Headquarters</h4>
+                                    <p>San Francisco, CA</p>
+                                </div>
+                            </div>
+                            
+                            <div class="info-item">
+                                <i class="fas fa-users"></i>
+                                <div class="info-content">
+                                    <h4>Team Size</h4>
+                                    <p>100+ Experts</p>
+                                </div>
+                            </div>
+                            
+                            <div class="info-item">
+                                <i class="fas fa-globe-americas"></i>
+                                <div class="info-content">
+                                    <h4>Global Presence</h4>
+                                    <p>5+ Countries</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Values Section -->
+                    <div class="values-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-star"></i> Our Values</h3>
+                        </div>
+                        
+                        <div class="values-list">
+                            <div class="value-item">
+                                <div class="value-icon">
+                                    <i class="fas fa-user-shield"></i>
+                                </div>
+                                <div class="value-info">
+                                    <h4>Security First</h4>
+                                    <p>Security guides every decision we make</p>
+                                </div>
+                            </div>
+                            
+                            <div class="value-item">
+                                <div class="value-icon">
+                                    <i class="fas fa-lightbulb"></i>
+                                </div>
+                                <div class="value-info">
+                                    <h4>Innovation</h4>
+                                    <p>Continuous improvement and evolution</p>
+                                </div>
+                            </div>
+                            
+                            <div class="value-item">
+                                <div class="value-icon">
+                                    <i class="fas fa-handshake"></i>
+                                </div>
+                                <div class="value-info">
+                                    <h4>Trust</h4>
+                                    <p>Transparency and reliable service</p>
+                                </div>
+                            </div>
+                            
+                            <div class="value-item">
+                                <div class="value-icon">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <div class="value-info">
+                                    <h4>Collaboration</h4>
+                                    <p>Partnership with our customers</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CTA Card -->
+                    <div class="cta-card">
+                        <div class="cta-content">
+                            <h3><i class="fas fa-rocket"></i> Get Started</h3>
+                            <p>Secure your cloud infrastructure today with AutoGuardian</p>
+                            <div class="cta-buttons">
+                                {% if not current_user.is_authenticated %}
+                                <a href="{{ url_for('auth.register') }}" class="btn-cta">
+                                    <i class="fas fa-play-circle"></i> Start Free Trial
+                                </a>
+                                {% else %}
+                                <a href="{{ url_for('dashboard.dashboard') }}" class="btn-cta">
+                                    <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+                                </a>
+                                {% endif %}
+                                <a href="{{ url_for('home.support') }}" class="btn-cta-secondary">
+                                    <i class="fas fa-headset"></i> Contact Us
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Partners Section -->
+    <div class="partners-section" id="partners">
+        <div class="container">
+            <div class="section-header">
+                <h2><i class="fas fa-handshake"></i> Trusted By Industry Leaders</h2>
+                <p>Partnering with leading organizations across industries</p>
+            </div>
+            
+            <div class="partners-grid">
+                <div class="partner-item">
+                    <div class="partner-icon">
+                        <i class="fas fa-building"></i>
+                    </div>
+                    <h4>Enterprise</h4>
+                    <p>Fortune 500 companies</p>
+                </div>
+                
+                <div class="partner-item">
+                    <div class="partner-icon">
+                        <i class="fas fa-heartbeat"></i>
+                    </div>
+                    <h4>Healthcare</h4>
+                    <p>Medical institutions</p>
+                </div>
+                
+                <div class="partner-item">
+                    <div class="partner-icon">
+                        <i class="fas fa-university"></i>
+                    </div>
+                    <h4>Finance</h4>
+                    <p>Banks & FinTech</p>
+                </div>
+                
+                <div class="partner-item">
+                    <div class="partner-icon">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <h4>Education</h4>
+                    <p>Universities & Schools</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* ===== MODERN ABOUT PAGE STYLES ===== */
+    .about-container {
+        background: #0f172a;
+        min-height: 100vh;
+        color: white;
+        overflow-x: hidden;
+    }
+
+    /* Hero Section - Modern Redesign */
+    .about-hero {
+        position: relative;
+        padding: 4rem 2rem 6rem;
+        overflow: hidden;
+    }
+
+    .hero-background {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+    }
+
+    .bg-shape {
+        position: absolute;
+        border-radius: 50%;
+        background: linear-gradient(135deg, rgba(212, 2, 55, 0.1), rgba(255, 51, 102, 0.05));
+        filter: blur(60px);
+    }
+
+    .shape-1 {
+        width: 300px;
+        height: 300px;
+        top: -100px;
+        right: -100px;
+        animation: float 20s infinite ease-in-out;
+    }
+
+    .shape-2 {
+        width: 200px;
+        height: 200px;
+        bottom: 100px;
+        left: -50px;
+        animation: float 25s infinite ease-in-out reverse;
+    }
+
+    .shape-3 {
+        width: 150px;
+        height: 150px;
+        top: 50%;
+        left: 70%;
+        animation: float 30s infinite ease-in-out;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        33% { transform: translateY(-20px) rotate(120deg); }
+        66% { transform: translateY(20px) rotate(240deg); }
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .hero-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .hero-badge-container {
+        display: inline-flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        animation: slideInLeft 0.8s ease;
+    }
+
+    @keyframes slideInLeft {
+        from {
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    .hero-badge {
+        display: inline-block;
+        padding: 0.75rem 1.5rem;
+        background: linear-gradient(135deg, rgba(212, 2, 55, 0.2), rgba(255, 51, 102, 0.1));
+        border: 1px solid rgba(212, 2, 55, 0.3);
+        border-radius: 50px;
+        color: #ff3366;
+        font-weight: 600;
+        font-size: 0.95rem;
+        backdrop-filter: blur(10px);
+        animation: pulse 2s infinite;
+    }
+
+    .hero-badge i {
+        margin-right: 0.5rem;
+    }
+
+    .badge-arrow {
+        color: #ff3366;
+        animation: bounceRight 2s infinite;
+    }
+
+    @keyframes bounceRight {
+        0%, 100% { transform: translateX(0); }
+        50% { transform: translateX(10px); }
+    }
+
+    @keyframes pulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(212, 2, 55, 0.4); }
+        70% { box-shadow: 0 0 0 10px rgba(212, 2, 55, 0); }
+    }
+
+    .hero-title {
+        font-size: 3.5rem;
+        font-weight: 800;
+        margin-bottom: 1.5rem;
+        line-height: 1.2;
+    }
+
+    .title-line {
+        display: block;
+    }
+
+    .title-line.highlight {
+        background: linear-gradient(135deg, #ff3366, #ff6b9d);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        animation: fadeInUp 0.8s ease 0.2s both;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .hero-subtitle {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 1.25rem;
+        max-width: 700px;
+        margin: 0 auto 2.5rem;
+        line-height: 1.6;
+    }
+
+    .hero-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        margin-bottom: 4rem;
+    }
+
+    .btn-primary, .btn-secondary {
+        padding: 1rem 2rem;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 1rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #d40237, #ff3366);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(212, 2, 55, 0.3);
+    }
+
+    .btn-secondary {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: white;
+    }
+
+    .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(212, 2, 55, 0.2);
+        transform: translateY(-3px);
+    }
+
+    /* Stats Grid - Modern Cards */
+    .hero-stats-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 16px;
+        padding: 1.5rem;
+        display: flex;
+        gap: 1.25rem;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, rgba(212, 2, 55, 0.05), transparent);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        border-color: rgba(212, 2, 55, 0.3);
+    }
+
+    .stat-card:hover::before {
+        opacity: 1;
+    }
+
+    .stat-icon {
+        flex-shrink: 0;
+    }
+
+    .icon-circle {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, rgba(212, 2, 55, 0.1), rgba(255, 51, 102, 0.05));
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ff3366;
+        font-size: 1.5rem;
+    }
+
+    .stat-content {
+        flex: 1;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(135deg, #ffffff, #ff3366);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .stat-label {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.9rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .stat-progress {
+        height: 4px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 2px;
+        overflow: hidden;
+    }
+
+    .progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, #ff3366, #ff6b9d);
+        border-radius: 2px;
+        transition: width 1s ease;
+    }
+
+    .stats-footer {
+        margin-top: 2rem;
+        text-align: center;
+    }
+
+    .trust-badges {
+        display: flex;
+        justify-content: center;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    .badge-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.25rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        font-size: 0.9rem;
+    }
+
+    .badge-item i {
+        color: #ff3366;
+    }
+
+    /* Scroll Indicator */
+    .hero-scroll-indicator {
+        position: absolute;
+        bottom: 2rem;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 0.9rem;
+        animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+        0%, 100% { transform: translateX(-50%) translateY(0); }
+        50% { transform: translateX(-50%) translateY(-10px); }
+    }
+
+    .scroll-arrow {
+        width: 30px;
+        height: 30px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Quick Navigation - Modern Feature Cards */
+    .quick-nav-section {
+        padding: 4rem 2rem;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .quick-nav-section .section-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .quick-nav-section .section-header h2 {
+        font-size: 2.5rem;
+        color: white;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+    }
+
+    .quick-nav-section .section-header h2 i {
+        color: #ff3366;
+    }
+
+    .quick-nav-section .section-header p {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 1.1rem;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .quick-nav-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 2rem;
+    }
+
+    .feature-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        padding: 2rem;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .feature-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, rgba(212, 2, 55, 0.05), transparent);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-5px);
+        border-color: rgba(212, 2, 55, 0.3);
+    }
+
+    .feature-card:hover::before {
+        opacity: 1;
+    }
+
+    .feature-icon {
+        margin-bottom: 1.5rem;
+    }
+
+    .icon-wrapper {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, rgba(212, 2, 55, 0.1), rgba(255, 51, 102, 0.05));
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ff3366;
+        font-size: 1.5rem;
+    }
+
+    .feature-content h3 {
+        color: white;
+        font-size: 1.25rem;
+        margin-bottom: 1rem;
+    }
+
+    .feature-content p {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.95rem;
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+    }
+
+    .feature-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #ff3366;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.9rem;
+        transition: gap 0.3s ease;
+    }
+
+    .feature-link:hover {
+        gap: 1rem;
+    }
+
+    /* Main Content Layout */
+    .about-content {
+        padding: 2rem;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .content-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 2rem;
+    }
+
+    @media (max-width: 1024px) {
+        .content-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Left Column */
+    .left-column {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    /* Sections */
+    .mission-section,
+    .tech-section {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 16px;
+        padding: 2rem;
+    }
+
+    .section-header {
+        text-align: left;
+        margin-bottom: 1.5rem;
+    }
+
+    .section-header h2 {
+        font-size: 1.5rem;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .section-header h2 i {
+        color: #ff3366;
+    }
+
+    .section-header p {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 1rem;
+        margin: 0;
+    }
+
+    /* Mission Card */
+    .mission-card {
+        background: rgba(212, 2, 55, 0.05);
+        border: 1px solid rgba(212, 2, 55, 0.1);
+        border-radius: 12px;
+        padding: 2rem;
+    }
+
+    .mission-content h3 {
+        color: white;
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .mission-content p {
+        color: rgba(255, 255, 255, 0.8);
+        line-height: 1.6;
+        margin-bottom: 1rem;
+        font-size: 1rem;
+    }
+
+    .mission-features {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-top: 1.5rem;
+    }
+
+    .feature-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        font-size: 0.9rem;
+    }
+
+    .feature-item i {
+        color: #ff3366;
+    }
+
+    /* Technology Tabs */
+    .tech-tabs {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        padding-bottom: 0.5rem;
+    }
+
+    .tech-tab {
+        padding: 0.75rem 1.25rem;
+        background: none;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        color: rgba(255, 255, 255, 0.7);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+    }
+
+    .tech-tab:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: white;
+    }
+
+    .tech-tab.active {
+        background: rgba(212, 2, 55, 0.1);
+        border-color: rgba(212, 2, 55, 0.3);
+        color: white;
+    }
+
+    .tech-content {
+        display: none;
+    }
+
+    .tech-content.active {
+        display: block;
+    }
+
+    .tech-item {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .tech-header {
+        padding: 1rem 1.5rem;
+        background: rgba(0, 0, 0, 0.2);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .tech-header h3 {
+        color: white;
+        font-size: 1.1rem;
+        margin: 0;
+    }
+
+    .tech-badge {
+        padding: 0.25rem 0.75rem;
+        background: rgba(212, 2, 55, 0.2);
+        border: 1px solid rgba(212, 2, 55, 0.3);
+        border-radius: 4px;
+        color: #ff3366;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .tech-description {
+        padding: 1.5rem;
+    }
+
+    .tech-description p {
+        color: rgba(255, 255, 255, 0.9);
+        margin-bottom: 1rem;
+        font-size: 0.95rem;
+        line-height: 1.5;
+    }
+
+    .tech-description ul {
+        color: rgba(255, 255, 255, 0.8);
+        padding-left: 1.5rem;
+        margin: 0;
+    }
+
+    .tech-description li {
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+        line-height: 1.4;
+    }
+
+    /* Right Column */
+    .right-column {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    /* Cards */
+    .company-card,
+    .values-card,
+    .cta-card {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 16px;
+        overflow: hidden;
+    }
+
+    .card-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: rgba(0, 0, 0, 0.2);
+    }
+
+    .card-header h3 {
+        color: white;
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0;
+    }
+
+    /* Company Info */
+    .company-info {
+        padding: 1.5rem;
+    }
+
+    .info-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .info-item:last-child {
+        border-bottom: none;
+    }
+
+    .info-item i {
+        color: #ff3366;
+        font-size: 1.1rem;
+        width: 24px;
+    }
+
+    .info-content h4 {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 0.9rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .info-content p {
+        color: white;
+        font-weight: 500;
+        font-size: 0.95rem;
+        margin: 0;
+    }
+
+    /* Values Card */
+    .values-list {
+        padding: 1rem 1.5rem;
+    }
+
+    .value-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .value-item:last-child {
+        border-bottom: none;
+    }
+
+    .value-icon {
+        width: 40px;
+        height: 40px;
+        background: rgba(212, 2, 55, 0.1);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ff3366;
+        font-size: 1.25rem;
+        flex-shrink: 0;
+    }
+
+    .value-info h4 {
+        color: white;
+        font-size: 1rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .value-info p {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.85rem;
+        line-height: 1.4;
+        margin: 0;
+    }
+
+    /* CTA Card */
+    .cta-card {
+        background: linear-gradient(135deg, rgba(212, 2, 55, 0.1), rgba(255, 51, 102, 0.05));
+        border: 1px solid rgba(212, 2, 55, 0.2);
+    }
+
+    .cta-card .card-header {
+        background: transparent;
+    }
+
+    .cta-content {
+        padding: 2rem;
+        text-align: center;
+    }
+
+    .cta-content h3 {
+        color: white;
+        font-size: 1.25rem;
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+    }
+
+    .cta-content p {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 0.95rem;
+        margin-bottom: 1.5rem;
+        line-height: 1.4;
+    }
+
+    .cta-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .btn-cta,
+    .btn-cta-secondary {
+        display: inline-block;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        width: 100%;
+        border: none;
+    }
+
+    .btn-cta {
+        background: linear-gradient(135deg, #d40237, #ff3366);
+        color: white;
+    }
+
+    .btn-cta:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(212, 2, 55, 0.3);
+    }
+
+    .btn-cta-secondary {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: white;
+    }
+
+    .btn-cta-secondary:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(212, 2, 55, 0.2);
+    }
+
+    /* Partners Section */
+    .partners-section {
+        padding: 4rem 2rem;
+        background: rgba(15, 23, 42, 0.95);
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .partners-section .container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .partners-section .section-header {
+        text-align: center;
+        border-bottom: none;
+        padding-bottom: 0;
+        margin-bottom: 2.5rem;
+    }
+
+    .partners-section .section-header h2 {
+        justify-content: center;
+        font-size: 2rem;
+    }
+
+    .partners-section .section-header p {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 1rem;
+        max-width: 600px;
+        margin: 0.5rem auto 0;
+    }
+
+    .partners-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .partner-item {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 2rem 1.5rem;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+
+    .partner-item:hover {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(212, 2, 55, 0.3);
+        transform: translateY(-3px);
+    }
+
+    .partner-icon {
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 1rem;
+        background: rgba(212, 2, 55, 0.1);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ff3366;
+        font-size: 1.75rem;
+    }
+
+    .partner-item h4 {
+        color: white;
+        font-size: 1.1rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .partner-item p {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.9rem;
+        margin: 0;
+    }
+
+    /* Container */
+    .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 2rem;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1200px) {
+        .hero-title {
+            font-size: 3rem;
+        }
+        
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .about-hero {
+            padding: 3rem 1rem 4rem;
+        }
+        
+        .hero-title {
+            font-size: 2.5rem;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.1rem;
+            padding: 0 1rem;
+        }
+        
+        .hero-actions {
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .btn-primary, .btn-secondary {
+            width: 100%;
+            max-width: 300px;
+            justify-content: center;
+        }
+        
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .quick-nav-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .trust-badges {
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .content-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .mission-section,
+        .tech-section {
+            padding: 1.5rem;
+        }
+        
+        .tech-tabs {
+            flex-direction: column;
+        }
+        
+        .tech-tab {
+            justify-content: center;
+        }
+        
+        .partners-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .hero-title {
+            font-size: 2rem;
+        }
+        
+        .hero-badge-container {
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .badge-arrow {
+            transform: rotate(90deg);
+        }
+        
+        .stat-card {
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .icon-circle {
+            margin: 0 auto;
+        }
+        
+        .feature-card {
+            padding: 1.5rem;
+        }
+        
+        .cta-buttons {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        setupAboutPage();
+    });
+
+    function setupAboutPage() {
+        setupTechTabs();
+        setupSmoothScrolling();
+        setupCardInteractions();
+        startCounterAnimation();
+        setupScrollIndicator();
+    }
+
+    // Counter Animation for Stats
+    function startCounterAnimation() {
+        const statValues = document.querySelectorAll('.stat-value');
+        
+        statValues.forEach(stat => {
+            const target = parseInt(stat.getAttribute('data-count'));
+            const suffix = stat.textContent.includes('+') ? '+' : 
+                          stat.textContent.includes('%') ? '%' : '';
+            
+            let start = 0;
+            const duration = 2000; // 2 seconds
+            const increment = target / (duration / 16); // 60fps
+            
+            const timer = setInterval(() => {
+                start += increment;
+                if (start >= target) {
+                    start = target;
+                    clearInterval(timer);
+                }
+                
+                if (suffix === '%') {
+                    stat.textContent = start.toFixed(1) + suffix;
+                } else {
+                    stat.textContent = Math.floor(start) + suffix;
+                }
+            }, 16);
+        });
+    }
+
+    // Technology tabs
+    function setupTechTabs() {
+        const tabs = document.querySelectorAll('.tech-tab');
+        const contents = document.querySelectorAll('.tech-content');
+        
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                const targetId = this.dataset.target;
+                
+                // Update active tab
+                tabs.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Show content
+                contents.forEach(content => {
+                    content.classList.remove('active');
+                    if (content.id === targetId) {
+                        content.classList.add('active');
+                    }
+                });
+            });
+        });
+    }
+
+    // Smooth scrolling for navigation
+    function setupSmoothScrolling() {
+        const links = document.querySelectorAll('a[href^="#"]');
+        links.forEach(link => {
+            link.addEventListener('click', function(e) {
+                const href = this.getAttribute('href');
+                if (href === '#') return;
+                
+                const target = document.querySelector(href);
+                if (target) {
+                    e.preventDefault();
+                    window.scrollTo({
+                        top: target.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+    }
+
+    // Card interactions with hover effects
+    function setupCardInteractions() {
+        // Stat cards hover
+        const statCards = document.querySelectorAll('.stat-card');
+        statCards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-5px)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+
+        // Feature cards hover
+        const featureCards = document.querySelectorAll('.feature-card');
+        featureCards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-5px)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+
+        // Partner items hover
+        const partnerItems = document.querySelectorAll('.partner-item');
+        partnerItems.forEach(item => {
+            item.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-3px)';
+            });
+            
+            item.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+    }
+
+    // Scroll indicator behavior
+    function setupScrollIndicator() {
+        const scrollIndicator = document.querySelector('.hero-scroll-indicator');
+        if (!scrollIndicator) return;
+
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 100) {
+                scrollIndicator.style.opacity = '0';
+                scrollIndicator.style.visibility = 'hidden';
+            } else {
+                scrollIndicator.style.opacity = '1';
+                scrollIndicator.style.visibility = 'visible';
+            }
+        });
+    }
+
+    // Toast notifications
+    function showToast(message, type = 'info') {
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        
+        const icon = {
+            success: 'check-circle',
+            error: 'exclamation-circle',
+            warning: 'exclamation-triangle',
+            info: 'info-circle'
+        }[type] || 'info-circle';
+        
+        toast.innerHTML = `
+            <i class="fas fa-${icon}"></i>
+            <span>${message}</span>
+        `;
+        
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.remove();
+        }, 3000);
+    }
+</script>
+{% endblock %}

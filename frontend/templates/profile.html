@@ -1,0 +1,2742 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - AutoGuardian{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <!-- Profile Header -->
+    <div class="profile-header">
+        <div class="profile-header-content">
+            <div class="profile-avatar">
+                <div class="avatar-image" id="avatarImageContainer">
+                    {% if current_user.profile_picture %}
+                        <img src="{{ url_for('static', filename='uploads/profile_pictures/' + current_user.profile_picture) }}?t={{ current_user.updated_at.timestamp() if current_user.updated_at else '' }}" 
+                             alt="{{ current_user.name }}" 
+                             id="profileImage"
+                             onerror="handleImageError(this)">
+                    {% else %}
+                        <div class="default-avatar" id="defaultAvatar">
+                            <span class="avatar-initials">{{ current_user.name[0]|upper if current_user.name else current_user.email[0]|upper if current_user.email else 'U' }}</span>
+                        </div>
+                    {% endif %}
+                    <div class="avatar-upload-overlay" id="avatarUploadOverlay">
+                        <i class="fas fa-camera"></i>
+                        <span>Change Photo</span>
+                    </div>
+                </div>
+                <input type="file" id="profilePictureInput" accept="image/*" style="display: none;">
+                <div class="avatar-progress" id="avatarProgress" style="display: none;">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <span class="progress-text" id="progressText">0%</span>
+                </div>
+            </div>
+            <div class="profile-info">
+                <h1>{{ current_user.name or 'User' }}</h1>
+                <p class="user-email">
+                    <i class="fas fa-envelope"></i> {{ current_user.email or 'No email' }}
+                    {% if current_user.email_verified %}
+                        <span class="verified-badge" title="Email verified">
+                            <i class="fas fa-check-circle"></i>
+                        </span>
+                    {% else %}
+                        <span class="unverified-badge" title="Email not verified">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </span>
+                        <button class="btn-verify-email" onclick="verifyEmail()">
+                            Verify Email
+                        </button>
+                    {% endif %}
+                </p>
+                <div class="user-role">
+                    <span class="role-badge">
+                        <i class="fas fa-user-shield"></i> {{ current_user.role|capitalize if current_user.role else 'User' }}
+                    </span>
+                    {% if current_user.is_admin %}
+                    <span class="admin-badge">
+                        <i class="fas fa-crown"></i> Administrator
+                    </span>
+                    {% endif %}
+                    {% if current_user.is_active %}
+                    <span class="status-badge success">
+                        <i class="fas fa-check-circle"></i> Active
+                    </span>
+                    {% else %}
+                    <span class="status-badge danger">
+                        <i class="fas fa-times-circle"></i> Inactive
+                    </span>
+                    {% endif %}
+                </div>
+                <p class="member-since">
+                    <i class="fas fa-calendar-alt"></i> Member since: {{ current_user.created_at.strftime('%B %d, %Y') if current_user.created_at else 'Unknown' }}
+                </p>
+                <div class="profile-meta">
+                    <span class="meta-item">
+                        <i class="fas fa-user-circle"></i> ID: <code id="userId">{{ current_user.id if current_user.id else 'Unknown' }}</code>
+                    </span>
+                    <span class="meta-item">
+                        <i class="fas fa-globe"></i> Timezone: {{ current_user.timezone or 'UTC+00:00' }}
+                    </span>
+                    <span class="meta-item">
+                        <i class="fas fa-sign-in-alt"></i> Last login: {{ current_user.last_login.strftime('%Y-%m-%d %H:%M') if current_user.last_login else 'Never' }}
+                    </span>
+                    <span class="meta-item">
+                        <i class="fas fa-building"></i> Company: {{ current_user.company or 'Not specified' }}
+                    </span>
+                    {% if current_user.deployment_type %}
+                    <span class="meta-item">
+                        <i class="fas fa-server"></i> Deployment: {{ current_user.deployment_type|capitalize }}
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="profile-actions">
+                <button class="btn-action" onclick="window.location.href='{{ url_for('dashboard.dashboard') }}'">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </button>
+                <button class="btn-action btn-danger" onclick="showLogoutConfirm()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Profile Content -->
+    <div class="profile-content">
+        <!-- Left Column -->
+        <div class="profile-left">
+            <!-- Personal Information -->
+            <div class="info-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-user-circle"></i> Personal Information</h3>
+                    <button class="btn-icon" onclick="toggleEditMode('personalInfo')" id="personalInfoEditBtn">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                </div>
+                <div class="card-body">
+                    <form id="personalInfoForm" method="POST" action="{{ url_for('profile.update_profile') }}" onsubmit="return submitProfileForm(event)">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="name">
+                                    <i class="fas fa-user"></i> Full Name *
+                                </label>
+                                <input type="text" 
+                                       id="name" 
+                                       name="name" 
+                                       value="{{ current_user.name or '' }}" 
+                                       class="form-input" 
+                                       readonly
+                                       required
+                                       placeholder="Your full name">
+                                <div class="form-hint">Your full name as it should appear</div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="email">
+                                    <i class="fas fa-envelope"></i> Email Address *
+                                </label>
+                                <input type="email" 
+                                       id="email" 
+                                       name="email" 
+                                       value="{{ current_user.email or '' }}" 
+                                       class="form-input" 
+                                       readonly
+                                       disabled
+                                       required
+                                       placeholder="your.email@example.com">
+                                <div class="form-hint">
+                                    {% if current_user.email_verified %}
+                                    <span class="text-success">
+                                        <i class="fas fa-check-circle"></i> Verified
+                                    </span>
+                                    {% else %}
+                                    <span class="text-warning">
+                                        <i class="fas fa-exclamation-circle"></i> Not verified
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="phone">
+                                    <i class="fas fa-phone"></i> Phone Number
+                                </label>
+                                <input type="tel" 
+                                       id="phone" 
+                                       name="phone" 
+                                       value="{{ current_user.phone or '' }}" 
+                                       class="form-input" 
+                                       placeholder="+1 (555) 123-4567"
+                                       readonly>
+                                <div class="form-hint">Your contact phone number</div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="company">
+                                    <i class="fas fa-building"></i> Company
+                                </label>
+                                <input type="text" 
+                                       id="company" 
+                                       name="company" 
+                                       value="{{ current_user.company or '' }}" 
+                                       class="form-input" 
+                                       placeholder="Your company name"
+                                       readonly>
+                                <div class="form-hint">Your organization or company</div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="location">
+                                    <i class="fas fa-map-marker-alt"></i> Location
+                                </label>
+                                <input type="text" 
+                                       id="location" 
+                                       name="location" 
+                                       value="{{ current_user.location or '' }}" 
+                                       class="form-input" 
+                                       placeholder="City, Country"
+                                       readonly>
+                                <div class="form-hint">Your physical location</div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="timezone">
+                                    <i class="fas fa-globe"></i> Timezone
+                                </label>
+                                <select id="timezone" name="timezone" class="form-input" disabled>
+                                    <option value="">Select timezone</option>
+                                    {% for tz in timezones %}
+                                    <option value="{{ tz }}" {% if current_user.timezone == tz %}selected{% endif %}>
+                                        {{ tz }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                <div class="form-hint">Your local timezone</div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="language">
+                                    <i class="fas fa-language"></i> Language
+                                </label>
+                                <select id="language" name="language" class="form-input" disabled>
+                                    <option value="en" {% if current_user.language == 'en' %}selected{% endif %}>English</option>
+                                    <option value="fr" {% if current_user.language == 'fr' %}selected{% endif %}>French</option>
+                                    <option value="es" {% if current_user.language == 'es' %}selected{% endif %}>Spanish</option>
+                                    <option value="de" {% if current_user.language == 'de' %}selected{% endif %}>German</option>
+                                    <option value="ar" {% if current_user.language == 'ar' %}selected{% endif %}>Arabic</option>
+                                </select>
+                                <div class="form-hint">Interface language</div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="date_format">
+                                    <i class="fas fa-calendar"></i> Date Format
+                                </label>
+                                <select id="date_format" name="date_format" class="form-input" disabled>
+                                    <option value="MM/DD/YYYY" {% if current_user.date_format == 'MM/DD/YYYY' %}selected{% endif %}>MM/DD/YYYY</option>
+                                    <option value="DD/MM/YYYY" {% if current_user.date_format == 'DD/MM/YYYY' %}selected{% endif %}>DD/MM/YYYY</option>
+                                    <option value="YYYY-MM-DD" {% if current_user.date_format == 'YYYY-MM-DD' or not current_user.date_format %}selected{% endif %}>YYYY-MM-DD</option>
+                                </select>
+                                <div class="form-hint">Preferred date format</div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cloud_type">
+                                    <i class="fas fa-cloud"></i> Cloud Type
+                                </label>
+                                <select id="cloud_type" name="cloud_type" class="form-input" disabled>
+                                    <option value="">Select cloud type</option>
+                                    <option value="aws" {% if current_user.cloud_type == 'aws' %}selected{% endif %}>AWS</option>
+                                    <option value="azure" {% if current_user.cloud_type == 'azure' %}selected{% endif %}>Azure</option>
+                                    <option value="gcp" {% if current_user.cloud_type == 'gcp' %}selected{% endif %}>Google Cloud</option>
+                                    <option value="vmware" {% if current_user.cloud_type == 'vmware' %}selected{% endif %}>VMware</option>
+                                    <option value="private" {% if current_user.cloud_type == 'private' %}selected{% endif %}>Private Cloud</option>
+                                    <option value="hybrid" {% if current_user.cloud_type == 'hybrid' %}selected{% endif %}>Hybrid</option>
+                                    <option value="multicloud" {% if current_user.cloud_type == 'multicloud' %}selected{% endif %}>Multi-Cloud</option>
+                                </select>
+                                <div class="form-hint">Your primary cloud platform</div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="deployment_type">
+                                    <i class="fas fa-server"></i> Deployment Type
+                                </label>
+                                <select id="deployment_type" name="deployment_type" class="form-input" disabled>
+                                    <option value="">Select deployment type</option>
+                                    <option value="cloud" {% if current_user.deployment_type == 'cloud' %}selected{% endif %}>Cloud</option>
+                                    <option value="onprem" {% if current_user.deployment_type == 'onprem' %}selected{% endif %}>On-Premises</option>
+                                    <option value="hybrid" {% if current_user.deployment_type == 'hybrid' %}selected{% endif %}>Hybrid</option>
+                                    <option value="saas" {% if current_user.deployment_type == 'saas' %}selected{% endif %}>SaaS</option>
+                                </select>
+                                <div class="form-hint">Your deployment environment</div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="role">
+                                    <i class="fas fa-user-tag"></i> Role
+                                </label>
+                                <select id="role" name="role" class="form-input" disabled>
+                                    <option value="">Select role</option>
+                                    <option value="admin" {% if current_user.role == 'admin' %}selected{% endif %}>Administrator</option>
+                                    <option value="user" {% if current_user.role == 'user' %}selected{% endif %}>User</option>
+                                    <option value="viewer" {% if current_user.role == 'viewer' %}selected{% endif %}>Viewer</option>
+                                    <option value="auditor" {% if current_user.role == 'auditor' %}selected{% endif %}>Auditor</option>
+                                    <option value="security" {% if current_user.role == 'security' %}selected{% endif %}>Security Analyst</option>
+                                </select>
+                                <div class="form-hint">Your security role</div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="is_active">
+                                    <i class="fas fa-power-off"></i> Account Status
+                                </label>
+                                <select id="is_active" name="is_active" class="form-input" disabled>
+                                    <option value="1" {% if current_user.is_active %}selected{% endif %}>Active</option>
+                                    <option value="0" {% if not current_user.is_active %}selected{% endif %}>Inactive</option>
+                                </select>
+                                <div class="form-hint">Account activation status</div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="email_notifications" class="checkbox-label">
+                                <input type="checkbox" 
+                                       id="email_notifications" 
+                                       name="email_notifications"
+                                       {% if current_user.email_notifications %}checked{% endif %}
+                                       disabled
+                                       class="checkbox-input">
+                                <span class="checkbox-text">
+                                    <i class="fas fa-envelope"></i> Email Notifications
+                                </span>
+                            </label>
+                            <div class="form-hint">Receive email notifications for security alerts</div>
+                        </div>
+                        
+                        <div class="form-actions" id="personalInfoActions" style="display: none;">
+                            <button type="button" class="btn btn-secondary" onclick="toggleEditMode('personalInfo', false)">
+                                <i class="fas fa-times"></i> Cancel
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Security Settings -->
+            <div class="info-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-shield-alt"></i> Security & Authentication</h3>
+                </div>
+                <div class="card-body">
+                    <div class="security-item">
+                        <div class="security-info">
+                            <div class="security-icon">
+                                <i class="fas fa-key"></i>
+                            </div>
+                            <div>
+                                <h4>Password</h4>
+                                <p>Last changed: {{ current_user.password_changed_at.strftime('%Y-%m-%d') if current_user.password_changed_at else 'Never' }}</p>
+                            </div>
+                        </div>
+                        <button class="btn-action" onclick="showChangePasswordModal()">
+                            <i class="fas fa-edit"></i> Change
+                        </button>
+                    </div>
+                    
+                    <div class="security-item">
+                        <div class="security-info">
+                            <div class="security-icon">
+                                <i class="fas fa-mobile-alt"></i>
+                            </div>
+                            <div>
+                                <h4>Two-Factor Authentication</h4>
+                                <p>Add an extra layer of security to your account</p>
+                            </div>
+                        </div>
+                        <div class="toggle-switch">
+                            <input type="checkbox" 
+                                   id="twoFactorToggle" 
+                                   {% if current_user.two_factor_enabled %}checked{% endif %}
+                                   onchange="toggleTwoFactor(this.checked)">
+                            <span class="slider"></span>
+                        </div>
+                    </div>
+                    
+                    {% if current_user.two_factor_enabled %}
+                    <div class="security-item" id="twoFactorBackup">
+                        <div class="security-info">
+                            <div class="security-icon">
+                                <i class="fas fa-file-download"></i>
+                            </div>
+                            <div>
+                                <h4>Backup Codes</h4>
+                                <p>Download backup codes for 2FA recovery</p>
+                            </div>
+                        </div>
+                        <button class="btn-action" onclick="downloadBackupCodes()">
+                            <i class="fas fa-download"></i> Download
+                        </button>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="security-item">
+                        <div class="security-info">
+                            <div class="security-icon">
+                                <i class="fas fa-history"></i>
+                            </div>
+                            <div>
+                                <h4>Login History</h4>
+                                <p>View recent login attempts and sessions</p>
+                            </div>
+                        </div>
+                        <button class="btn-action" onclick="window.location.href='{{ url_for('profile.activity_log') }}'">
+                            <i class="fas fa-external-link-alt"></i> View
+                        </button>
+                    </div>
+                    
+                    <div class="security-item">
+                        <div class="security-info">
+                            <div class="security-icon">
+                                <i class="fas fa-user-lock"></i>
+                            </div>
+                            <div>
+                                <h4>Active Sessions</h4>
+                                <p>Manage your logged-in devices and sessions</p>
+                            </div>
+                        </div>
+                        <button class="btn-action" onclick="window.location.href='{{ url_for('profile.sessions') }}'">
+                            <i class="fas fa-external-link-alt"></i> Manage
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="profile-right">
+            <!-- Recent Activity -->
+            <div class="activity-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-history"></i> Recent Activity</h3>
+                    <button class="btn-icon" onclick="refreshActivities()" id="refreshActivitiesBtn">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="activity-list" id="activityList">
+                        {% if recent_activities %}
+                            {% for activity in recent_activities %}
+                            <div class="activity-item {{ activity.type }}">
+                                <div class="activity-icon">
+                                    <i class="fas fa-{{ activity.icon }}"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <h4>{{ activity.title }}</h4>
+                                    <p>{{ activity.description }}</p>
+                                    <div class="activity-meta">
+                                        <span class="activity-time">
+                                            <i class="fas fa-clock"></i> {{ activity.time_ago }}
+                                        </span>
+                                        {% if activity.ip_address %}
+                                        <span class="activity-ip">
+                                            <i class="fas fa-network-wired"></i> {{ activity.ip_address }}
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% if activity.details %}
+                                <button class="btn-icon btn-sm" onclick="showActivityDetails('{{ activity.id }}')">
+                                    <i class="fas fa-ellipsis-h"></i>
+                                </button>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="empty-state">
+                                <i class="fas fa-inbox"></i>
+                                <h4>No recent activity</h4>
+                                <p>Your activity will appear here</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <a href="{{ url_for('profile.activity_log') }}" class="btn-link">
+                        <i class="fas fa-list"></i> View All Activity
+                    </a>
+                </div>
+            </div>
+
+            <!-- Account Statistics -->
+            <div class="info-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-chart-bar"></i> Account Statistics</h3>
+                </div>
+                <div class="card-body">
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-icon">
+                                <i class="fas fa-cloud"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h4>Cloud Accounts</h4>
+                                <p class="stat-number">{{ current_user.cloud_accounts|length or 0 }}</p>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h4>Security Score</h4>
+                                <p class="stat-number">{% if current_user.two_factor_enabled %}High{% else %}Medium{% endif %}</p>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h4>Member For</h4>
+                                <p class="stat-number">
+                                    {% if current_user.created_at %}
+                                        {{ ((now - current_user.created_at).days) }} days
+                                    {% else %}
+                                        N/A
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon">
+                                <i class="fas fa-sync-alt"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h4>Last Updated</h4>
+                                <p class="stat-number">
+                                    {% if current_user.updated_at %}
+                                        {{ current_user.updated_at.strftime('%Y-%m-%d') }}
+                                    {% else %}
+                                        Never
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="info-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+                </div>
+                <div class="card-body">
+                    <div class="actions-grid">
+                        <button class="action-btn" onclick="downloadUserData()">
+                            <div class="action-icon">
+                                <i class="fas fa-download"></i>
+                            </div>
+                            <div class="action-info">
+                                <h4>Export Data</h4>
+                                <p>Download your personal data</p>
+                            </div>
+                        </button>
+                        
+                        <button class="action-btn" onclick="generateReport()">
+                            <div class="action-icon">
+                                <i class="fas fa-file-pdf"></i>
+                            </div>
+                            <div class="action-info">
+                                <h4>Generate Report</h4>
+                                <p>Create security report</p>
+                            </div>
+                        </button>
+                        
+                        <button class="action-btn" onclick="window.location.href='{{ url_for('home.support') }}'">
+                            <div class="action-icon">
+                                <i class="fas fa-question-circle"></i>
+                            </div>
+                            <div class="action-info">
+                                <h4>Help Center</h4>
+                                <p>Get support</p>
+                            </div>
+                        </button>
+                        
+                        <button class="action-btn" onclick="window.open('{{ url_for('home.documentation') }}', '_blank')">
+                            <div class="action-icon">
+                                <i class="fas fa-book"></i>
+                            </div>
+                            <div class="action-info">
+                                <h4>Documentation</h4>
+                                <p>View guides</p>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modals -->
+<!-- Change Password Modal -->
+<div class="modal-overlay" id="changePasswordModal" style="display: none;">
+    <div class="modal" style="max-width: 500px;">
+        <div class="modal-header">
+            <h3><i class="fas fa-key"></i> Change Password</h3>
+            <button class="modal-close" onclick="closeModal('changePasswordModal')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <form id="changePasswordForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <div class="form-group">
+                    <label for="current_password">Current Password</label>
+                    <div class="input-group">
+                        <input type="password" 
+                               id="current_password" 
+                               name="current_password" 
+                               class="form-control" 
+                               required
+                               autocomplete="current-password"
+                               placeholder="Enter current password">
+                        <button type="button" class="input-action" onclick="togglePasswordVisibility('current_password')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="new_password">New Password</label>
+                    <div class="input-group">
+                        <input type="password" 
+                               id="new_password" 
+                               name="new_password" 
+                               class="form-control" 
+                               required
+                               autocomplete="new-password"
+                               placeholder="Enter new password">
+                        <button type="button" class="input-action" onclick="togglePasswordVisibility('new_password')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <div class="password-strength">
+                        <div class="strength-bar">
+                            <div class="strength-fill" id="strengthFill"></div>
+                        </div>
+                        <span class="strength-text" id="strengthText">Password strength</span>
+                    </div>
+                    <div class="form-hint">Minimum 8 characters with uppercase, lowercase, number, and special character</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirm_password">Confirm New Password</label>
+                    <div class="input-group">
+                        <input type="password" 
+                               id="confirm_password" 
+                               name="confirm_password" 
+                               class="form-control" 
+                               required
+                               autocomplete="new-password"
+                               placeholder="Confirm new password">
+                        <button type="button" class="input-action" onclick="togglePasswordVisibility('confirm_password')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <div class="password-match" id="passwordMatch">
+                        <i class="fas fa-circle"></i> Passwords must match
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('changePasswordModal')">
+                Cancel
+            </button>
+            <button class="btn btn-primary" onclick="submitPasswordChange()">
+                <i class="fas fa-save"></i> Update Password
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Logout Confirmation Modal -->
+<div class="modal-overlay" id="logoutConfirmModal" style="display: none;">
+    <div class="modal modal-sm">
+        <div class="modal-header">
+            <h3><i class="fas fa-sign-out-alt"></i> Confirm Logout</h3>
+        </div>
+        <div class="modal-body">
+            <p>Are you sure you want to log out from all devices?</p>
+            <p class="text-muted small">You will need to log in again to access your account.</p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('logoutConfirmModal')">
+                Cancel
+            </button>
+            <button class="btn btn-danger" onclick="performLogout()">
+                <i class="fas fa-sign-out-alt"></i> Logout Everywhere
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden inputs for URLs -->
+<input type="hidden" id="uploadProfilePictureUrl" value="{{ url_for('profile.upload_profile_picture') }}">
+<input type="hidden" id="updateProfileUrl" value="{{ url_for('profile.update_profile') }}">
+<input type="hidden" id="updateTwoFactorUrl" value="{{ url_for('profile.update_two_factor') }}">
+<input type="hidden" id="verifyEmailUrl" value="{{ url_for('profile.verify_email_request') }}">
+<input type="hidden" id="logoutAllUrl" value="{{ url_for('profile.logout_all') }}">
+<input type="hidden" id="exportDataUrl" value="{{ url_for('profile.export_data') }}">
+<input type="hidden" id="generateReportUrl" value="{{ url_for('profile.generate_report') }}">
+<input type="hidden" id="changePasswordUrl" value="{{ url_for('auth.change_password') }}">
+<input type="hidden" id="csrf_token" value="{{ csrf_token() }}">
+
+<style>
+    /* Profile Container */
+    .profile-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    /* Profile Header */
+    .profile-header {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        border-radius: 20px;
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+        border: 1px solid #334155;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .profile-header-content {
+        display: flex;
+        align-items: center;
+        gap: 2.5rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .profile-avatar {
+        position: relative;
+        flex-shrink: 0;
+        width: 160px;
+    }
+
+    .avatar-image {
+        width: 160px;
+        height: 160px;
+        border-radius: 50%;
+        overflow: hidden;
+        border: 4px solid #d40237;
+        background: #1e293b;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        position: relative;
+        transition: all 0.3s ease;
+    }
+
+    .avatar-image:hover {
+        transform: scale(1.05);
+        box-shadow: 0 0 0 8px rgba(212, 2, 55, 0.2);
+    }
+
+    .avatar-image:hover .avatar-upload-overlay {
+        opacity: 1;
+    }
+
+    .avatar-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .default-avatar {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #d40237, #ff3366);
+        color: white;
+        font-weight: bold;
+    }
+
+    .avatar-initials {
+        font-size: 4rem;
+        font-weight: 700;
+    }
+
+    .avatar-upload-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        border-radius: 50%;
+    }
+
+    .avatar-upload-overlay i {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .avatar-upload-overlay span {
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .avatar-progress {
+        position: absolute;
+        bottom: -30px;
+        left: 0;
+        right: 0;
+        background: #1e293b;
+        border-radius: 10px;
+        padding: 0.5rem;
+        display: none;
+    }
+
+    .progress-bar {
+        height: 4px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 2px;
+        overflow: hidden;
+        margin-bottom: 0.25rem;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: #d40237;
+        width: 0%;
+        transition: width 0.3s ease;
+    }
+
+    .progress-text {
+        font-size: 0.8rem;
+        color: #94a3b8;
+        text-align: center;
+        display: block;
+    }
+
+    .profile-info {
+        flex: 1;
+    }
+
+    .profile-info h1 {
+        font-size: 2.5rem;
+        color: #f1f5f9;
+        margin-bottom: 0.5rem;
+        font-weight: 700;
+    }
+
+    .user-email {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: #cbd5e1;
+        font-size: 1.1rem;
+        margin-bottom: 1rem;
+    }
+
+    .user-email i {
+        color: #fb7185;
+    }
+
+    .verified-badge {
+        color: #22c55e;
+        margin-left: 0.5rem;
+    }
+
+    .unverified-badge {
+        color: #f97316;
+        margin-left: 0.5rem;
+    }
+
+    .btn-verify-email {
+        background: rgba(59, 130, 246, 0.1);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        color: #3b82f6;
+        padding: 0.25rem 0.75rem;
+        border-radius: 4px;
+        font-size: 0.8rem;
+        margin-left: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-verify-email:hover {
+        background: rgba(59, 130, 246, 0.2);
+        transform: translateY(-1px);
+    }
+
+    .user-role {
+        display: flex;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .role-badge {
+        background: linear-gradient(135deg, #d40237, #b91c1c);
+        color: white;
+        padding: 0.5rem 1.25rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .admin-badge {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        color: #0f172a;
+        padding: 0.5rem 1.25rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .status-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .status-badge.success {
+        background: rgba(34, 197, 94, 0.1);
+        color: #22c55e;
+        border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .status-badge.danger {
+        background: rgba(239, 68, 68, 0.1);
+        color: #ef4444;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .member-since {
+        color: #94a3b8;
+        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .profile-meta {
+        display: flex;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.5rem;
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #cbd5e1;
+        font-size: 0.9rem;
+    }
+
+    .meta-item i {
+        color: #fb7185;
+        width: 16px;
+    }
+
+    .meta-item code {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        font-family: 'SF Mono', monospace;
+        font-size: 0.85rem;
+        color: #f1f5f9;
+    }
+
+    .profile-actions {
+        display: flex;
+        gap: 1rem;
+        flex-shrink: 0;
+        margin-top: 1rem;
+    }
+
+    .btn-action {
+        padding: 0.75rem 1.5rem;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #94a3b8;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn-action:hover {
+        background: rgba(212, 2, 55, 0.2);
+        border-color: #d40237;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .btn-action.btn-danger {
+        background: rgba(239, 68, 68, 0.1);
+        border-color: rgba(239, 68, 68, 0.3);
+        color: #ef4444;
+    }
+
+    .btn-action.btn-danger:hover {
+        background: rgba(239, 68, 68, 0.2);
+        border-color: #ef4444;
+        color: #fca5a5;
+    }
+
+    /* Profile Content Layout */
+    .profile-content {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr;
+        gap: 2rem;
+    }
+
+    @media (max-width: 1200px) {
+        .profile-content {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Card Styles */
+    .info-card, .activity-card {
+        background: linear-gradient(135deg, #1e293b 0%, rgba(31, 41, 55, 0.9) 100%);
+        border: 1px solid #334155;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        overflow: hidden;
+    }
+
+    .card-header {
+        padding: 1.5rem 1.5rem 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .card-header h3 {
+        color: #f1f5f9;
+        font-size: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin: 0;
+    }
+
+    .btn-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #94a3b8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-icon:hover {
+        background: rgba(212, 2, 55, 0.2);
+        border-color: #d40237;
+        color: white;
+    }
+
+    .btn-icon.btn-sm {
+        width: 28px;
+        height: 28px;
+        font-size: 0.8rem;
+    }
+
+    .card-body {
+        padding: 1.5rem;
+    }
+
+    /* Form Styles */
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        color: #cbd5e1;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 0.875rem 1rem;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        color: #f1f5f9;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: #d40237;
+        box-shadow: 0 0 0 3px rgba(212, 2, 55, 0.1);
+        background: rgba(0, 0, 0, 0.4);
+    }
+
+    .form-input:read-only {
+        background: rgba(0, 0, 0, 0.2);
+        border-color: rgba(255, 255, 255, 0.1);
+        color: #94a3b8;
+        cursor: not-allowed;
+    }
+
+    .form-input:read-only:focus {
+        border-color: rgba(255, 255, 255, 0.1);
+        box-shadow: none;
+    }
+
+    .form-hint {
+        font-size: 0.8rem;
+        color: #94a3b8;
+        margin-top: 0.5rem;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 1rem;
+    }
+
+    @media (max-width: 768px) {
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #d40237, #b91c1c);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(212, 2, 55, 0.3);
+    }
+
+    .btn-secondary {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #94a3b8;
+    }
+
+    .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.15);
+        border-color: #d40237;
+        color: white;
+    }
+
+    /* Checkbox Styles */
+    .checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        cursor: pointer;
+        color: #cbd5e1;
+    }
+
+    .checkbox-input {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+    }
+
+    .checkbox-text {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    /* Security Items */
+    .security-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.25rem 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .security-item:last-child {
+        border-bottom: none;
+    }
+
+    .security-info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex: 1;
+    }
+
+    .security-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        background: rgba(59, 130, 246, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #3b82f6;
+        font-size: 1.25rem;
+        flex-shrink: 0;
+    }
+
+    .security-info h4 {
+        color: #f1f5f9;
+        margin-bottom: 0.25rem;
+        font-size: 1rem;
+    }
+
+    .security-info p {
+        color: #94a3b8;
+        font-size: 0.875rem;
+    }
+
+    /* Toggle Switch */
+    .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 50px;
+        height: 26px;
+        flex-shrink: 0;
+    }
+
+    .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #1e293b;
+        transition: .4s;
+        border-radius: 34px;
+    }
+
+    .slider:before {
+        position: absolute;
+        content: "";
+        height: 18px;
+        width: 18px;
+        left: 4px;
+        bottom: 4px;
+        background-color: white;
+        transition: .4s;
+        border-radius: 50%;
+    }
+
+    input:checked + .slider {
+        background: linear-gradient(135deg, #d40237, #b91c1c);
+    }
+
+    input:checked + .slider:before {
+        transform: translateX(24px);
+    }
+
+    /* Activity List */
+    .activity-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .activity-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        transition: all 0.3s ease;
+    }
+
+    .activity-item:hover {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(212, 2, 55, 0.2);
+    }
+
+    .activity-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 0.9rem;
+    }
+
+    .activity-icon.success {
+        background: linear-gradient(135deg, #22c55e, #16a34a);
+    }
+
+    .activity-icon.warning {
+        background: linear-gradient(135deg, #f97316, #ea580c);
+    }
+
+    .activity-icon.info {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+    }
+
+    .activity-icon.danger {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+    }
+
+    .activity-content {
+        flex: 1;
+    }
+
+    .activity-content h4 {
+        color: #f1f5f9;
+        margin-bottom: 0.25rem;
+        font-size: 0.95rem;
+    }
+
+    .activity-content p {
+        color: #94a3b8;
+        font-size: 0.85rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .activity-meta {
+        display: flex;
+        gap: 1rem;
+        font-size: 0.75rem;
+        color: #64748b;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1.5rem;
+        color: #94a3b8;
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    .empty-state h4 {
+        color: #f1f5f9;
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-state p {
+        margin: 0;
+    }
+
+    .card-footer {
+        padding: 1.5rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-link {
+        color: #fb7185;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 600;
+        transition: color 0.3s ease;
+    }
+
+    .btn-link:hover {
+        color: #d40237;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+    }
+
+    .stat-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1.25rem;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        transition: all 0.3s ease;
+    }
+
+    .stat-item:hover {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(212, 2, 55, 0.1);
+    }
+
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #d40237, #b91c1c);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.25rem;
+    }
+
+    .stat-info h4 {
+        color: #94a3b8;
+        font-size: 0.9rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .stat-number {
+        color: #f1f5f9;
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    /* Actions Grid */
+    .actions-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+
+    @media (max-width: 768px) {
+        .actions-grid, .stats-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .action-btn {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: none;
+        text-align: left;
+        width: 100%;
+    }
+
+    .action-btn:hover {
+        background: rgba(212, 2, 55, 0.1);
+        border-color: #d40237;
+        transform: translateY(-2px);
+    }
+
+    .action-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #d40237, #b91c1c);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.25rem;
+        flex-shrink: 0;
+    }
+
+    .action-info {
+        flex: 1;
+    }
+
+    .action-info h4 {
+        color: #f1f5f9;
+        margin-bottom: 0.25rem;
+        font-size: 1rem;
+    }
+
+    .action-info p {
+        color: #94a3b8;
+        font-size: 0.85rem;
+    }
+
+    /* Modal Styles */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(5px);
+        z-index: 2000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+    }
+
+    .modal {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        border: 1px solid #334155;
+        border-radius: 15px;
+        width: 100%;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-sm {
+        max-width: 400px;
+    }
+
+    .modal-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .modal-header h3 {
+        color: #f1f5f9;
+        font-size: 1.25rem;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        color: #94a3b8;
+        font-size: 1.25rem;
+        cursor: pointer;
+        padding: 0.25rem;
+        transition: color 0.3s ease;
+    }
+
+    .modal-close:hover {
+        color: white;
+    }
+
+    .modal-body {
+        padding: 1.5rem;
+    }
+
+    .modal-footer {
+        padding: 1.5rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+        background: rgba(17, 24, 39, 0.5);
+    }
+
+    /* Password Strength */
+    .password-strength {
+        margin-top: 0.5rem;
+    }
+
+    .strength-bar {
+        height: 4px;
+        background: #1e293b;
+        border-radius: 2px;
+        overflow: hidden;
+        margin-bottom: 0.25rem;
+    }
+
+    .strength-fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 2px;
+        transition: width 0.3s ease, background-color 0.3s ease;
+    }
+
+    .strength-text {
+        font-size: 0.8rem;
+        color: #94a3b8;
+    }
+
+    .password-match {
+        font-size: 0.8rem;
+        color: #ef4444;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+    }
+
+    .password-match.valid {
+        color: #22c55e;
+    }
+
+    .input-group {
+        position: relative;
+        display: flex;
+    }
+
+    .input-group .form-control {
+        flex: 1;
+        padding-right: 40px;
+    }
+
+    .input-action {
+        position: absolute;
+        right: 0;
+        top: 0;
+        height: 100%;
+        width: 40px;
+        background: none;
+        border: none;
+        color: #94a3b8;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .input-action:hover {
+        color: #d40237;
+    }
+
+    /* Toast Notifications */
+    .toast {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        padding: 1rem 1.5rem;
+        background: #0f172a;
+        border: 1px solid #334155;
+        border-radius: 10px;
+        color: #f1f5f9;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        z-index: 1001;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        animation: slideInRight 0.3s ease;
+        max-width: 400px;
+    }
+
+    @keyframes slideInRight {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+
+    .toast.success {
+        border-color: rgba(34, 197, 94, 0.3);
+    }
+
+    .toast.error {
+        border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    .toast.warning {
+        border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    .toast.info {
+        border-color: rgba(59, 130, 246, 0.3);
+    }
+
+    .toast-close {
+        background: none;
+        border: none;
+        color: #94a3b8;
+        cursor: pointer;
+        padding: 0.25rem;
+        margin-left: auto;
+    }
+
+    .toast-close:hover {
+        color: white;
+    }
+
+    /* Text Colors */
+    .text-success { color: #22c55e; }
+    .text-warning { color: #f97316; }
+    .text-danger { color: #ef4444; }
+    .text-info { color: #3b82f6; }
+    .text-muted { color: #94a3b8; }
+
+    /* Responsive Design */
+    @media (max-width: 1024px) {
+        .profile-container {
+            padding: 1.5rem;
+        }
+        
+        .profile-header {
+            padding: 2rem;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .profile-header-content {
+            flex-direction: column;
+            text-align: center;
+            gap: 2rem;
+        }
+        
+        .profile-avatar {
+            width: 140px;
+        }
+        
+        .avatar-image {
+            width: 140px;
+            height: 140px;
+        }
+        
+        .avatar-initials {
+            font-size: 3.5rem;
+        }
+        
+        .profile-actions {
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .profile-meta {
+            flex-direction: column;
+            gap: 1rem;
+            text-align: center;
+        }
+        
+        .meta-item {
+            justify-content: center;
+        }
+        
+        .form-actions {
+            flex-direction: column;
+        }
+        
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .modal {
+            margin: 0.5rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .profile-container {
+            padding: 1rem;
+        }
+        
+        .profile-header {
+            padding: 1.5rem;
+        }
+    }
+</style>
+
+<script>
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Profile page loaded');
+        
+        // Setup profile picture upload
+        setupProfilePictureUpload();
+        
+        // Setup form validation
+        setupFormValidation();
+        
+        // Setup password validation
+        setupPasswordValidation();
+        
+        // Load activities if needed
+        if (document.getElementById('activityList').children.length === 0) {
+            loadActivities();
+        }
+    });
+    
+    // Profile picture upload
+    function setupProfilePictureUpload() {
+        const avatarContainer = document.getElementById('avatarImageContainer');
+        const fileInput = document.getElementById('profilePictureInput');
+        
+        if (avatarContainer && fileInput) {
+            avatarContainer.addEventListener('click', function() {
+                fileInput.click();
+            });
+            
+            fileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    handleProfilePictureUpload(file);
+                }
+            });
+        }
+    }
+    
+    function handleProfilePictureUpload(file) {
+        if (!file || !file.type.startsWith('image/')) {
+            showToast('Please select a valid image file (JPG, PNG, GIF, WEBP)', 'error');
+            return;
+        }
+        
+        if (file.size > 10 * 1024 * 1024) {
+            showToast('Image size must be less than 10MB', 'error');
+            return;
+        }
+        
+        // Show preview immediately
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const avatarContainer = document.getElementById('avatarImageContainer');
+            const existingImage = document.getElementById('profileImage');
+            const defaultAvatar = document.getElementById('defaultAvatar');
+            
+            // Create preview image
+            const previewImg = document.createElement('img');
+            previewImg.src = e.target.result;
+            previewImg.alt = 'Profile Picture Preview';
+            previewImg.id = 'profileImage';
+            previewImg.style.width = '100%';
+            previewImg.style.height = '100%';
+            previewImg.style.objectFit = 'cover';
+            
+            // Handle image load error
+            previewImg.onerror = function() {
+                console.error('Preview image failed to load');
+                this.style.display = 'none';
+                if (defaultAvatar) {
+                    defaultAvatar.style.display = 'flex';
+                }
+            };
+            
+            if (existingImage) {
+                existingImage.replaceWith(previewImg);
+            } else {
+                if (defaultAvatar) {
+                    defaultAvatar.style.display = 'none';
+                }
+                avatarContainer.insertBefore(previewImg, avatarContainer.firstChild);
+            }
+        };
+        reader.onerror = function() {
+            showToast('Failed to read image file', 'error');
+        };
+        reader.readAsDataURL(file);
+        
+        // Upload to server
+        uploadProfilePictureToServer(file);
+    }
+    
+    function uploadProfilePictureToServer(file) {
+        const formData = new FormData();
+        formData.append('profile_picture', file);
+        formData.append('csrf_token', getCSRFToken());
+        
+        // Show progress bar
+        const progressBar = document.getElementById('avatarProgress');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        
+        if (progressBar && progressFill && progressText) {
+            progressBar.style.display = 'block';
+            progressFill.style.width = '0%';
+            progressText.textContent = '0%';
+        }
+        
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', document.getElementById('uploadProfilePictureUrl').value, true);
+        
+        xhr.upload.addEventListener('progress', function(e) {
+            if (e.lengthComputable && progressFill && progressText) {
+                const percentComplete = (e.loaded / e.total) * 100;
+                progressFill.style.width = percentComplete + '%';
+                progressText.textContent = Math.round(percentComplete) + '%';
+            }
+        });
+        
+        xhr.onload = function() {
+            if (progressBar) {
+                progressBar.style.display = 'none';
+            }
+            
+            if (xhr.status === 200) {
+                try {
+                    const response = JSON.parse(xhr.responseText);
+                    if (response.success) {
+                        showToast('Profile picture updated successfully!', 'success');
+                        
+                        // Update the image with cache busting
+                        const profileImage = document.getElementById('profileImage');
+                        if (profileImage && response.url) {
+                            const timestamp = new Date().getTime();
+                            profileImage.src = response.url + '?t=' + timestamp;
+                        }
+                        
+                        // Update avatar initials when user data is returned
+                        if (response.user && response.user.name) {
+                            const initials = document.querySelector('.avatar-initials');
+                            if (initials) {
+                                initials.textContent = response.user.name[0].toUpperCase();
+                            }
+                            // Also update the name in the header if it's different
+                            if (response.user.name !== '{{ current_user.name or "" }}') {
+                                document.querySelector('.profile-info h1').textContent = response.user.name;
+                            }
+                        }
+                    } else {
+                        showToast(response.error || 'Failed to upload picture', 'error');
+                        revertToDefaultAvatar();
+                    }
+                } catch (e) {
+                    console.error('Error parsing response:', e);
+                    showToast('Failed to process upload response', 'error');
+                    revertToDefaultAvatar();
+                }
+            } else {
+                showToast('Upload failed with status ' + xhr.status, 'error');
+                revertToDefaultAvatar();
+            }
+        };
+        
+        xhr.onerror = function() {
+            if (progressBar) {
+                progressBar.style.display = 'none';
+            }
+            showToast('Network error while uploading', 'error');
+            revertToDefaultAvatar();
+        };
+        
+        xhr.send(formData);
+    }
+    
+    function handleImageError(img) {
+        console.error('Image failed to load');
+        revertToDefaultAvatar();
+    }
+    
+    function revertToDefaultAvatar() {
+        const avatarContainer = document.getElementById('avatarImageContainer');
+        const profileImage = document.getElementById('profileImage');
+        const defaultAvatar = document.getElementById('defaultAvatar');
+        
+        if (profileImage) {
+            profileImage.remove();
+        }
+        
+        if (defaultAvatar) {
+            defaultAvatar.style.display = 'flex';
+        } else {
+            // Create default avatar if it doesn't exist
+            const newDefaultAvatar = document.createElement('div');
+            newDefaultAvatar.className = 'default-avatar';
+            newDefaultAvatar.id = 'defaultAvatar';
+            
+            // Get user initials
+            const userName = '{{ current_user.name or "" }}';
+            const userEmail = '{{ current_user.email or "" }}';
+            let initials = 'U';
+            
+            if (userName) {
+                initials = userName[0].toUpperCase();
+            } else if (userEmail) {
+                initials = userEmail[0].toUpperCase();
+            }
+            
+            newDefaultAvatar.innerHTML = `<span class="avatar-initials">${initials}</span>`;
+            avatarContainer.appendChild(newDefaultAvatar);
+        }
+    }
+    
+    // Form validation and submission
+    function setupFormValidation() {
+        // Personal info form
+        const personalInfoForm = document.getElementById('personalInfoForm');
+        if (personalInfoForm) {
+            personalInfoForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                submitProfileForm(e);
+            });
+        }
+    }
+    
+    function submitProfileForm(event) {
+    event.preventDefault();
+
+    const form = document.getElementById('personalInfoForm');
+    const formData = new FormData(form);
+
+    // Convert form data to JSON
+    const data = {};
+    formData.forEach((value, key) => {
+        if (key === 'email_notifications') data[key] = value === 'on';
+        else if (key === 'is_active') data[key] = '1' ? true : false;
+        else data[key] = value;
+    });
+
+    // Add CSRF token
+    data.csrf_token = getCSRFToken();
+
+    fetch(document.getElementById('updateProfileUrl').value, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    })
+    .then(async response => {
+        let result = {};
+        try {
+            result = await response.json(); // parse JSON first
+        } catch (err) {
+            console.error('Failed to parse JSON:', err);
+        }
+
+        if (result.success) {
+            showToast(result.message || 'Profile updated successfully!', 'success');
+            toggleEditMode('personalInfo', false);
+            if (result.user) updateProfileDisplay(result.user);
+
+            // Reload page after delay
+            setTimeout(() => window.location.reload(), 1500);
+
+        } else {
+            // Show exact backend error
+            showToast(result.error || `Failed to update profile (status ${response.status})`, 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Network error:', error);
+        showToast('Network error while updating profile', 'error');
+    });
+
+    return false;
+}
+
+    
+    function updateProfileDisplay(userData) {
+        // Update name in header
+        if (userData.name) {
+            document.querySelector('.profile-info h1').textContent = userData.name;
+        }
+        
+        // Update company
+        if (userData.company) {
+            const companyElement = document.querySelector('.profile-meta .meta-item:nth-child(4)');
+            if (companyElement) {
+                companyElement.innerHTML = `<i class="fas fa-building"></i> Company: ${userData.company}`;
+            }
+        }
+        
+        // Update avatar initials
+        const initials = document.querySelector('.avatar-initials');
+        if (initials && userData.name) {
+            initials.textContent = userData.name[0].toUpperCase();
+        }
+        
+        // Update status badge
+        if (userData.is_active !== undefined) {
+            const statusBadge = document.querySelector('.status-badge');
+            if (statusBadge) {
+                if (userData.is_active) {
+                    statusBadge.className = 'status-badge success';
+                    statusBadge.innerHTML = '<i class="fas fa-check-circle"></i> Active';
+                } else {
+                    statusBadge.className = 'status-badge danger';
+                    statusBadge.innerHTML = '<i class="fas fa-times-circle"></i> Inactive';
+                }
+            }
+        }
+    }
+    
+    // Toggle edit mode
+    function toggleEditMode(formId, enable = null) {
+        const form = document.getElementById(formId + 'Form');
+        const inputs = form.querySelectorAll('.form-input, .checkbox-input');
+        const selects = form.querySelectorAll('select');
+        const actions = document.getElementById(formId + 'Actions');
+        
+        if (enable === null) {
+            enable = inputs[0].readOnly;
+        }
+        
+        inputs.forEach(input => {
+            if (input.type === 'checkbox') {
+                input.disabled = !enable;
+            } else {
+                input.readOnly = !enable;
+            }
+        });
+        
+        selects.forEach(select => {
+            select.disabled = !enable;
+        });
+        
+        if (actions) {
+            actions.style.display = enable ? 'flex' : 'none';
+        }
+        
+        // Update button icon
+        const editBtn = document.getElementById(formId + 'EditBtn');
+        if (editBtn) {
+            const icon = editBtn.querySelector('i');
+            if (icon) {
+                icon.className = enable ? 'fas fa-times' : 'fas fa-edit';
+            }
+            editBtn.title = enable ? 'Cancel Editing' : 'Edit Information';
+        }
+        
+        if (!enable) {
+            form.reset();
+        }
+    }
+    
+    // Password validation
+    function setupPasswordValidation() {
+        const newPassword = document.getElementById('new_password');
+        const confirmPassword = document.getElementById('confirm_password');
+        
+        if (newPassword) {
+            newPassword.addEventListener('input', function() {
+                checkPasswordStrength(this.value);
+                checkPasswordMatch();
+            });
+        }
+        
+        if (confirmPassword) {
+            confirmPassword.addEventListener('input', checkPasswordMatch);
+        }
+    }
+    
+    function checkPasswordStrength(password) {
+        const strengthFill = document.getElementById('strengthFill');
+        const strengthText = document.getElementById('strengthText');
+        
+        if (!password) {
+            strengthFill.style.width = '0%';
+            strengthFill.style.backgroundColor = '#ef4444';
+            strengthText.textContent = 'Enter a password';
+            return;
+        }
+        
+        let strength = 0;
+        let width = 0;
+        let color = '#ef4444';
+        let text = 'Very Weak';
+        
+        // Check requirements
+        const hasLength = password.length >= 8;
+        const hasUppercase = /[A-Z]/.test(password);
+        const hasLowercase = /[a-z]/.test(password);
+        const hasNumber = /[0-9]/.test(password);
+        const hasSpecial = /[^A-Za-z0-9]/.test(password);
+        
+        // Calculate strength
+        if (hasLength) strength++;
+        if (hasUppercase) strength++;
+        if (hasLowercase) strength++;
+        if (hasNumber) strength++;
+        if (hasSpecial) strength++;
+        
+        width = (strength / 5) * 100;
+        
+        if (strength <= 1) {
+            color = '#ef4444';
+            text = 'Very Weak';
+        } else if (strength <= 2) {
+            color = '#f59e0b';
+            text = 'Weak';
+        } else if (strength <= 3) {
+            color = '#eab308';
+            text = 'Fair';
+        } else if (strength <= 4) {
+            color = '#22c55e';
+            text = 'Good';
+        } else {
+            color = '#16a34a';
+            text = 'Excellent';
+        }
+        
+        if (strengthFill) {
+            strengthFill.style.width = width + '%';
+            strengthFill.style.backgroundColor = color;
+        }
+        if (strengthText) {
+            strengthText.textContent = `Strength: ${text}`;
+        }
+    }
+    
+    function checkPasswordMatch() {
+        const newPassword = document.getElementById('new_password');
+        const confirmPassword = document.getElementById('confirm_password');
+        const matchElement = document.getElementById('passwordMatch');
+        
+        if (!newPassword || !confirmPassword || !matchElement) return;
+        
+        const newPass = newPassword.value;
+        const confirmPass = confirmPassword.value;
+        
+        if (!newPass || !confirmPass) {
+            matchElement.classList.remove('valid');
+            matchElement.innerHTML = '<i class="fas fa-circle"></i> Passwords must match';
+            return;
+        }
+        
+        if (newPass === confirmPass) {
+            matchElement.classList.add('valid');
+            matchElement.innerHTML = '<i class="fas fa-check-circle"></i> Passwords match';
+        } else {
+            matchElement.classList.remove('valid');
+            matchElement.innerHTML = '<i class="fas fa-times-circle"></i> Passwords do not match';
+        }
+    }
+    
+    function submitPasswordChange() {
+        const currentPassword = document.getElementById('current_password');
+        const newPassword = document.getElementById('new_password');
+        const confirmPassword = document.getElementById('confirm_password');
+        
+        if (!currentPassword.value || !newPassword.value || !confirmPassword.value) {
+            showToast('Please fill in all fields', 'error');
+            return;
+        }
+        
+        if (newPassword.value !== confirmPassword.value) {
+            showToast('New passwords do not match', 'error');
+            return;
+        }
+        
+        if (newPassword.value.length < 8) {
+            showToast('Password must be at least 8 characters', 'error');
+            return;
+        }
+        
+        // Check password strength requirements
+        const hasUppercase = /[A-Z]/.test(newPassword.value);
+        const hasLowercase = /[a-z]/.test(newPassword.value);
+        const hasNumber = /[0-9]/.test(newPassword.value);
+        const hasSpecial = /[^A-Za-z0-9]/.test(newPassword.value);
+        
+        if (!hasUppercase || !hasLowercase || !hasNumber || !hasSpecial) {
+            showToast('Password must include uppercase, lowercase, number, and special character', 'error');
+            return;
+        }
+        
+        const data = {
+            current_password: currentPassword.value,
+            new_password: newPassword.value,
+            confirm_password: confirmPassword.value,
+            csrf_token: getCSRFToken()
+        };
+        
+        console.log('Changing password...');
+        
+        fetch(document.getElementById('changePasswordUrl').value, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(result => {
+            console.log('Password change response:', result);
+            if (result.success) {
+                showToast('Password changed successfully!', 'success');
+                closeModal('changePasswordModal');
+                document.getElementById('changePasswordForm').reset();
+                
+                // Reset password strength indicators
+                const strengthFill = document.getElementById('strengthFill');
+                const strengthText = document.getElementById('strengthText');
+                const matchElement = document.getElementById('passwordMatch');
+                
+                if (strengthFill) strengthFill.style.width = '0%';
+                if (strengthText) strengthText.textContent = 'Password strength';
+                if (matchElement) {
+                    matchElement.classList.remove('valid');
+                    matchElement.innerHTML = '<i class="fas fa-circle"></i> Passwords must match';
+                }
+            } else {
+                showToast(result.error || 'Failed to change password', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast('Failed to change password: ' + error.message, 'error');
+        });
+    }
+    
+    // Two-factor authentication
+    function toggleTwoFactor(enabled) {
+        const data = {
+            enabled: enabled,
+            csrf_token: getCSRFToken()
+        };
+        
+        console.log('Toggling 2FA:', enabled);
+        
+        fetch(document.getElementById('updateTwoFactorUrl').value, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(result => {
+            console.log('2FA toggle response:', result);
+            if (result.success) {
+                showToast(`Two-factor authentication ${enabled ? 'enabled' : 'disabled'}`, 'success');
+                
+                if (enabled && result.backup_codes) {
+                    const backupSection = document.getElementById('twoFactorBackup');
+                    if (backupSection) {
+                        backupSection.style.display = 'flex';
+                    }
+                    showBackupCodesModal(result.backup_codes);
+                } else if (!enabled) {
+                    const backupSection = document.getElementById('twoFactorBackup');
+                    if (backupSection) {
+                        backupSection.style.display = 'none';
+                    }
+                }
+            } else {
+                showToast(result.error || 'Failed to update two-factor authentication', 'error');
+                const toggle = document.getElementById('twoFactorToggle');
+                if (toggle) toggle.checked = !enabled;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast('Failed to update two-factor authentication: ' + error.message, 'error');
+            const toggle = document.getElementById('twoFactorToggle');
+            if (toggle) toggle.checked = !enabled;
+        });
+    }
+    
+    function showBackupCodesModal(codes) {
+        const modal = document.createElement('div');
+        modal.className = 'modal-overlay';
+        modal.style.display = 'flex';
+        modal.innerHTML = `
+            <div class="modal" style="max-width: 500px;">
+                <div class="modal-header">
+                    <h3><i class="fas fa-file-download"></i> Backup Codes</h3>
+                    <button class="modal-close" onclick="this.closest('.modal-overlay').remove()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div style="text-align: center;">
+                        <p style="color: #94a3b8; margin-bottom: 20px;">
+                            Save these backup codes in a secure location. Each code can be used once if you lose access to your authenticator.
+                        </p>
+                        
+                        <div style="
+                            display: grid;
+                            grid-template-columns: repeat(2, 1fr);
+                            gap: 10px;
+                            margin: 20px 0;
+                        ">
+                            ${codes.map(code => `
+                                <div style="
+                                    background: rgba(0, 0, 0, 0.2);
+                                    padding: 15px;
+                                    border-radius: 8px;
+                                    font-family: monospace;
+                                    text-align: center;
+                                    font-weight: bold;
+                                    font-size: 1.1rem;
+                                    color: #f1f5f9;
+                                ">
+                                    ${code}
+                                </div>
+                            `).join('')}
+                        </div>
+                        
+                        <p style="color: #fb7185; font-size: 0.9rem;">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Keep these codes secure! They won't be shown again.
+                        </p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-primary" onclick="downloadBackupCodes(${JSON.stringify(codes)})">
+                        <i class="fas fa-download"></i> Download Codes
+                    </button>
+                    <button class="btn btn-outline" onclick="this.closest('.modal-overlay').remove()">
+                        Close
+                    </button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+    }
+    
+    function downloadBackupCodes(codes) {
+        const text = codes.join('\n');
+        const blob = new Blob([text], { type: 'text/plain' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'autoguardian-backup-codes.txt';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+        showToast('Backup codes downloaded', 'success');
+    }
+    
+    // Activities
+    function loadActivities() {
+        fetch('/profile/api/activities')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.activities) {
+                    updateActivityList(data.activities);
+                }
+            })
+            .catch(error => console.error('Error loading activities:', error));
+    }
+    
+    function refreshActivities() {
+        const refreshBtn = document.getElementById('refreshActivitiesBtn');
+        const icon = refreshBtn ? refreshBtn.querySelector('i') : null;
+        
+        if (icon) {
+            icon.classList.add('fa-spin');
+        }
+        
+        loadActivities();
+        
+        setTimeout(() => {
+            if (icon) {
+                icon.classList.remove('fa-spin');
+            }
+        }, 1000);
+    }
+    
+    function updateActivityList(activities) {
+        const activityList = document.getElementById('activityList');
+        if (!activityList || !activities.length) return;
+        
+        activityList.innerHTML = '';
+        
+        activities.forEach(activity => {
+            const activityItem = document.createElement('div');
+            activityItem.className = `activity-item ${activity.type}`;
+            activityItem.innerHTML = `
+                <div class="activity-icon">
+                    <i class="fas fa-${activity.icon}"></i>
+                </div>
+                <div class="activity-content">
+                    <h4>${activity.title}</h4>
+                    <p>${activity.description}</p>
+                    <div class="activity-meta">
+                        <span class="activity-time">
+                            <i class="fas fa-clock"></i> ${activity.time_ago}
+                        </span>
+                        ${activity.ip_address ? `<span class="activity-ip">
+                            <i class="fas fa-network-wired"></i> ${activity.ip_address}
+                        </span>` : ''}
+                    </div>
+                </div>
+                ${activity.details ? `<button class="btn-icon btn-sm" onclick="showActivityDetails('${activity.id}')">
+                    <i class="fas fa-ellipsis-h"></i>
+                </button>` : ''}
+            `;
+            activityList.appendChild(activityItem);
+        });
+    }
+    
+    // Quick actions
+    function downloadUserData() {
+        showToast('Preparing your data for download...', 'info');
+        window.location.href = document.getElementById('exportDataUrl').value;
+    }
+    
+    function generateReport() {
+        showToast('Generating security report...', 'info');
+        window.location.href = document.getElementById('generateReportUrl').value;
+    }
+    
+    // Account management
+    function verifyEmail() {
+        fetch(document.getElementById('verifyEmailUrl').value, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            }
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.success) {
+                showToast('Verification email sent! Please check your inbox.', 'success');
+            } else {
+                showToast(result.error || 'Failed to send verification email', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast('Failed to send verification email', 'error');
+        });
+    }
+    
+    function showLogoutConfirm() {
+        showModal('logoutConfirmModal');
+    }
+    
+    function performLogout() {
+        fetch(document.getElementById('logoutAllUrl').value, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            }
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.success) {
+                window.location.href = '{{ url_for('auth.logout') }}';
+            } else {
+                showToast(result.error || 'Failed to logout', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast('Failed to logout', 'error');
+        });
+    }
+    
+    function disconnectAccount(accountId) {
+        if (confirm('Are you sure you want to disconnect this account?')) {
+            fetch(`/cloud/disconnect/${accountId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCSRFToken()
+                }
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    showToast('Account disconnected successfully', 'success');
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    showToast(result.error || 'Failed to disconnect account', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showToast('Failed to disconnect account', 'error');
+            });
+        }
+    }
+    
+    function showConnectAccountModal() {
+        window.location.href = '{{ url_for('cloud.cloud_accounts') }}';
+    }
+    
+    function showActivityDetails(activityId) {
+        window.location.href = `/profile/activity/${activityId}`;
+    }
+    
+    // Modal functions
+    function showModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (modal) {
+            modal.style.display = 'flex';
+        }
+    }
+    
+    function closeModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (modal) {
+            modal.style.display = 'none';
+        }
+    }
+    
+    function showChangePasswordModal() {
+        showModal('changePasswordModal');
+    }
+    
+    function togglePasswordVisibility(inputId) {
+        const input = document.getElementById(inputId);
+        if (!input) return;
+        
+        const button = input.parentNode.querySelector('.input-action');
+        if (!button) return;
+        
+        const icon = button.querySelector('i');
+        if (!icon) return;
+        
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+    
+    // Helper functions
+    function getCSRFToken() {
+        return document.getElementById('csrf_token').value;
+    }
+    
+    function showToast(message, type = 'info') {
+        // Remove existing toast
+        const existingToast = document.querySelector('.toast');
+        if (existingToast) {
+            existingToast.remove();
+        }
+
+        const icons = {
+            success: 'check-circle',
+            error: 'exclamation-circle',
+            warning: 'exclamation-triangle',
+            info: 'info-circle'
+        };
+
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `
+            <i class="fas fa-${icons[type]}"></i>
+            <span>${message}</span>
+            <button class="toast-close" onclick="this.parentElement.remove()">
+                <i class="fas fa-times"></i>
+            </button>
+        `;
+        
+        // Add styles
+        toast.style.cssText = `
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            color: #f1f5f9;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            z-index: 1001;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            animation: slideInRight 0.3s ease;
+            max-width: 400px;
+        `;
+        
+        if (type === 'success') toast.style.borderColor = 'rgba(34, 197, 94, 0.3)';
+        if (type === 'error') toast.style.borderColor = 'rgba(239, 68, 68, 0.3)';
+        if (type === 'warning') toast.style.borderColor = 'rgba(245, 158, 11, 0.3)';
+        if (type === 'info') toast.style.borderColor = 'rgba(59, 130, 246, 0.3)';
+
+        document.body.appendChild(toast);
+
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+            if (toast.parentNode) {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }
+        }, 5000);
+    }
+</script>
+{% endblock %}

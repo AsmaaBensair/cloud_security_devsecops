@@ -1,0 +1,1284 @@
+{% extends "base.html" %}
+
+{% block title %}Home - AutoGuardian Cloud Security{% endblock %}
+
+{% block content %}
+<!-- Hero Section with Background Image -->
+<div class="hero-section" style="background: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.9)), url('{{ url_for('static', filename='imgs/img1.png') }}') center/cover no-repeat;">
+    <div class="container">
+        <div class="hero-grid">
+            <div class="hero-content centered-content">
+                <div class="hero-badge">
+                    <span><i class="fas fa-bolt"></i> Real-time Protection</span>
+                </div>
+                <h1 class="hero-title">
+                    <span class="text-gradient">Monitor, Secure & Control</span>
+                    Your Cloud Infrastructure
+                </h1>
+                <p class="hero-description">
+                    Enterprise-grade security monitoring for Private, Public, and Hybrid Cloud 
+                    environments with real-time threat detection and automated response.
+                </p>
+                
+                <div class="hero-actions">
+                    {% if not current_user.is_authenticated %}
+                    <a href="{{ url_for('auth.register') }}" class="btn-hero-primary">
+                        <i class="fas fa-rocket"></i> Start Free Trial
+                    </a>
+                    <a href="{{ url_for('auth.login') }}" class="btn-hero-secondary">
+                        <i class="fas fa-sign-in-alt"></i> Login to Dashboard
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('dashboard.dashboard') }}" class="btn-hero-primary">
+                        <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+                    </a>
+                    <a href="{{ url_for('auth.logout') }}" class="btn-hero-secondary">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                    {% endif %}
+                </div>
+                
+                <!-- Trust Indicators -->
+                <div class="trust-indicators">
+                    <div class="indicator">
+                        <i class="fas fa-shield-check"></i>
+                        <span>99.9% Uptime</span>
+                    </div>
+                    <div class="indicator">
+                        <i class="fas fa-users"></i>
+                        <span>500+ Companies</span>
+                    </div>
+                    <div class="indicator">
+                        <i class="fas fa-globe"></i>
+                        <span>Global Coverage</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="features-section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Choose Your Cloud Type</h2>
+            <p>Select the cloud environment you want to secure and monitor</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon private">
+                    <i class="fas fa-server"></i>
+                </div>
+                <h3>Private Cloud</h3>
+                <p>Secure your on-premises infrastructure with intelligent monitoring agents</p>
+                <ul class="feature-list">
+                    <li><i class="fas fa-check-circle"></i> VMware / OpenStack / Proxmox</li>
+                    <li><i class="fas fa-check-circle"></i> Real-time VM monitoring</li>
+                    <li><i class="fas fa-check-circle"></i> Automated threat detection</li>
+                    <li><i class="fas fa-check-circle"></i> Custom security policies</li>
+                </ul>
+                {% if not current_user.is_authenticated %}
+                <a href="{{ url_for('auth.register') }}?type=private" class="btn-outline private">
+                    <i class="fas fa-plus"></i> Configure Private Cloud
+                </a>
+                {% endif %}
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon public">
+                    <i class="fas fa-cloud"></i>
+                </div>
+                <h3>Public Cloud</h3>
+                <p>Monitor AWS, Azure, GCP with native API integrations and compliance checks</p>
+                <ul class="feature-list">
+                    <li><i class="fas fa-check-circle"></i> Multi-cloud support</li>
+                    <li><i class="fas fa-check-circle"></i> IAM & Compliance monitoring</li>
+                    <li><i class="fas fa-check-circle"></i> Cost optimization alerts</li>
+                    <li><i class="fas fa-check-circle"></i> Security group analysis</li>
+                </ul>
+                {% if not current_user.is_authenticated %}
+                <a href="{{ url_for('auth.register') }}?type=public" class="btn-outline public">
+                    <i class="fas fa-plus"></i> Connect Public Cloud
+                </a>
+                {% endif %}
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon hybrid">
+                    <i class="fas fa-network-wired"></i>
+                </div>
+                <h3>Hybrid Cloud</h3>
+                <p>Unified security management across all your cloud environments</p>
+                <ul class="feature-list">
+                    <li><i class="fas fa-check-circle"></i> Cross-cloud correlation</li>
+                    <li><i class="fas fa-check-circle"></i> Centralized logging</li>
+                    <li><i class="fas fa-check-circle"></i> Automated playbooks</li>
+                    <li><i class="fas fa-check-circle"></i> Unified dashboard</li>
+                </ul>
+                {% if not current_user.is_authenticated %}
+                <a href="{{ url_for('auth.register') }}?type=hybrid" class="btn-outline hybrid">
+                    <i class="fas fa-plus"></i> Setup Hybrid Cloud
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="how-it-works">
+    <div class="container">
+        <div class="section-header">
+            <h2>How It Works</h2>
+            <p>Four simple steps to secure your cloud infrastructure</p>
+        </div>
+        <div class="steps">
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h3>Register & Choose Cloud</h3>
+                    <p>Create your account and select your cloud type</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h3>Configure Integration</h3>
+                    <p>Connect your cloud environment with our platform</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h3>Monitor & Analyze</h3>
+                    <p>View real-time metrics and security insights</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <h3>Automate Response</h3>
+                    <p>Set up automated actions for security incidents</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-content">
+            <h2>Ready to Secure Your Cloud?</h2>
+            <p>Join thousands of companies who trust AutoGuardian for their cloud security monitoring</p>
+            {% if not current_user.is_authenticated %}
+            <a href="{{ url_for('auth.register') }}" class="btn-primary btn-large">
+                <i class="fas fa-shield-alt"></i> Get Started Now
+            </a>
+            {% else %}
+            <a href="{{ url_for('dashboard.dashboard') }}" class="btn-primary btn-large">
+                <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+
+
+<style>
+
+    /* ===== HERO SECTION - INDEX.HTML ===== */
+    :root {
+            --dragon-red: #d40237;
+            --dragon-red-light: #ff3366;
+            --dragon-fire: #ff6b35;
+            --dragon-gold: #ffd166;
+            --dragon-smoke: #b0b7c3;
+            --dragon-ash: #8a94a6;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --bg-card: rgba(15, 23, 42, 0.95);
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-full: 9999px;
+            --transition-fast: 150ms ease;
+            --transition-normal: 250ms ease;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.12);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.15);
+        }
+
+:root {
+    /* Dragon Color Palette - Enhanced */
+    --dragon-red: #dc2626;
+    --dragon-red-dark: #b91c1c;
+    --dragon-red-light: #f87171;
+    --dragon-red-glow: rgba(220, 38, 38, 0.15);
+    --dragon-blood: #7f1d1d;
+    --dragon-scale: #1f2937;
+    --dragon-scale-dark: #111827;
+    --dragon-scale-light: #374151;
+    --dragon-smoke: #6b7280;
+    --dragon-smoke-light: #9ca3af;
+    --dragon-ash: #d1d5db;
+    --dragon-bone: #f3f4f6;
+    --dragon-fire: #f97316;
+    --dragon-fire-glow: rgba(249, 115, 22, 0.1);
+    --dragon-gold: #fbbf24;
+    --dragon-black: #000000;
+    --dragon-black-transparent: rgba(0, 0, 0, 0.8);
+    
+    /* Theme Application */
+    --primary-color: var(--dragon-red);
+    --primary-dark: var(--dragon-red-dark);
+    --primary-light: var(--dragon-red-light);
+    --secondary-color: var(--dragon-scale);
+    --success-color: #10b981;
+    --warning-color: var(--dragon-gold);
+    --danger-color: var(--dragon-blood);
+    --info-color: var(--dragon-smoke);
+    --dark-color: var(--dragon-black);
+    
+    /* Dynamic Gradients */
+    --gradient-primary: linear-gradient(135deg, var(--dragon-red), var(--dragon-red-dark));
+    --gradient-secondary: linear-gradient(135deg, var(--dragon-scale), var(--dragon-scale-dark));
+    --gradient-fire: linear-gradient(135deg, var(--dragon-red), var(--dragon-fire));
+    --gradient-smoke: linear-gradient(135deg, var(--dragon-smoke), var(--dragon-scale-light));
+    
+    /* Backgrounds with Transparency */
+    --bg-primary: linear-gradient(135deg, var(--dragon-black) 0%, var(--dragon-scale-dark) 100%);
+    --bg-secondary: linear-gradient(135deg, var(--dragon-scale-dark) 0%, var(--dragon-scale) 100%);
+    --bg-card: linear-gradient(145deg, rgba(0, 0, 0, 0.7), rgba(31, 41, 55, 0.85));
+    --bg-card-hover: linear-gradient(145deg, rgba(0, 0, 0, 0.8), rgba(31, 41, 55, 0.95));
+    --bg-overlay: rgba(0, 0, 0, 0.5);
+    
+    /* Text Colors */
+    --text-primary: #ffffff;
+    --text-secondary: var(--dragon-ash);
+    --text-muted: var(--dragon-smoke);
+    --text-accent: var(--dragon-red-light);
+    
+    /* Borders */
+    --border-color: rgba(55, 65, 81, 0.3);
+    --border-light: rgba(156, 163, 175, 0.2);
+    --border-accent: rgba(220, 38, 38, 0.4);
+    
+    /* Smooth Shadows */
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    --shadow-red: 0 0 30px rgba(220, 38, 38, 0.2);
+    --shadow-red-hover: 0 0 40px rgba(220, 38, 38, 0.3);
+    
+    /* Cloud Type Colors */
+    --private-color: var(--dragon-smoke);
+    --public-color: var(--dragon-red);
+    --hybrid-color: var(--dragon-scale-light);
+    
+    /* Border Radius - Smoother */
+    --radius-sm: 0.5rem;
+    --radius-md: 0.75rem;
+    --radius-lg: 1rem;
+    --radius-xl: 1.5rem;
+    --radius-full: 9999px;
+    
+    /* Enhanced Transitions */
+    --transition-fast: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-normal: 350ms cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-slow: 500ms cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-bounce: 500ms cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    
+    /* Glass Effects */
+    --glass-bg: rgba(255, 255, 255, 0.05);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    
+    /* Animations */
+    --animation-pulse: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    --animation-float: float 3s ease-in-out infinite;
+    --animation-glow: glow 2s ease-in-out infinite;
+}
+
+/* ===== SMOOTH BASE STYLES ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 80px;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    background: var(--bg-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* Subtle Scale Pattern */
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: 
+        radial-gradient(circle at 15% 25%, rgba(220, 38, 38, 0.02) 1px, transparent 1px),
+        radial-gradient(circle at 85% 75%, rgba(31, 41, 55, 0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.3;
+    animation: patternFloat 20s linear infinite;
+}
+
+@keyframes patternFloat {
+    0% { transform: translateY(0) translateX(0); }
+    100% { transform: translateY(-30px) translateX(30px); }
+}
+
+/* ===== HERO SECTION - INDEX.HTML (NO ORANGE) ===== */
+.hero-section {
+        padding: 2rem 0;
+        min-height: 95vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        color: white;
+        text-align: center;
+    }
+    
+    .hero-grid {
+        display: block;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    
+    .hero-content.centered-content {
+        text-align: center;
+        margin: 0 auto;
+    }
+    
+    .hero-badge {
+        display: inline-block;
+        padding: 0.5rem 1.5rem;
+        background: linear-gradient(135deg, #d40237, #ff3366);
+        border-radius: 50px;
+        margin-bottom: 2rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+    
+    .hero-badge i {
+        margin-right: 0.5rem;
+    }
+    
+    .hero-title {
+        font-size: 3.5rem;
+        line-height: 1.1;
+        margin-bottom: 1.5rem;
+        font-weight: 700;
+    }
+    
+    .text-gradient {
+        background: linear-gradient(135deg, #ffffff, #ff3366);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        display: block;
+    }
+    
+    .hero-description {
+        font-size: 1.25rem;
+        line-height: 1.6;
+        color: rgba(255, 255, 255, 0.9);
+        margin-bottom: 2.5rem;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    
+    .hero-actions {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 3rem;
+        justify-content: center;
+    }
+    
+    .btn-hero-primary,
+    .btn-hero-secondary {
+        padding: 1rem 2.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-hero-primary {
+        background: linear-gradient(135deg, #d40237, #ff3366);
+        color: white;
+        border: none;
+        box-shadow: 0 4px 15px rgba(212, 2, 55, 0.3);
+    }
+    
+    .btn-hero-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(212, 2, 55, 0.4);
+    }
+    
+    .btn-hero-secondary {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+    }
+    
+    .btn-hero-secondary:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: translateY(-2px);
+    }
+    
+    .trust-indicators {
+        display: flex;
+        gap: 2rem;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    
+    .indicator {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 0.95rem;
+    }
+    
+    .indicator i {
+        color: #ff3366;
+    }
+    
+    /* Remove sidebar styles since we removed the cards */
+    .hero-sidebar,
+    .alerts-card,
+    .response-stats {
+        display: none;
+    }
+    
+    /* ===== RESPONSIVE DESIGN ===== */
+    @media (max-width: 1024px) {
+        .hero-title {
+            font-size: 3rem;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .hero-title {
+            font-size: 2.5rem;
+        }
+        
+        .hero-description {
+            font-size: 1.1rem;
+        }
+        
+        .hero-actions {
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .btn-hero-primary,
+        .btn-hero-secondary {
+            width: 100%;
+            max-width: 300px;
+            justify-content: center;
+        }
+        
+        .trust-indicators {
+            flex-direction: column;
+            gap: 1rem;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .hero-title {
+            font-size: 2rem;
+        }
+        
+        .hero-badge {
+            font-size: 0.8rem;
+        }
+        
+        .hero-actions {
+            flex-direction: column;
+        }
+    }
+
+/* ===== FEATURES SECTION - INDEX.HTML (NO ORANGE) ===== */
+.features-section {
+    padding: 6rem 0;
+    background: var(--bg-secondary);
+    position: relative;
+    overflow: hidden;
+}
+
+.features-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, 
+        transparent, 
+        var(--dragon-red), 
+        var(--dragon-red-light), 
+        transparent);
+}
+
+.features-section::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, 
+        transparent, 
+        var(--dragon-red), 
+        var(--dragon-red-light), 
+        transparent);
+}
+
+.section-header {
+    text-align: center;
+    margin-bottom: 4rem;
+    position: relative;
+    animation: fadeUp 0.8s ease-out both;
+}
+
+.section-header h2 {
+    font-size: 2.75rem;
+    margin-bottom: 1rem;
+    display: inline-block;
+    position: relative;
+    padding-bottom: 1rem;
+}
+
+.section-header h2::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 4px;
+    background: linear-gradient(90deg, 
+        transparent, 
+        var(--dragon-red), 
+        var(--dragon-red-light), 
+        transparent);
+    border-radius: var(--radius-full);
+}
+
+.section-header p {
+    color: var(--dragon-smoke);
+    font-size: 1.125rem;
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.6;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 2rem;
+    perspective: 1000px;
+}
+
+.feature-card {
+    background: linear-gradient(145deg, 
+        rgba(0, 0, 0, 0.7), 
+        rgba(31, 41, 55, 0.85));
+    border-radius: var(--radius-xl);
+    padding: 2.5rem;
+    border: 1px solid var(--border-color);
+    transition: all var(--transition-normal);
+    position: relative;
+    overflow: hidden;
+    transform-style: preserve-3d;
+    animation: fadeUp 0.8s ease-out var(--delay) both;
+    min-height: 420px;
+    display: flex;
+    flex-direction: column;
+}
+
+.feature-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, 
+        rgba(220, 38, 38, 0.1), 
+        transparent 30%,
+        rgba(31, 41, 55, 0.2));
+    opacity: 0;
+    transition: opacity var(--transition-normal);
+}
+
+.feature-card:hover {
+    background: linear-gradient(145deg, 
+        rgba(0, 0, 0, 0.8), 
+        rgba(31, 41, 55, 0.95));
+    transform: translateY(-10px) scale(1.02);
+    border-color: var(--dragon-red);
+    box-shadow: 
+        var(--shadow-red),
+        var(--shadow-xl),
+        0 20px 40px rgba(0, 0, 0, 0.4);
+}
+
+.feature-card:hover::before {
+    opacity: 1;
+}
+
+.feature-card.private {
+    border-top: 3px solid var(--dragon-smoke);
+}
+
+.feature-card.public {
+    border-top: 3px solid var(--dragon-red);
+}
+
+.feature-card.hybrid {
+    border-top: 3px solid var(--dragon-scale-light);
+}
+
+.feature-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+    font-size: 2rem;
+    position: relative;
+    transition: all var(--transition-normal);
+    background: rgba(0, 0, 0, 0.3);
+    border: 2px solid;
+}
+
+.feature-icon.private {
+    color: var(--dragon-smoke);
+    border-color: var(--dragon-smoke);
+    background: linear-gradient(135deg, 
+        rgba(107, 114, 128, 0.1), 
+        rgba(107, 114, 128, 0.05));
+}
+
+.feature-icon.public {
+    color: var(--dragon-red);
+    border-color: var(--dragon-red);
+    background: linear-gradient(135deg, 
+        rgba(220, 38, 38, 0.1), 
+        rgba(127, 29, 29, 0.05));
+}
+
+.feature-icon.hybrid {
+    color: var(--dragon-scale-light);
+    border-color: var(--dragon-scale-light);
+    background: linear-gradient(135deg, 
+        rgba(31, 41, 55, 0.1), 
+        rgba(55, 65, 81, 0.05));
+}
+
+.feature-card:hover .feature-icon {
+    transform: scale(1.1) rotate(5deg);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+}
+
+.feature-card h3 {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+    color: white;
+    position: relative;
+    padding-bottom: 0.5rem;
+}
+
+.feature-card h3::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 40px;
+    height: 2px;
+    background: currentColor;
+    border-radius: var(--radius-full);
+    transition: width var(--transition-normal);
+}
+
+.feature-card:hover h3::after {
+    width: 60px;
+}
+
+.feature-card > p {
+    color: var(--dragon-smoke);
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+    font-size: 0.95rem;
+    flex: 1;
+}
+
+.feature-list {
+    list-style: none;
+    margin-bottom: 2rem;
+}
+
+.feature-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+    color: var(--dragon-ash);
+    font-size: 0.95rem;
+    transition: all var(--transition-fast);
+}
+
+.feature-list li:hover {
+    color: white;
+    transform: translateX(5px);
+}
+
+.feature-list i {
+    color: var(--success-color);
+    font-size: 0.875rem;
+    transition: all var(--transition-fast);
+}
+
+.feature-list li:hover i {
+    color: var(--dragon-red);
+    transform: scale(1.2);
+}
+
+.btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 0.875rem 1.75rem;
+    background: transparent;
+    border: 2px solid;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all var(--transition-normal);
+    position: relative;
+    overflow: hidden;
+    margin-top: auto;
+}
+
+.btn-outline::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, 
+        transparent, 
+        rgba(255, 255, 255, 0.1), 
+        transparent);
+    transition: left var(--transition-slow);
+}
+
+.btn-outline:hover::before {
+    left: 100%;
+}
+
+.btn-outline.private {
+    color: var(--dragon-smoke);
+    border-color: var(--dragon-smoke);
+}
+
+.btn-outline.private:hover {
+    background: var(--dragon-smoke);
+    color: var(--dragon-black);
+    border-color: var(--dragon-smoke);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(107, 114, 128, 0.2);
+}
+
+.btn-outline.public {
+    color: var(--dragon-red);
+    border-color: var(--dragon-red);
+}
+
+.btn-outline.public:hover {
+    background: var(--dragon-red);
+    color: white;
+    border-color: var(--dragon-red);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-red);
+}
+
+.btn-outline.hybrid {
+    color: var(--dragon-scale-light);
+    border-color: var(--dragon-scale-light);
+}
+
+.btn-outline.hybrid:hover {
+    background: var(--dragon-scale-light);
+    color: white;
+    border-color: var(--dragon-scale-light);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(31, 41, 55, 0.2);
+}
+
+/* ===== HOW IT WORKS - INDEX.HTML (NO ORANGE) ===== */
+.how-it-works {
+    padding: 6rem 0;
+    background: var(--bg-primary);
+    position: relative;
+    overflow: hidden;
+}
+
+.how-it-works::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+        radial-gradient(circle at 20% 20%, rgba(220, 38, 38, 0.05) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(31, 41, 55, 0.05) 0%, transparent 50%);
+    z-index: 0;
+}
+
+.how-it-works .container {
+    position: relative;
+    z-index: 1;
+}
+
+.steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2.5rem;
+    position: relative;
+    padding: 3rem 0;
+}
+
+.steps::before {
+    content: '';
+    position: absolute;
+    top: 100px;
+    left: 50%;
+    width: 80%;
+    height: 2px;
+    background: linear-gradient(90deg, 
+        transparent, 
+        var(--border-color), 
+        var(--dragon-red), 
+        var(--border-color), 
+        transparent);
+    transform: translateX(-50%);
+    z-index: 0;
+    animation: pulseLine 3s ease-in-out infinite;
+}
+
+@keyframes pulseLine {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+}
+
+.step {
+    text-align: center;
+    position: relative;
+    z-index: 2;
+    animation: fadeUp 0.8s ease-out var(--delay) both;
+    padding: 2rem;
+    background: linear-gradient(145deg, 
+        rgba(0, 0, 0, 0.7), 
+        rgba(31, 41, 55, 0.85));
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--border-color);
+    transition: all var(--transition-normal);
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.step:hover {
+    transform: translateY(-5px) scale(1.03);
+    border-color: var(--dragon-red);
+    box-shadow: 
+        var(--shadow-red),
+        var(--shadow-lg);
+    background: linear-gradient(145deg, 
+        rgba(0, 0, 0, 0.8), 
+        rgba(31, 41, 55, 0.95));
+}
+
+.step-number {
+    width: 70px;
+    height: 70px;
+    background: var(--gradient-primary);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    font-weight: 800;
+    margin: 0 auto 1.5rem;
+    position: relative;
+    border: 3px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 
+        var(--shadow-red),
+        inset 0 0 20px rgba(255, 255, 255, 0.1);
+    transition: all var(--transition-normal);
+}
+
+.step:hover .step-number {
+    transform: scale(1.1) rotate(10deg);
+    box-shadow: 
+        var(--shadow-red-hover),
+        inset 0 0 30px rgba(255, 255, 255, 0.2);
+    background: linear-gradient(135deg, var(--dragon-red-dark) 0%, var(--dragon-red) 100%);
+}
+
+.step-number::before {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    background: linear-gradient(45deg, 
+        var(--dragon-red), 
+        var(--dragon-red-light), 
+        var(--dragon-red));
+    z-index: -1;
+    opacity: 0;
+    transition: opacity var(--transition-normal);
+}
+
+.step:hover .step-number::before {
+    opacity: 1;
+    animation: spin 2s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.step-content h3 {
+    margin-bottom: 0.75rem;
+    font-size: 1.25rem;
+    color: white;
+    font-weight: 600;
+}
+
+.step-content p {
+    color: var(--dragon-smoke);
+    line-height: 1.6;
+    font-size: 0.95rem;
+    margin: 0;
+}
+
+/* ===== CTA SECTION - INDEX.HTML (NO ORANGE) ===== */
+.cta-section {
+    padding: 6rem 0;
+    background: linear-gradient(135deg, 
+        rgba(220, 38, 38, 0.15) 0%, 
+        rgba(0, 0, 0, 0.95) 50%,
+        rgba(31, 41, 55, 0.95) 100%);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.cta-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+        radial-gradient(circle at 20% 30%, rgba(220, 38, 38, 0.2) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(31, 41, 55, 0.1) 0%, transparent 50%);
+    z-index: 0;
+    animation: ctaBackground 10s ease-in-out infinite alternate;
+}
+
+@keyframes ctaBackground {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(-50px, 50px) scale(1.1); }
+}
+
+.cta-content {
+    position: relative;
+    z-index: 1;
+    max-width: 800px;
+    margin: 0 auto;
+    animation: fadeUp 1s ease-out both;
+}
+
+.cta-content h2 {
+    font-size: 3rem;
+    margin-bottom: 1.5rem;
+    background: linear-gradient(135deg, 
+        #ffffff 0%, 
+        var(--dragon-red-light) 50%,
+        #ffffff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    background-size: 200% auto;
+    animation: gradientText 3s ease-in-out infinite alternate;
+}
+
+.cta-content p {
+    font-size: 1.25rem;
+    color: var(--dragon-ash);
+    margin-bottom: 3rem;
+    line-height: 1.6;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.cta-section .btn-primary {
+    padding: 1.25rem 3.5rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+    border-radius: var(--radius-lg);
+    box-shadow: 
+        var(--shadow-red),
+        0 20px 40px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    border: 2px solid rgba(220, 38, 38, 0.5);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    position: relative;
+    overflow: hidden;
+    transition: all var(--transition-normal);
+}
+
+.cta-section .btn-primary::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: linear-gradient(45deg, 
+        var(--dragon-red), 
+        var(--dragon-red-light), 
+        var(--dragon-red));
+    border-radius: var(--radius-lg);
+    z-index: -1;
+    opacity: 0;
+    transition: opacity var(--transition-normal);
+}
+
+.cta-section .btn-primary::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, 
+        transparent, 
+        rgba(255, 255, 255, 0.2), 
+        transparent);
+    transition: left 0.7s ease;
+}
+
+.cta-section .btn-primary:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 
+        var(--shadow-red-hover),
+        0 25px 50px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.cta-section .btn-primary:hover::before {
+    opacity: 1;
+}
+
+.cta-section .btn-primary:hover::after {
+    left: 100%;
+}
+
+/* ===== RESPONSIVE DESIGN FOR INDEX.HTML ===== */
+@media (max-width: 1024px) {
+    .hero .container {
+        grid-template-columns: 1fr;
+        gap: 3rem;
+    }
+    
+    .hero-content {
+        text-align: center;
+        max-width: 100%;
+    }
+    
+    .hero-title {
+        font-size: 3rem;
+    }
+    
+    .hero-buttons {
+        justify-content: center;
+    }
+    
+    .hero-stats {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    
+    .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .steps::before {
+        display: none;
+    }
+    
+    .steps {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .hero-title {
+        font-size: 2.5rem;
+    }
+    
+    .hero-subtitle {
+        font-size: 1.125rem;
+    }
+    
+    .hero-buttons {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .hero-stats {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+    
+    .stat {
+        text-align: center;
+        flex-direction: column;
+    }
+    
+    .features-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .section-header h2 {
+        font-size: 2.25rem;
+    }
+    
+    .cta-content h2 {
+        font-size: 2.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .hero {
+        padding: 4rem 0;
+        min-height: auto;
+    }
+    
+    .hero-title {
+        font-size: 2rem;
+    }
+    
+    .hero-subtitle {
+        font-size: 1rem;
+        padding-left: 1rem;
+    }
+    
+    .hero-buttons .btn-primary,
+    .hero-buttons .btn-secondary {
+        padding: 0.875rem 1.5rem;
+        font-size: 1rem;
+    }
+    
+    .feature-card {
+        padding: 2rem;
+        min-height: auto;
+    }
+    
+    .step {
+        padding: 1.5rem;
+    }
+    
+    .cta-content h2 {
+        font-size: 2rem;
+    }
+    
+    .cta-content p {
+        font-size: 1rem;
+    }
+    
+    .cta-section .btn-primary {
+        padding: 1rem 2.5rem;
+        font-size: 1rem;
+    }
+}
+
+/* ===== ANIMATION DELAYS ===== */
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.hero-content { animation-delay: 0.2s; }
+.hero-title { animation-delay: 0.3s; }
+.hero-subtitle { animation-delay: 0.4s; }
+.hero-buttons { animation-delay: 0.5s; }
+.hero-stats { animation-delay: 0.6s; }
+.hero-image { animation-delay: 0.7s; }
+
+.feature-card:nth-child(1) { --delay: 0.2s; }
+.feature-card:nth-child(2) { --delay: 0.4s; }
+.feature-card:nth-child(3) { --delay: 0.6s; }
+
+.step:nth-child(1) { --delay: 0.2s; }
+.step:nth-child(2) { --delay: 0.4s; }
+.step:nth-child(3) { --delay: 0.6s; }
+.step:nth-child(4) { --delay: 0.8s; }
+
+.cta-content { animation-delay: 0.3s; }
+
+
+</style>
+{% endblock %}

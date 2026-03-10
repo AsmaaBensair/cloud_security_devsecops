@@ -1,0 +1,273 @@
+<!-- frontend/templates/discover_resources.html -->
+{% extends "base.html" %}
+
+{% block title %}Discover Resources - AutoGuardian{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="container">
+
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+            <div class="header-left">
+                <h1><i class="fas fa-search"></i> Discover Cloud Resources</h1>
+                <p class="welcome">Scan and discover resources from your configured cloud providers</p>
+            </div>
+            <div class="header-right">
+                <div class="quick-actions">
+                    <a href="{{ url_for('cloud.configure_cloud') }}" class="btn-action">
+                        <i class="fas fa-cog"></i> Configure
+                    </a>
+                    <a href="{{ url_for('cloud.resources') }}" class="btn-action">
+                        <i class="fas fa-list"></i> View Resources
+                    </a>
+                    <div class="user-dropdown">
+                        <div class="user-avatar"><i class="fas fa-user-circle"></i></div>
+                        <div class="dropdown-content">
+                            <a href="{{ url_for('auth.logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Discovery Cards -->
+        <div class="dashboard-grid">
+
+            <!-- Discovery Status Card -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-satellite-dish"></i> Discovery Status</h3>
+                    <button class="btn-action" onclick="refreshStatus(event)">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="discovery-status">
+                        <div class="status-summary mb-4">
+                            <div class="stat-large">
+                                <h2>{{ total_resources|default(0) }}</h2>
+                                <p>Total Resources Discovered</p>
+                            </div>
+                            <div class="stat-large">
+                                <h2>{{ last_discovery_time|default('Never') }}</h2>
+                                <p>Last Discovery</p>
+                            </div>
+                        </div>
+
+                        <div class="status-details">
+                            {% for provider in provider_configs %}
+                            <div class="provider-status {{ provider.provider_type }}">
+                                <div class="provider-header">
+                                    <div class="provider-icon">
+                                        {% if provider.provider_type == 'aws' %}
+                                        <i class="fab fa-aws"></i>
+                                        {% elif provider.provider_type == 'private' %}
+                                        <i class="fas fa-server"></i>
+                                        {% elif provider.provider_type == 'hybrid' %}
+                                        <i class="fas fa-network-wired"></i>
+                                        {% endif %}
+                                    </div>
+                                    <div class="provider-info">
+                                        <h4>{{ provider.provider_type|title }}</h4>
+                                        <p>{{ provider.resources|length }} resources</p>
+                                    </div>
+                                    <span class="status-badge {{ 'success' if provider.is_active else 'warning' }}">
+                                        {{ 'Active' if provider.is_active else 'Inactive' }}
+                                    </span>
+                                </div>
+                                <div class="provider-actions">
+                                    <button class="btn-outline btn-small" 
+                                            onclick="discoverProvider(event, '{{ provider.provider_type }}')"
+                                            {% if not provider.is_active %}disabled{% endif %}>
+                                        <i class="fas fa-search"></i> Scan Now
+                                    </button>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Discovery Card -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-bolt"></i> Quick Discovery</h3>
+                </div>
+                <div class="card-body">
+                    <form method="POST" id="discoveryForm">
+                        <div class="form-group mb-3">
+                            <label class="form-label">Select Providers to Scan</label>
+                            <div class="provider-checkboxes">
+                                {% for provider in provider_configs %}
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="providers" value="{{ provider.provider_type }}" 
+                                           {% if provider.is_active %}checked{% endif %}>
+                                    <span>{{ provider.provider_type|title }}</span>
+                                    <span class="resource-count">({{ provider.resources|length }})</span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label">Discovery Options</label>
+                            <div class="discovery-options">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="force_rescan" checked>
+                                    <span>Force re-scan (update existing resources)</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="store_metrics" checked>
+                                    <span>Store performance metrics</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="check_security">
+                                    <span>Run security checks</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primary btn-block" id="discoverBtn">
+                            <i class="fas fa-search"></i> Start Discovery Scan
+                        </button>
+                    </form>
+
+                    <div class="discovery-tips mt-4">
+                        <h4><i class="fas fa-lightbulb"></i> Discovery Tips</h4>
+                        <ul class="tips-list">
+                            <li>Discovery may take a few minutes depending on the number of resources</li>
+                            <li>For AWS, ensure your IAM user has necessary read permissions</li>
+                            <li>Private cloud discovery requires SSH access to servers</li>
+                            <li>Results are stored in the database for historical tracking</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real-time Discovery Panel -->
+            <div class="dashboard-card mt-4" id="realtimePanel" style="display:none;">
+                <div class="card-header">
+                    <h3><i class="fas fa-spinner fa-spin"></i> Discovery in Progress</h3>
+                    <span class="status-badge warning">Live</span>
+                </div>
+                <div class="card-body">
+                    <div class="realtime-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill" style="width:0%"></div>
+                        </div>
+                        <div class="progress-info">
+                            <div class="progress-text">
+                                <span id="progressText">Initializing discovery...</span>
+                                <span id="progressPercent">0%</span>
+                            </div>
+                            <div class="progress-details" id="progressDetails"></div>
+                        </div>
+                        <div class="realtime-log" id="discoveryLog"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- --- JS Section --- -->
+<script>
+const API_URL = '{{ url_for("cloud.api_discover_resources") }}';
+  // ⚡ Ajuste si ton blueprint a un prefix
+
+// Refresh button
+function refreshStatus(event){
+    const btn = event.target.closest('button');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    btn.disabled = true;
+    setTimeout(()=>{btn.innerHTML=originalText; btn.disabled=false; location.reload();},1000);
+}
+
+// Scan single provider
+function discoverProvider(event, providerType){
+    event.preventDefault();
+    const btn = event.target.closest('button');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    btn.disabled = true;
+
+    fetch(API_URL, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ provider_type: providerType, force_rescan:true })
+    })
+    .then(async response=>{
+        if(!response.ok){
+            const text = await response.text();
+            throw new Error(`HTTP ${response.status}: ${text}`);
+        }
+        return response.json();
+    })
+    .then(data=>{
+        btn.innerHTML=originalText;
+        btn.disabled=false;
+        if(data.success){
+            alert(`✅ Discovered ${data.resources_found || 0} resources from ${providerType}`);
+            setTimeout(()=>location.reload(),1000);
+        } else {
+            alert(`❌ Discovery failed: ${data.error || data.message}`);
+        }
+    })
+    .catch(err=>{
+        btn.innerHTML=originalText;
+        btn.disabled=false;
+        alert(`Error: ${err.message}`);
+        console.error(err);
+    });
+}
+
+// Form real-time progress
+document.getElementById('discoveryForm')?.addEventListener('submit', function(e){
+    e.preventDefault();
+    const form = this;
+    const submitBtn = document.getElementById('discoverBtn');
+    const originalText = submitBtn.innerHTML;
+
+    const realtimePanel = document.getElementById('realtimePanel');
+    realtimePanel.style.display='block';
+    realtimePanel.scrollIntoView({behavior:'smooth'});
+
+    let progress=0;
+    const interval = setInterval(()=>{
+        progress += 10;
+        updateProgress(progress, `Discovering resources... ${progress}%`);
+        addLogEntry(`Progress: ${progress}%`, 'info');
+        if(progress>=100){
+            clearInterval(interval);
+            updateProgress(100,'Discovery complete!');
+            addLogEntry('Discovery finished successfully','success');
+            setTimeout(()=>form.submit(),1000);
+        }
+    },300);
+    submitBtn.disabled=true;
+});
+
+function updateProgress(percent, text){
+    document.getElementById('progressFill').style.width = percent+'%';
+    document.getElementById('progressText').textContent = text;
+    document.getElementById('progressPercent').textContent = percent+'%';
+}
+
+function addLogEntry(message, type='info'){
+    const log = document.getElementById('discoveryLog');
+    const entry = document.createElement('div');
+    entry.className = `log-entry log-${type}`;
+    const timestamp = new Date().toLocaleTimeString();
+    entry.innerHTML = `<span class="log-time">${timestamp}</span><span class="log-message">${message}</span>`;
+    log.prepend(entry);
+}
+</script>
+
+<style>
+/* --- Ici tu peux copier ton CSS existant du dashboard --- */
+</style>
+{% endblock %}
+

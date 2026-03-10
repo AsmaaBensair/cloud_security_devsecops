@@ -1,0 +1,1244 @@
+{% extends "base.html" %}
+
+{% block title %}Cloud Resources - AutoGuardian{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="container">
+
+        <div class="dashboard-card">
+            <div class="card-header">
+                <h3>All Resources</h3>
+            </div>
+            <div class="card-body">
+                {% if resources.items %}
+                    <div class="resources-grid">
+                        {% for resource in resources.items %}
+                        <div class="resource-card">
+                            <h4>{{ resource.name }}</h4>
+                            <p>{{ resource.resource_type|upper }} | {{ resource.status|title }}</p>
+
+                            <!-- Vulnérabilités avec flèches -->
+                            <div class="resource-vulns">
+                                {% if resource.vuln_data %}
+                                    {% for vuln_name, vuln in resource.vuln_data.items() %}
+                                        {% set sev = vuln.severity|lower %}
+                                        {% if sev == 'high' or sev == 'critical' %}
+                                            <span style="color:red; font-weight:bold;" title="{{ vuln.description }}">&#x2193; {{ vuln_name }} ({{ vuln.severity }})</span><br>
+                                        {% elif sev == 'medium' %}
+                                            <span style="color:orange; font-weight:bold;" title="{{ vuln.description }}">&#x2193; {{ vuln_name }} ({{ vuln.severity }})</span><br>
+                                        {% else %}
+                                            <span style="color:green; font-weight:bold;" title="{{ vuln.description }}">&#x2191; {{ vuln_name }} ({{ vuln.severity }})</span><br>
+                                        {% endif %}
+                                    {% endfor %}
+                                {% else %}
+                                    <span style="color:green; font-weight:bold;">&#x2191; Clean</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- List view -->
+                    <div class="resources-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                    <th>Provider</th>
+                                    <th>Vulnerabilities</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for resource in resources.items %}
+                                <tr>
+                                    <td>{{ resource.name }}</td>
+                                    <td>{{ resource.resource_type|upper }}</td>
+                                    <td>{{ resource.status|title }}</td>
+                                    <td>{{ resource.provider_config.provider_type|title if resource.provider_config else 'Unknown' }}</td>
+                                    <td>
+                                        {% if resource.vuln_data %}
+                                            {% for vuln_name, vuln in resource.vuln_data.items() %}
+                                                {% set sev = vuln.severity|lower %}
+                                                {% if sev == 'high' or sev == 'critical' %}
+                                                    <span style="color:red; font-weight:bold;" title="{{ vuln.description }}">&#x2193; {{ vuln_name }} ({{ vuln.severity }})</span><br>
+                                                {% elif sev == 'medium' %}
+                                                    <span style="color:orange; font-weight:bold;" title="{{ vuln.description }}">&#x2193; {{ vuln_name }} ({{ vuln.severity }})</span><br>
+                                                {% else %}
+                                                    <span style="color:green; font-weight:bold;" title="{{ vuln.description }}">&#x2191; {{ vuln_name }} ({{ vuln.severity }})</span><br>
+                                                {% endif %}
+                                            {% endfor %}
+                                        {% else %}
+                                            <span style="color:green; font-weight:bold;">&#x2191; Clean</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p>No resources found.</p>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+
+
+
+<script>
+// View Toggle
+document.querySelectorAll('.view-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const view = this.dataset.view;
+        
+        // Update active button
+        document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        
+        // Show selected view
+        if (view === 'grid') {
+            document.getElementById('gridView').style.display = 'grid';
+            document.getElementById('listView').style.display = 'none';
+        } else {
+            document.getElementById('gridView').style.display = 'none';
+            document.getElementById('listView').style.display = 'block';
+        }
+    });
+});
+
+// Filtering
+function setupFilters() {
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const searchInput = document.getElementById('resourceSearch');
+    
+    // Filter button click
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const filterType = this.dataset.type;
+            const filterStatus = this.dataset.status;
+            const filterProvider = this.dataset.provider;
+            
+            // Update active button
+            if (filterType || filterStatus || filterProvider) {
+                const parent = this.parentElement;
+                parent.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+            }
+            
+            applyFilters();
+        });
+    });
+    
+    // Search input
+    if (searchInput) {
+        searchInput.addEventListener('input', applyFilters);
+    }
+}
+
+function applyFilters() {
+    const typeFilter = document.querySelector('.filter-btn[data-type].active')?.dataset.type;
+    const statusFilter = document.querySelector('.filter-btn[data-status].active')?.dataset.status;
+    const providerFilter = document.querySelector('.filter-btn[data-provider].active')?.dataset.provider;
+    const searchInput = document.getElementById('resourceSearch');
+    const searchTerm = searchInput ? searchInput.value.toLowerCase() : '';
+    
+    // Filter grid view
+    const gridItems = document.querySelectorAll('.resource-card');
+    gridItems.forEach(item => {
+        const matchesType = !typeFilter || typeFilter === 'all' || item.dataset.type === typeFilter;
+        const matchesStatus = !statusFilter || statusFilter === 'all' || item.dataset.status === statusFilter;
+        const matchesProvider = !providerFilter || providerFilter === 'all' || item.dataset.provider === providerFilter;
+        
+        const itemText = item.textContent.toLowerCase();
+        const matchesSearch = !searchTerm || itemText.includes(searchTerm);
+        
+        if (matchesType && matchesStatus && matchesProvider && matchesSearch) {
+            item.style.display = 'block';
+        } else {
+            item.style.display = 'none';
+        }
+    });
+    
+    // Filter list view
+    const tableRows = document.querySelectorAll('.resources-table tbody tr');
+    tableRows.forEach(row => {
+        const matchesType = !typeFilter || typeFilter === 'all' || row.dataset.type === typeFilter;
+        const matchesStatus = !statusFilter || statusFilter === 'all' || row.dataset.status === statusFilter;
+        const matchesProvider = !providerFilter || providerFilter === 'all' || row.dataset.provider === providerFilter;
+        
+        const rowText = row.textContent.toLowerCase();
+        const matchesSearch = !searchTerm || rowText.includes(searchTerm);
+        
+        if (matchesType && matchesStatus && matchesProvider && matchesSearch) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+}
+
+// ========== NOUVELLES FONCTIONS POUR LES VULNÉRABILITÉS ==========
+
+// Fonction pour basculer l'affichage des détails des vulnérabilités
+function toggleVulnDetails(resourceId) {
+    const detailsDiv = document.getElementById(`details-${resourceId}`);
+    const chevronIcon = document.getElementById(`chevron-${resourceId}`);
+    
+    if (detailsDiv) {
+        if (detailsDiv.style.display === 'none' || detailsDiv.style.display === '') {
+            // Fermer tous les autres détails ouverts d'abord (optionnel)
+            closeAllVulnDetails();
+            
+            // Ouvrir celui-ci
+            detailsDiv.style.display = 'block';
+            if (chevronIcon) {
+                chevronIcon.classList.add('open');
+                chevronIcon.style.transform = 'rotate(90deg)';
+            }
+            
+            // Positionner correctement les détails pour la vue liste
+            if (resourceId.startsWith('list-')) {
+                positionVulnDetails(detailsDiv);
+            }
+        } else {
+            detailsDiv.style.display = 'none';
+            if (chevronIcon) {
+                chevronIcon.classList.remove('open');
+                chevronIcon.style.transform = 'rotate(0deg)';
+            }
+        }
+    }
+}
+
+// Fonction pour fermer tous les détails de vulnérabilités
+function closeAllVulnDetails() {
+    // Fermer tous les détails de la vue grille
+    document.querySelectorAll('[id^="details-grid-"]').forEach(div => {
+        div.style.display = 'none';
+    });
+    
+    // Fermer tous les détails de la vue liste
+    document.querySelectorAll('[id^="details-list-"]').forEach(div => {
+        div.style.display = 'none';
+    });
+    
+    // Réinitialiser toutes les chevrons
+    document.querySelectorAll('.chevron-icon').forEach(icon => {
+        icon.classList.remove('open');
+        icon.style.transform = 'rotate(0deg)';
+    });
+}
+
+// Fonction pour positionner correctement les détails dans la vue liste
+function positionVulnDetails(detailsDiv) {
+    // S'assurer que le conteneur parent a une position relative
+    const parentCell = detailsDiv.closest('td');
+    if (parentCell) {
+        parentCell.style.position = 'relative';
+        
+        // Ajuster la position si nécessaire
+        const rect = parentCell.getBoundingClientRect();
+        const windowHeight = window.innerHeight;
+        
+        // Si l'élément est trop bas dans la fenêtre, le positionner vers le haut
+        if (rect.bottom + 300 > windowHeight) {
+            detailsDiv.style.top = 'auto';
+            detailsDiv.style.bottom = '100%';
+            detailsDiv.style.marginTop = '0';
+            detailsDiv.style.marginBottom = '5px';
+        } else {
+            detailsDiv.style.top = '100%';
+            detailsDiv.style.bottom = 'auto';
+            detailsDiv.style.marginTop = '5px';
+            detailsDiv.style.marginBottom = '0';
+        }
+    }
+}
+
+// Fonction pour formater les données de vulnérabilités en HTML
+function formatVulnDetails(vulnData) {
+    if (!vulnData) return '<p class="no-vulns">No vulnerability data available</p>';
+    
+    try {
+        // Si c'est une chaîne JSON, la parser
+        if (typeof vulnData === 'string') {
+            vulnData = JSON.parse(vulnData);
+        }
+        
+        let html = '<ul class="vuln-list">';
+        
+        // Si c'est un objet (dictionnaire)
+        if (typeof vulnData === 'object' && !Array.isArray(vulnData)) {
+            for (const [key, vuln] of Object.entries(vulnData)) {
+                html += formatVulnItem(vuln);
+            }
+        }
+        // Si c'est un tableau
+        else if (Array.isArray(vulnData)) {
+            vulnData.forEach(vuln => {
+                html += formatVulnItem(vuln);
+            });
+        }
+        
+        html += '</ul>';
+        return html;
+    } catch (e) {
+        console.error('Error formatting vuln data:', e);
+        return '<p class="error-vulns">Error displaying vulnerability data</p>';
+    }
+}
+
+// Fonction pour formater un élément de vulnérabilité
+function formatVulnItem(vuln) {
+    const severity = (vuln.severity || 'unknown').toLowerCase();
+    const title = vuln.title || vuln.name || 'Unknown vulnerability';
+    const description = vuln.description || '';
+    
+    return `
+        <li class="vuln-item vuln-${severity}">
+            <span class="vuln-severity-badge severity-${severity}">${severity.toUpperCase()}</span>
+            <span class="vuln-title" title="${description}">${title}</span>
+        </li>
+    `;
+}
+
+// Fonction pour mettre à jour l'affichage des vulnérabilités (utile après un refresh)
+function updateVulnDisplay(resourceId, vulnData) {
+    const container = document.querySelector(`[data-resource-id="${resourceId}"] .resource-vulns-container`);
+    if (container) {
+        // Mettre à jour le contenu avec les nouvelles données
+        const summary = container.querySelector('.vuln-summary, .vuln-summary-list');
+        const details = container.querySelector('[id^="details-"]');
+        
+        if (summary && details) {
+            // Mettre à jour le résumé
+            const vulnCount = Object.keys(vulnData).length;
+            const hasHigh = Object.values(vulnData).some(v => v.severity?.toLowerCase() === 'high' || v.severity?.toLowerCase() === 'critical');
+            const hasMedium = Object.values(vulnData).some(v => v.severity?.toLowerCase() === 'medium');
+            
+            let badgeClass = 'vuln-clean';
+            let icon = '✅';
+            let text = 'Clean';
+            
+            if (hasHigh) {
+                badgeClass = 'vuln-high';
+                icon = '🔥';
+                text = `${vulnCount} Critical/High`;
+            } else if (hasMedium) {
+                badgeClass = 'vuln-medium';
+                icon = '⚠️';
+                text = `${vulnCount} Medium`;
+            } else if (vulnCount > 0) {
+                badgeClass = 'vuln-low';
+                icon = 'ℹ️';
+                text = `${vulnCount} Low`;
+            }
+            
+            const chevronId = summary.querySelector('.chevron-icon')?.id;
+            summary.innerHTML = `
+                <span class="vuln-badge ${badgeClass}">
+                    <i class="fas fa-chevron-right chevron-icon" id="${chevronId}"></i>
+                    ${icon} ${text}
+                </span>
+            `;
+            
+            // Mettre à jour les détails
+            details.querySelector('.vuln-details-content').innerHTML = `
+                <h5>Vulnerability Details:</h5>
+                ${formatVulnDetails(vulnData)}
+            `;
+        }
+    }
+}
+
+// ========== FONCTIONS EXISTANTES MODIFIÉES ==========
+
+// Resource Details Modal (modifiée pour inclure les vulnérabilités)
+function showResourceDetails(resourceId) {
+    fetch(`/api/resources/${resourceId}`)
+        .then(response => response.json())
+        .then(data => {
+            const modalBody = document.getElementById('modalBody');
+            
+            let html = `
+                <div class="resource-detail-view">
+                    <div class="detail-header">
+                        <div class="detail-icon">
+                            ${getResourceIcon(data.resource_type)}
+                        </div>
+                        <div class="detail-title">
+                            <h4>${data.name || data.resource_id}</h4>
+                            <p>${data.resource_id}</p>
+                        </div>
+                        <div class="detail-status">
+                            <span class="status-badge ${data.status?.toLowerCase()}">
+                                ${data.status || 'Unknown'}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-sections">
+            `;
+            
+            // Basic Info
+            html += `
+                <div class="detail-section">
+                    <h5><i class="fas fa-info-circle"></i> Basic Information</h5>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <span class="detail-label">Type:</span>
+                            <span class="detail-value">${data.resource_type?.toUpperCase() || 'Unknown'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Provider:</span>
+                            <span class="detail-value provider-badge ${data.provider}">
+                                ${data.provider?.toUpperCase() || 'Unknown'}
+                            </span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Region:</span>
+                            <span class="detail-value">${data.region || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Created:</span>
+                            <span class="detail-value">${data.created_at || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Last Discovered:</span>
+                            <span class="detail-value">${data.last_discovered || 'N/A'}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Vulnerabilities Section (NOUVEAU)
+            if (data.vuln_data && Object.keys(data.vuln_data).length > 0) {
+                html += `
+                    <div class="detail-section vuln-section">
+                        <h5><i class="fas fa-shield-alt"></i> Vulnerabilities</h5>
+                        <div class="vuln-detail-container">
+                            ${formatVulnDetails(data.vuln_data)}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Metadata
+            if (data.metadata && Object.keys(data.metadata).length > 0) {
+                html += `
+                    <div class="detail-section">
+                        <h5><i class="fas fa-database"></i> Metadata</h5>
+                        <div class="metadata-view">
+                            <pre>${JSON.stringify(data.metadata, null, 2)}</pre>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Metrics (if available)
+            if (data.metrics && data.metrics.length > 0) {
+                html += `
+                    <div class="detail-section">
+                        <h5><i class="fas fa-chart-line"></i> Metrics</h5>
+                        <div class="metrics-grid">
+                `;
+                
+                data.metrics.forEach(metric => {
+                    html += `
+                        <div class="metric-card">
+                            <div class="metric-icon">
+                                ${getMetricIcon(metric.metric_type)}
+                            </div>
+                            <div class="metric-info">
+                                <h6>${metric.metric_type?.toUpperCase() || 'Metric'}</h6>
+                                <p class="metric-value">${metric.value} ${metric.unit || ''}</p>
+                                <small>${metric.timestamp || ''}</small>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                html += `
+                        </div>
+                    </div>
+                `;
+            }
+            
+            html += `
+                    </div>
+                    
+                    <div class="detail-actions">
+                        <button class="btn-outline" onclick="refreshResource('${resourceId}', true)">
+                            <i class="fas fa-sync-alt"></i> Refresh Data
+                        </button>
+                        <button class="btn-primary" onclick="monitorResource('${resourceId}')">
+                            <i class="fas fa-chart-line"></i> Monitor
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            modalBody.innerHTML = html;
+            document.getElementById('resourceModal').style.display = 'flex';
+        })
+        .catch(error => {
+            console.error('Error loading resource details:', error);
+            alert('Error loading resource details');
+        });
+}
+
+// Fonction refreshResource modifiée pour mettre à jour les vulnérabilités
+function refreshResource(resourceId, fromModal = false) {
+    const btn = fromModal 
+        ? document.querySelector('.detail-actions .btn-outline')
+        : event.target.closest('button');
+    
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    btn.disabled = true;
+    
+    fetch(`/api/resources/${resourceId}/refresh`, {
+        method: 'POST'
+    })
+    .then(response => response.json())
+    .then(data => {
+        setTimeout(() => {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+            
+            if (data.success) {
+                // Mettre à jour l'affichage des vulnérabilités si des données sont retournées
+                if (data.vuln_data) {
+                    updateVulnDisplay(resourceId, data.vuln_data);
+                }
+                
+                // Afficher un message de succès
+                showNotification('Resource refreshed successfully', 'success');
+                
+                if (fromModal) {
+                    showResourceDetails(resourceId);
+                }
+            } else {
+                showNotification('Error refreshing resource', 'error');
+            }
+        }, 1000);
+    })
+    .catch(error => {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+        showNotification('Error: ' + error.message, 'error');
+    });
+}
+
+// ========== FONCTIONS EXISTANTES (INCHANGÉES) ==========
+
+function getResourceIcon(type) {
+    const icons = {
+        'ec2': 'fas fa-desktop',
+        's3': 'fas fa-database',
+        'rds': 'fas fa-database',
+        'vm': 'fas fa-desktop',
+        'storage_account': 'fas fa-database',
+        'server': 'fas fa-server',
+        'process': 'fas fa-microchip',
+        'network': 'fas fa-network-wired',
+        'disk': 'fas fa-hdd',
+        'resource_group': 'fas fa-folder'
+    };
+    return `<i class="${icons[type?.toLowerCase()] || 'fas fa-cube'}"></i>`;
+}
+
+function getMetricIcon(type) {
+    const icons = {
+        'cpu': 'fas fa-microchip',
+        'memory': 'fas fa-memory',
+        'disk': 'fas fa-hdd',
+        'network': 'fas fa-network-wired'
+    };
+    return `<i class="${icons[type?.toLowerCase()] || 'fas fa-chart-line'}"></i>`;
+}
+
+function closeModal() {
+    document.getElementById('resourceModal').style.display = 'none';
+}
+
+function refreshResources() {
+    const btn = event.target.closest('button');
+    const originalText = btn.innerHTML;
+    
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    btn.disabled = true;
+    
+    setTimeout(() => {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+        location.reload();
+    }, 1000);
+}
+
+function monitorResource(resourceId) {
+    alert(`Monitoring for resource ${resourceId} would be enabled in Part 2`);
+    // In Part 2, this would open monitoring configuration
+}
+
+// Fonction pour afficher des notifications
+function showNotification(message, type = 'info') {
+    // Créer un élément de notification s'il n'existe pas
+    let notification = document.querySelector('.notification');
+    if (!notification) {
+        notification = document.createElement('div');
+        notification.className = 'notification';
+        document.body.appendChild(notification);
+    }
+    
+    notification.textContent = message;
+    notification.className = `notification notification-${type}`;
+    notification.style.display = 'block';
+    
+    setTimeout(() => {
+        notification.style.display = 'none';
+    }, 3000);
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const modal = document.getElementById('resourceModal');
+    if (event.target === modal) {
+        closeModal();
+    }
+}
+
+// Fermer les détails des vulnérabilités quand on clique ailleurs
+document.addEventListener('click', function(event) {
+    if (!event.target.closest('.vuln-summary') && 
+        !event.target.closest('.vuln-summary-list') && 
+        !event.target.closest('.vuln-details') && 
+        !event.target.closest('.vuln-details-list')) {
+        closeAllVulnDetails();
+    }
+});
+
+// Ajuster la position des détails au scroll
+window.addEventListener('scroll', function() {
+    document.querySelectorAll('[id^="details-list-"]').forEach(div => {
+        if (div.style.display === 'block') {
+            positionVulnDetails(div);
+        }
+    });
+});
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    setupFilters();
+    
+    // Ajouter les styles pour les notifications s'ils n'existent pas
+    if (!document.querySelector('#notification-styles')) {
+        const style = document.createElement('style');
+        style.id = 'notification-styles';
+        style.textContent = `
+            .notification {
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                border-radius: 8px;
+                color: white;
+                font-weight: 500;
+                z-index: 9999;
+                display: none;
+                animation: slideIn 0.3s ease;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            }
+            
+            .notification-success {
+                background-color: #28a745;
+            }
+            
+            .notification-error {
+                background-color: #dc3545;
+            }
+            
+            .notification-info {
+                background-color: #17a2b8;
+            }
+            
+            @keyframes slideIn {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            
+            /* Styles supplémentaires pour les vulnérabilités */
+            .vuln-section {
+                border-left: 4px solid #dc3545;
+            }
+            
+            .vuln-detail-container {
+                max-height: 300px;
+                overflow-y: auto;
+                padding: 10px;
+                background-color: #f8f9fa;
+                border-radius: 6px;
+            }
+            
+            .error-vulns {
+                color: #dc3545;
+                font-style: italic;
+            }
+        `;
+        document.head.appendChild(style);
+    }
+});
+</script>
+
+<style>
+.resource-filters {
+    display: grid;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.filter-group {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.filter-label {
+    font-weight: 500;
+    color: var(--gray-700);
+    min-width: 120px;
+}
+
+.filter-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.filter-btn {
+    padding: 0.5rem 1rem;
+    background: var(--gray-100);
+    border: 1px solid var(--gray-300);
+    border-radius: var(--radius-md);
+    color: var(--gray-700);
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.filter-btn:hover {
+    background: var(--gray-200);
+}
+
+.filter-btn.active {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+.search-box {
+    position: relative;
+    margin-top: 1rem;
+}
+
+.search-box i {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gray-500);
+}
+
+.search-box input {
+    width: 100%;
+    padding: 0.75rem 1rem 0.75rem 3rem;
+    border: 1px solid var(--gray-300);
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+}
+
+.search-box input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+.view-controls {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.view-btn {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--gray-100);
+    border: 1px solid var(--gray-300);
+    border-radius: var(--radius-md);
+    color: var(--gray-600);
+    cursor: pointer;
+}
+
+.view-btn:hover {
+    background: var(--gray-200);
+}
+
+.view-btn.active {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+.resources-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.resource-card {
+    background: var(--light-color);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: var(--transition-fast);
+}
+
+.resource-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary-light);
+}
+
+.resource-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    background: var(--gray-50);
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.resource-icon {
+    width: 40px;
+    height: 40px;
+    background: var(--primary-color);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.25rem;
+}
+
+.resource-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.action-btn {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    border: 1px solid var(--gray-300);
+    border-radius: var(--radius-md);
+    color: var(--gray-600);
+    cursor: pointer;
+}
+
+.action-btn:hover {
+    background: var(--gray-50);
+    color: var(--primary-color);
+}
+
+.resource-body {
+    padding: 1rem;
+}
+
+.resource-name {
+    font-size: 1rem;
+    margin-bottom: 0.25rem;
+    color: var(--gray-900);
+}
+
+.resource-id {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+    margin-bottom: 1rem;
+    font-family: monospace;
+}
+
+.resource-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.resource-type {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    background: var(--gray-100);
+    color: var(--gray-700);
+    border-radius: var(--radius-sm);
+}
+
+.resource-status {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-sm);
+    font-weight: 500;
+}
+
+.resource-status.running {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--success-color);
+}
+
+.resource-status.stopped {
+    background: rgba(245, 158, 11, 0.1);
+    color: var(--warning-color);
+}
+
+.resource-status.error {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--danger-color);
+}
+
+.resource-provider {
+    margin-bottom: 1rem;
+}
+
+.provider-badge {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-sm);
+    font-weight: 500;
+}
+
+.provider-badge.aws {
+    background: rgba(255, 153, 0, 0.1);
+    color: #FF9900;
+}
+
+.provider-badge.private {
+    background: rgba(59, 130, 246, 0.1);
+    color: var(--private-color);
+}
+
+.resource-details {
+    border-top: 1px solid var(--gray-200);
+    padding-top: 1rem;
+}
+
+.detail {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.detail-label {
+    color: var(--gray-600);
+}
+
+.detail-value {
+    color: var(--gray-900);
+    font-weight: 500;
+}
+
+/* Table View */
+.resources-table {
+    overflow-x: auto;
+}
+
+.resources-table table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.resources-table th {
+    text-align: left;
+    padding: 0.75rem 1rem;
+    background: var(--gray-50);
+    color: var(--gray-700);
+    font-weight: 500;
+    font-size: 0.875rem;
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.resources-table td {
+    padding: 1rem;
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.resource-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.resource-icon-small {
+    width: 32px;
+    height: 32px;
+    background: var(--primary-color);
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 0.875rem;
+}
+
+.resource-id-small {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+    margin-top: 0.25rem;
+    font-family: monospace;
+}
+
+.resource-type-badge {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    background: var(--gray-100);
+    color: var(--gray-700);
+    border-radius: var(--radius-sm);
+}
+
+.table-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+/* Pagination */
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.page-btn {
+    padding: 0.5rem 1rem;
+    background: var(--gray-100);
+    border: 1px solid var(--gray-300);
+    border-radius: var(--radius-md);
+    color: var(--gray-700);
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.page-btn:hover {
+    background: var(--gray-200);
+}
+
+.page-info {
+    color: var(--gray-600);
+    font-size: 0.875rem;
+}
+
+/* No Resources */
+.no-resources {
+    color: var(--gray-500);
+}
+
+.no-resources-icon {
+    color: var(--gray-400);
+}
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-content {
+    background: white;
+    border-radius: var(--radius-lg);
+    width: 90%;
+    max-width: 800px;
+    max-height: 90vh;
+    overflow: hidden;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: var(--gray-600);
+    cursor: pointer;
+}
+
+.modal-close:hover {
+    color: var(--gray-900);
+}
+
+.modal-body {
+    padding: 1.5rem;
+    max-height: calc(90vh - 80px);
+    overflow-y: auto;
+}
+
+/* Resource Detail View */
+.resource-detail-view {
+    display: grid;
+    gap: 2rem;
+}
+
+.detail-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.detail-icon {
+    width: 60px;
+    height: 60px;
+    background: var(--primary-color);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+}
+
+.detail-title h4 {
+    font-size: 1.25rem;
+    margin-bottom: 0.25rem;
+}
+
+.detail-title p {
+    color: var(--gray-600);
+    font-size: 0.875rem;
+    font-family: monospace;
+}
+
+.detail-sections {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.detail-section h5 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    color: var(--gray-700);
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.vuln-alert { color: red; font-weight: bold; margin-right: 5px; }
+.vuln-ok { color: green; margin-right: 5px; }
+.vuln-none { color: gray; font-style: italic; }
+.vuln-alert-high { color: red; font-weight: bold; display: block; margin-bottom: 3px; }
+.vuln-alert-medium { color: orange; font-weight: bold; display: block; margin-bottom: 3px; }
+.vuln-alert-low { color: green; display: block; margin-bottom: 3px; }
+
+
+.metadata-view {
+    background: var(--gray-50);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    padding: 1rem;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.metadata-view pre {
+    font-family: monospace;
+    font-size: 0.75rem;
+    margin: 0;
+    white-space: pre-wrap;
+}
+
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+}
+
+.metric-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--gray-50);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-md);
+}
+
+.metric-icon {
+    width: 40px;
+    height: 40px;
+    background: var(--primary-color);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1rem;
+}
+
+.metric-info h6 {
+    font-size: 0.875rem;
+    margin-bottom: 0.25rem;
+}
+
+.metric-value {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+.detail-actions {
+    display: flex;
+    gap: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--gray-200);
+}
+</style>
+{% endblock %}

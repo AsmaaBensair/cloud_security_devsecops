@@ -1,0 +1,1725 @@
+<!-- templates/auth/register.html -->
+{% extends "base.html" %}
+
+{% block title %}Register - AutoGuardian SOC{% endblock %}
+
+{% block content %}
+<div class="register-container">
+    <!-- Registration Header -->
+    <div class="register-header">
+        <div class="register-header-content">
+            <div class="register-logo">
+                <div class="logo-image">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+            </div>
+            <div class="register-info">
+                <h1>Create Your AutoGuardian SOC Account</h1>
+                <p class="register-subtitle">
+                    Join our security operations platform and start protecting your cloud infrastructure
+                </p>
+                <div class="register-features">
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>30-day free trial</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>No credit card required</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Enterprise-grade security</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Form Errors -->
+    {% if form and form.errors %}
+        <div class="alert alert-danger">
+            <strong>Please fix the following errors:</strong>
+            <ul>
+                {% for field, errors in form.errors.items() %}
+                    {% for error in errors %}
+                        <li>{{ form[field].label.text if form[field].label else field }}: {{ error }}</li>
+                    {% endfor %}
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    <div class="register-content">
+        <!-- Left Column: Registration Form -->
+        <div class="register-left">
+            <form method="POST" action="{{ url_for('auth.register') }}" id="registerForm" class="register-form">
+                {{ form.hidden_tag() }}
+                
+                <!-- Personal Information Section -->
+                <div class="info-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-user-circle"></i> Personal Information</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="name">
+                                    <i class="fas fa-user"></i> Full Name *
+                                </label>
+                                {{ form.name(class="form-control", placeholder="Enter your full name", id="name") }}
+                                {% if form.name.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.name.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="form-hint">As it appears officially</div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="email">
+                                    <i class="fas fa-envelope"></i> Email Address *
+                                </label>
+                                {{ form.email(class="form-control", placeholder="you@company.com", id="email", type="email") }}
+                                {% if form.email.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.email.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="form-hint">We'll send verification email</div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="company">
+                                    <i class="fas fa-building"></i> Company Name
+                                </label>
+                                {{ form.company(class="form-control", placeholder="Your company/organization", id="company") }}
+                                {% if form.company.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.company.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="form-hint">Optional - for enterprise features</div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="phone">
+                                    <i class="fas fa-phone"></i> Phone Number
+                                </label>
+                                {{ form.phone(class="form-control", placeholder="+1 (555) 123-4567", id="phone") }}
+                                {% if form.phone.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.phone.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="form-hint">For account recovery (optional)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Account Security Section -->
+                <div class="info-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-lock"></i> Account Security</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="password">
+                                    <i class="fas fa-key"></i> Password *
+                                </label>
+                                <div class="password-field">
+                                    {{ form.password(class="form-control", id="password", placeholder="Create a strong password") }}
+                                    <button type="button" class="btn-show-password" onclick="togglePassword('password')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                                {% if form.password.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.password.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="password-strength">
+                                    <div class="strength-bar">
+                                        <div class="strength-fill" id="strengthFill"></div>
+                                    </div>
+                                    <span class="strength-text" id="strengthText">Password strength: None</span>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="confirm_password">
+                                    <i class="fas fa-key"></i> Confirm Password *
+                                </label>
+                                <div class="password-field">
+                                    {{ form.confirm_password(class="form-control", id="confirm_password", placeholder="Re-enter your password") }}
+                                    <button type="button" class="btn-show-password" onclick="togglePassword('confirm_password')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                                {% if form.confirm_password.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.confirm_password.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="form-hint">Must match the password above</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cloud Provider Selection Section -->
+                <div class="info-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-cloud"></i> Cloud Provider *</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-server"></i> Which cloud provider do you use?
+                            </label>
+                            <div class="provider-options">
+                                <!-- AWS Option -->
+                                <label class="provider-option">
+                                    <input type="radio" name="cloud_provider" value="aws" required 
+                                           {% if form.cloud_provider.data == 'aws' %}checked{% endif %}>
+                                    <div class="option-content">
+                                        <div class="option-icon aws">
+                                            <i class="fab fa-aws"></i>
+                                        </div>
+                                        <div class="option-text">
+                                            <h4>Amazon Web Services (AWS)</h4>
+                                            <p>The world's most comprehensive cloud platform</p>
+                                            <div class="option-details">
+                                                <small>
+                                                    <i class="fas fa-check"></i> EC2, S3, RDS, Lambda<br>
+                                                    <i class="fas fa-check"></i> IAM, VPC, CloudTrail<br>
+                                                    <i class="fas fa-check"></i> 200+ fully featured services
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </label>
+                                
+                                <!-- Azure Option -->
+                                <label class="provider-option">
+                                    <input type="radio" name="cloud_provider" value="azure" required
+                                           {% if form.cloud_provider.data == 'azure' %}checked{% endif %}>
+                                    <div class="option-content">
+                                        <div class="option-icon azure">
+                                            <i class="fab fa-microsoft"></i>
+                                        </div>
+                                        <div class="option-text">
+                                            <h4>Microsoft Azure</h4>
+                                            <p>Enterprise-grade cloud computing service</p>
+                                            <div class="option-details">
+                                                <small>
+                                                    <i class="fas fa-check"></i> Virtual Machines, App Services<br>
+                                                    <i class="fas fa-check"></i> SQL Database, Blob Storage<br>
+                                                    <i class="fas fa-check"></i> AI and Machine Learning
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </label>
+                                
+                                <!-- Google Cloud Option -->
+                                <label class="provider-option">
+                                    <input type="radio" name="cloud_provider" value="gcp" required
+                                           {% if form.cloud_provider.data == 'gcp' %}checked{% endif %}>
+                                    <div class="option-content">
+                                        <div class="option-icon gcp">
+                                            <i class="fab fa-google"></i>
+                                        </div>
+                                        <div class="option-text">
+                                            <h4>Google Cloud Platform (GCP)</h4>
+                                            <p>Google's suite of cloud computing services</p>
+                                            <div class="option-details">
+                                                <small>
+                                                    <i class="fas fa-check"></i> Compute Engine, Cloud Storage<br>
+                                                    <i class="fas fa-check"></i> BigQuery, Kubernetes Engine<br>
+                                                    <i class="fas fa-check"></i> Data analytics and AI
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                            {% if form.cloud_provider.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.cloud_provider.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-hint">
+                                <i class="fas fa-info-circle"></i> 
+                                This determines your setup flow. You'll configure your specific cloud account after registration.
+                            </div>
+                        </div>
+
+                        <!-- Setup Information Based on Selection -->
+                        <div id="setupInformation" style="display: none; margin-top: 20px;">
+                            <div class="setup-guide">
+                                <h4><i class="fas fa-info-circle"></i> What to expect next:</h4>
+                                <div id="awsSetupInfo" style="display: none;">
+                                    <p><strong>AWS Setup:</strong></p>
+                                    <ul>
+                                        <li>After registration, you'll configure your AWS account</li>
+                                        <li>Provide AWS Access Key and Secret Key</li>
+                                        <li>Select your default region</li>
+                                        <li>We'll start monitoring your AWS resources</li>
+                                    </ul>
+                                </div>
+                                <div id="azureSetupInfo" style="display: none;">
+                                    <p><strong>Azure Setup:</strong></p>
+                                    <ul>
+                                        <li>After registration, you'll configure your Azure account</li>
+                                        <li>Provide Subscription ID, Tenant ID, and Client credentials</li>
+                                        <li>We'll connect to your Azure resources</li>
+                                        <li>Start monitoring your Azure infrastructure</li>
+                                    </ul>
+                                </div>
+                                <div id="gcpSetupInfo" style="display: none;">
+                                    <p><strong>GCP Setup:</strong></p>
+                                    <ul>
+                                        <li>After registration, you'll configure your GCP account</li>
+                                        <li>Provide Project ID and Service Account JSON</li>
+                                        <li>We'll establish secure connection</li>
+                                        <li>Begin monitoring your GCP resources</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Terms and Conditions Section -->
+                <div class="info-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-file-contract"></i> Terms & Conditions</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="terms-container">
+                            <div class="terms-content">
+                                <h4>AutoGuardian SOC Terms of Service</h4>
+                                <p>By creating an account, you agree to our Terms of Service and Privacy Policy.</p>
+                                <ul>
+                                    <li>You must be at least 18 years old to use this service</li>
+                                    <li>You are responsible for maintaining the security of your account</li>
+                                    <li>We use industry-standard security measures to protect your data</li>
+                                    <li>You can cancel your subscription at any time</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="terms-checkbox">
+                                <label class="checkbox-label">
+                                    {{ form.accept_tos(class="terms-checkbox-input") }}
+                                    <span>I have read and agree to the <a href="#" onclick="openModal('termsModal'); return false;">Terms of Service</a> and <a href="#" onclick="openModal('privacyModal'); return false;">Privacy Policy</a></span>
+                                </label>
+                                {% if form.accept_tos.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.accept_tos.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary btn-register" id="registerButton">
+                        <i class="fas fa-user-plus"></i> Create Account
+                    </button>
+                    
+                    <div class="auth-divider">
+                        <span>Already have an account?</span>
+                    </div>
+                    
+                    <a href="{{ url_for('auth.login') }}" class="btn-secondary">
+                        <i class="fas fa-sign-in-alt"></i> Sign In Instead
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Right Column: Information and Steps -->
+        <div class="register-right">
+            <!-- Registration Steps -->
+            <div class="steps-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-list-ol"></i> Registration Steps</h3>
+                </div>
+                <div class="card-body">
+                    <div class="steps-list">
+                        <div class="step-item active">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <h4>Create Account</h4>
+                                <p>Enter your personal information</p>
+                            </div>
+                        </div>
+                        
+                        <div class="step-item">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <h4>Choose Provider</h4>
+                                <p>Select your cloud provider</p>
+                            </div>
+                        </div>
+                        
+                        <div class="step-item">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <h4>Configure Cloud</h4>
+                                <p>Setup your cloud account after login</p>
+                            </div>
+                        </div>
+                        
+                        <div class="step-item">
+                            <div class="step-number">4</div>
+                            <div class="step-content">
+                                <h4>Start Monitoring</h4>
+                                <p>Begin securing your infrastructure</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cloud Provider Information -->
+            <div class="provider-info-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-info-circle"></i> About Cloud Providers</h3>
+                </div>
+                <div class="card-body">
+                    <div class="provider-info-content">
+                        <div class="provider-type-info">
+                            <h4><i class="fab fa-aws" style="color: #FF9900;"></i> AWS</h4>
+                            <p>Amazon Web Services - Comprehensive cloud platform with 200+ services.</p>
+                            <div class="provider-badge">Market Leader</div>
+                        </div>
+                        
+                        <div class="provider-type-info">
+                            <h4><i class="fab fa-microsoft" style="color: #0078D4;"></i> Azure</h4>
+                            <p>Microsoft Azure - Enterprise-grade cloud with strong hybrid capabilities.</p>
+                            <div class="provider-badge">Best for Enterprises</div>
+                        </div>
+                        
+                        <div class="provider-type-info">
+                            <h4><i class="fab fa-google" style="color: #4285F4;"></i> GCP</h4>
+                            <p>Google Cloud Platform - Innovative solutions with AI and analytics focus.</p>
+                            <div class="provider-badge">Best for Data & AI</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Badge -->
+            <div class="security-badge-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-shield-check"></i> Security First</h3>
+                </div>
+                <div class="card-body">
+                    <div class="security-features">
+                        <div class="security-feature">
+                            <i class="fas fa-lock" style="color: #d40237;"></i>
+                            <span>End-to-end encryption</span>
+                        </div>
+                        <div class="security-feature">
+                            <i class="fas fa-user-shield" style="color: #d40237;"></i>
+                            <span>Zero-knowledge architecture</span>
+                        </div>
+                        <div class="security-feature">
+                            <i class="fas fa-eye-slash" style="color: #d40237;"></i>
+                            <span>Your credentials are encrypted</span>
+                        </div>
+                        <div class="security-feature">
+                            <i class="fas fa-certificate" style="color: #d40237;"></i>
+                            <span>SOC 2 Type II certified</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Next Steps Card -->
+            <div class="next-steps-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-arrow-right"></i> What's Next?</h3>
+                </div>
+                <div class="card-body">
+                    <div class="next-steps-content">
+                        <div class="next-step">
+                            <i class="fas fa-check-circle"></i>
+                            <div class="next-step-text">
+                                <h4>Complete Registration</h4>
+                                <p>Fill in your details above</p>
+                            </div>
+                        </div>
+                        <div class="next-step">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <div class="next-step-text">
+                                <h4>Cloud Setup</h4>
+                                <p>Configure your cloud account after login</p>
+                            </div>
+                        </div>
+                        <div class="next-step">
+                            <i class="fas fa-shield-alt"></i>
+                            <div class="next-step-text">
+                                <h4>Start Monitoring</h4>
+                                <p>Begin securing your cloud environment</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Terms Modal -->
+<div class="modal" id="termsModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-file-contract"></i> Terms of Service</h3>
+            <button class="modal-close" onclick="closeModal('termsModal')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="terms-modal-content">
+                <h4>AutoGuardian SOC Terms of Service</h4>
+                <p>Last updated: {{ current_date.strftime('%B %d, %Y') if current_date else 'January 1, 2024' }}</p>
+                
+                <h5>1. Acceptance of Terms</h5>
+                <p>By accessing or using AutoGuardian SOC, you agree to be bound by these Terms of Service.</p>
+                
+                <h5>2. Description of Service</h5>
+                <p>AutoGuardian SOC provides cloud security monitoring and management services.</p>
+                
+                <h5>3. Registration and Account Security</h5>
+                <p>You must provide accurate information and maintain the security of your account.</p>
+                
+                <h5>4. Privacy Policy</h5>
+                <p>Your use of AutoGuardian SOC is subject to our Privacy Policy.</p>
+                
+                <h5>5. Modifications to Service</h5>
+                <p>We reserve the right to modify or discontinue the service at any time.</p>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-primary" onclick="closeModal('termsModal')">I Understand</button>
+        </div>
+    </div>
+</div>
+
+<!-- Privacy Modal -->
+<div class="modal" id="privacyModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-user-shield"></i> Privacy Policy</h3>
+            <button class="modal-close" onclick="closeModal('privacyModal')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="privacy-modal-content">
+                <h4>AutoGuardian SOC Privacy Policy</h4>
+                <p>Last updated: {{ current_date.strftime('%B %d, %Y') if current_date else 'January 1, 2024' }}</p>
+                
+                <h5>1. Information We Collect</h5>
+                <p>We collect information you provide directly, usage data, and information from third parties.</p>
+                
+                <h5>2. How We Use Information</h5>
+                <p>We use information to provide, maintain, and improve our services.</p>
+                
+                <h5>3. Information Sharing</h5>
+                <p>We do not sell your personal information to third parties.</p>
+                
+                <h5>4. Security</h5>
+                <p>We implement security measures to protect your information.</p>
+                
+                <h5>5. Your Rights</h5>
+                <p>You have rights regarding your personal information under applicable laws.</p>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-primary" onclick="closeModal('privacyModal')">I Understand</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Password strength checker
+    function checkPasswordStrength(password) {
+        let strength = 0;
+        const strengthFill = document.getElementById('strengthFill');
+        const strengthText = document.getElementById('strengthText');
+        
+        if (!strengthFill || !strengthText) return;
+        
+        // Length check
+        if (password.length >= 8) strength++;
+        if (password.length >= 12) strength++;
+        
+        // Character type checks
+        if (/[a-z]/.test(password)) strength++;
+        if (/[A-Z]/.test(password)) strength++;
+        if (/[0-9]/.test(password)) strength++;
+        if (/[^A-Za-z0-9]/.test(password)) strength++;
+        
+        // Update strength bar
+        let percentage = (strength / 6) * 100;
+        strengthFill.style.width = percentage + '%';
+        
+        // Update color and text
+        if (strength <= 2) {
+            strengthFill.style.background = '#ef4444';
+            strengthText.textContent = 'Password strength: Weak';
+            strengthText.style.color = '#ef4444';
+        } else if (strength <= 4) {
+            strengthFill.style.background = '#f59e0b';
+            strengthText.textContent = 'Password strength: Fair';
+            strengthText.style.color = '#f59e0b';
+        } else {
+            strengthFill.style.background = '#10b981';
+            strengthText.textContent = 'Password strength: Strong';
+            strengthText.style.color = '#10b981';
+        }
+    }
+    
+    // Toggle password visibility
+    function togglePassword(fieldId) {
+        const field = document.getElementById(fieldId);
+        if (!field) return;
+        
+        const button = field.nextElementSibling;
+        const icon = button ? button.querySelector('i') : null;
+        
+        if (field.type === 'password') {
+            field.type = 'text';
+            if (icon) icon.className = 'fas fa-eye-slash';
+        } else {
+            field.type = 'password';
+            if (icon) icon.className = 'fas fa-eye';
+        }
+    }
+    
+    // Cloud provider selection handler
+    function handleProviderSelection() {
+        const setupInfo = document.getElementById('setupInformation');
+        const awsInfo = document.getElementById('awsSetupInfo');
+        const azureInfo = document.getElementById('azureSetupInfo');
+        const gcpInfo = document.getElementById('gcpSetupInfo');
+        
+        if (!setupInfo) return;
+        
+        const selectedProvider = document.querySelector('input[name="cloud_provider"]:checked');
+        
+        if (selectedProvider) {
+            setupInfo.style.display = 'block';
+            
+            // Hide all info sections first
+            if (awsInfo) awsInfo.style.display = 'none';
+            if (azureInfo) azureInfo.style.display = 'none';
+            if (gcpInfo) gcpInfo.style.display = 'none';
+            
+            // Show selected info
+            switch(selectedProvider.value) {
+                case 'aws':
+                    if (awsInfo) awsInfo.style.display = 'block';
+                    break;
+                case 'azure':
+                    if (azureInfo) azureInfo.style.display = 'block';
+                    break;
+                case 'gcp':
+                    if (gcpInfo) gcpInfo.style.display = 'block';
+                    break;
+            }
+        } else {
+            setupInfo.style.display = 'none';
+        }
+    }
+    
+    // Modal functions
+    function openModal(modalId) {
+        event.preventDefault();
+        const modal = document.getElementById(modalId);
+        if (modal) {
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+    }
+    
+    function closeModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (modal) {
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+    }
+    
+    // Form submission validation
+    document.addEventListener('DOMContentLoaded', function() {
+        const registerForm = document.getElementById('registerForm');
+        if (registerForm) {
+            registerForm.addEventListener('submit', function(e) {
+                const password = document.getElementById('password');
+                const confirmPassword = document.getElementById('confirm_password');
+                const cloudProvider = document.querySelector('input[name="cloud_provider"]:checked');
+                const acceptTos = document.querySelector('input[name="accept_tos"]');
+                
+                // Check if passwords match
+                if (password && confirmPassword && password.value !== confirmPassword.value) {
+                    e.preventDefault();
+                    alert('Passwords do not match!');
+                    return false;
+                }
+                
+                // Check if cloud provider is selected
+                if (!cloudProvider) {
+                    e.preventDefault();
+                    alert('Please select a cloud provider (AWS, Azure, or GCP)');
+                    return false;
+                }
+                
+                // Check password strength
+                if (password && password.value.length < 8) {
+                    e.preventDefault();
+                    alert('Password must be at least 8 characters long');
+                    return false;
+                }
+                
+                // Check terms acceptance
+                if (acceptTos && !acceptTos.checked) {
+                    e.preventDefault();
+                    alert('You must accept the Terms of Service and Privacy Policy');
+                    return false;
+                }
+                
+                // Add loading state to submit button
+                const submitBtn = document.getElementById('registerButton');
+                if (submitBtn) {
+                    const originalText = submitBtn.innerHTML;
+                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating Account...';
+                    submitBtn.disabled = true;
+                }
+                
+                return true;
+            });
+        }
+        
+        // Set up cloud provider listeners
+        const providerRadios = document.querySelectorAll('input[name="cloud_provider"]');
+        providerRadios.forEach(radio => {
+            radio.addEventListener('change', handleProviderSelection);
+        });
+        
+        // Check initial state
+        handleProviderSelection();
+        
+        // Password strength real-time check
+        const passwordField = document.getElementById('password');
+        if (passwordField) {
+            passwordField.addEventListener('input', function() {
+                checkPasswordStrength(this.value);
+            });
+        }
+        
+        // Close modals when clicking outside
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeModal(this.id);
+                }
+            });
+        });
+        
+        // Keyboard shortcut for modals (ESC to close)
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal.active').forEach(modal => {
+                    closeModal(modal.id);
+                });
+            }
+        });
+        
+        // Reset button state on page load
+        window.addEventListener('pageshow', function() {
+            const submitBtn = document.getElementById('registerButton');
+            if (submitBtn) {
+                submitBtn.innerHTML = '<i class="fas fa-user-plus"></i> Create Account';
+                submitBtn.disabled = false;
+            }
+        });
+    });
+</script>
+
+<style>
+    /* Register Container */
+    .register-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem 1.5rem;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* Register Header */
+    .register-header {
+        background: linear-gradient(135deg, rgba(17, 24, 39, 0.95), rgba(31, 41, 55, 0.95));
+        border-radius: 16px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        border: 1px solid rgba(220, 38, 38, 0.2);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .register-header-content {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+    }
+
+    .register-logo {
+        flex-shrink: 0;
+    }
+
+    .logo-image {
+        width: 100px;
+        height: 100px;
+        background: linear-gradient(135deg, #dc2626, #f87171);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        color: white;
+        box-shadow: 0 8px 25px rgba(220, 38, 38, 0.4);
+    }
+
+    .register-info {
+        flex: 1;
+    }
+
+    .register-info h1 {
+        font-size: 2.5rem;
+        color: white;
+        margin-bottom: 0.75rem;
+        font-weight: 700;
+        line-height: 1.2;
+        background: linear-gradient(135deg, #f87171 0%, #dc2626 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .register-subtitle {
+        color: #d1d5db;
+        font-size: 1.1rem;
+        margin-bottom: 1.5rem;
+        line-height: 1.6;
+    }
+
+    .register-features {
+        display: flex;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    .feature-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #10b981;
+        font-size: 0.95rem;
+    }
+
+    .feature-item i {
+        font-size: 0.9rem;
+    }
+
+    /* Register Content */
+    .register-content {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 2rem;
+    }
+
+    @media (max-width: 1200px) {
+        .register-content {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Cards */
+    .info-card, .steps-card, .provider-info-card, .security-badge-card, .next-steps-card {
+        background: rgba(17, 24, 39, 0.95);
+        border: 1px solid rgba(220, 38, 38, 0.2);
+        border-radius: 16px;
+        margin-bottom: 2rem;
+        overflow: hidden;
+    }
+
+    .card-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid rgba(220, 38, 38, 0.1);
+        background: rgba(17, 24, 39, 0.8);
+    }
+
+    .card-header h3 {
+        color: white;
+        font-size: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin: 0;
+        font-weight: 600;
+    }
+
+    .card-body {
+        padding: 1.5rem;
+    }
+
+    /* Form Styles */
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+        .form-row {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+    }
+
+    .form-group {
+        position: relative;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #d1d5db;
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+        font-weight: 500;
+    }
+
+    .form-group label i {
+        color: #dc2626;
+        width: 16px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.875rem 1rem;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 10px;
+        color: white;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        box-sizing: border-box;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #dc2626;
+        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+        background: rgba(0, 0, 0, 0.4);
+    }
+
+    .form-hint {
+        color: #9ca3af;
+        font-size: 0.85rem;
+        margin-top: 0.5rem;
+        line-height: 1.4;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .invalid-feedback {
+        color: #ef4444;
+        font-size: 0.85rem;
+        margin-top: 0.5rem;
+        display: block;
+    }
+
+    /* Password Field */
+    .password-field {
+        position: relative;
+    }
+
+    .btn-show-password {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: #94a3b8;
+        cursor: pointer;
+        padding: 4px;
+        transition: color 0.3s ease;
+        height: 24px;
+        width: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-show-password:hover {
+        color: white;
+    }
+
+    /* Password Strength */
+    .password-strength {
+        margin-top: 0.5rem;
+    }
+
+    .strength-bar {
+        height: 4px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 2px;
+        overflow: hidden;
+        margin-bottom: 0.25rem;
+    }
+
+    .strength-fill {
+        height: 100%;
+        width: 0;
+        transition: width 0.3s ease, background 0.3s ease;
+    }
+
+    .strength-text {
+        font-size: 0.75rem;
+        color: #9ca3af;
+    }
+
+    /* Provider Options */
+    .provider-options {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .provider-option {
+        cursor: pointer;
+        width: 100%;
+    }
+
+    .provider-option input[type="radio"] {
+        display: none;
+    }
+
+    .option-content {
+        background: rgba(0, 0, 0, 0.3);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        transition: all 0.3s ease;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .provider-option input[type="radio"]:checked + .option-content {
+        border-color: #dc2626;
+        background: rgba(220, 38, 38, 0.1);
+        box-shadow: 0 0 20px rgba(220, 38, 38, 0.2);
+    }
+
+    .provider-option:hover .option-content {
+        border-color: rgba(220, 38, 38, 0.5);
+        transform: translateY(-2px);
+    }
+
+    .option-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        flex-shrink: 0;
+    }
+
+    .option-icon.aws {
+        background: rgba(255, 153, 0, 0.1);
+        color: #FF9900;
+    }
+
+    .option-icon.azure {
+        background: rgba(0, 120, 212, 0.1);
+        color: #0078D4;
+    }
+
+    .option-icon.gcp {
+        background: rgba(66, 133, 244, 0.1);
+        color: #4285F4;
+    }
+
+    .option-text {
+        flex: 1;
+    }
+
+    .option-text h4 {
+        color: white;
+        margin-bottom: 0.5rem;
+        font-size: 1.25rem;
+        font-weight: 600;
+    }
+
+    .option-text p {
+        color: #9ca3af;
+        font-size: 0.95rem;
+        line-height: 1.5;
+        margin: 0 0 0.75rem 0;
+    }
+
+    .option-details {
+        margin-top: 0.75rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .option-details small {
+        color: #6b7280;
+        font-size: 0.85rem;
+        line-height: 1.6;
+        display: block;
+    }
+
+    .option-details i {
+        color: #10b981;
+        margin-right: 0.5rem;
+    }
+
+    /* Setup Guide */
+    .setup-guide {
+        background: rgba(59, 130, 246, 0.1);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        border-radius: 10px;
+        padding: 1.25rem;
+    }
+
+    .setup-guide h4 {
+        color: #3b82f6;
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1rem;
+        font-weight: 600;
+    }
+
+    .setup-guide p {
+        color: #d1d5db;
+        font-size: 0.95rem;
+        margin-bottom: 0.75rem;
+        font-weight: 600;
+    }
+
+    .setup-guide ul {
+        color: #9ca3af;
+        padding-left: 1.5rem;
+        margin: 0;
+        font-size: 0.9rem;
+    }
+
+    .setup-guide li {
+        margin-bottom: 0.5rem;
+        line-height: 1.5;
+    }
+
+    /* Terms and Conditions */
+    .terms-container {
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 10px;
+        padding: 1.25rem;
+    }
+
+    .terms-content h4 {
+        color: white;
+        margin-bottom: 0.75rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+    }
+
+    .terms-content p {
+        color: #9ca3af;
+        margin-bottom: 1rem;
+        line-height: 1.5;
+    }
+
+    .terms-content ul {
+        color: #9ca3af;
+        padding-left: 1.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .terms-content li {
+        margin-bottom: 0.5rem;
+    }
+
+    .terms-checkbox {
+        margin-top: 1rem;
+    }
+
+    .checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: #d1d5db;
+        cursor: pointer;
+        font-size: 0.95rem;
+    }
+
+    .checkbox-label input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        accent-color: #dc2626;
+        cursor: pointer;
+    }
+
+    .checkbox-label a {
+        color: #dc2626;
+        text-decoration: none;
+    }
+
+    .checkbox-label a:hover {
+        text-decoration: underline;
+    }
+
+    /* Registration Steps */
+    .steps-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .step-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 10px;
+        border-left: 4px solid transparent;
+        transition: all 0.3s ease;
+    }
+
+    .step-item.active {
+        background: rgba(220, 38, 38, 0.1);
+        border-left-color: #dc2626;
+    }
+
+    .step-number {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: #dc2626;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 0.9rem;
+        flex-shrink: 0;
+    }
+
+    .step-content h4 {
+        color: white;
+        margin-bottom: 0.25rem;
+        font-size: 1rem;
+        font-weight: 600;
+    }
+
+    .step-content p {
+        color: #9ca3af;
+        font-size: 0.85rem;
+        margin: 0;
+        line-height: 1.4;
+    }
+
+    /* Provider Info */
+    .provider-info-content {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+
+    .provider-type-info {
+        padding-bottom: 1.25rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .provider-type-info:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .provider-type-info h4 {
+        color: white;
+        margin-bottom: 0.5rem;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 600;
+    }
+
+    .provider-type-info p {
+        color: #9ca3af;
+        font-size: 0.9rem;
+        line-height: 1.5;
+        margin: 0 0 0.75rem 0;
+    }
+
+    .provider-badge {
+        display: inline-block;
+        background: rgba(220, 38, 38, 0.1);
+        color: #f87171;
+        padding: 0.25rem 0.75rem;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    /* Security Features */
+    .security-features {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+
+    @media (max-width: 768px) {
+        .security-features {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .security-feature {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+
+    .security-feature:hover {
+        background: rgba(220, 38, 38, 0.1);
+        transform: translateY(-2px);
+    }
+
+    .security-feature i {
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+
+    .security-feature span {
+        color: #d1d5db;
+        font-size: 0.85rem;
+        line-height: 1.4;
+    }
+
+    /* Next Steps */
+    .next-steps-content {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .next-step {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.75rem;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 8px;
+        border-left: 3px solid #dc2626;
+    }
+
+    .next-step i {
+        color: #10b981;
+        font-size: 1.25rem;
+        flex-shrink: 0;
+    }
+
+    .next-step-text h4 {
+        color: white;
+        margin-bottom: 0.25rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+    }
+
+    .next-step-text p {
+        color: #9ca3af;
+        font-size: 0.8rem;
+        margin: 0;
+        line-height: 1.4;
+    }
+
+    /* Form Actions */
+    .form-actions {
+        margin-top: 2rem;
+        text-align: center;
+    }
+
+    .btn-register {
+        padding: 1rem 2.5rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #dc2626, #f87171);
+        color: white;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 8px 25px rgba(220, 38, 38, 0.3);
+    }
+
+    .btn-register:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 35px rgba(220, 38, 38, 0.4);
+        background: linear-gradient(135deg, #b91c1c, #ef4444);
+    }
+
+    .btn-register:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .auth-divider {
+        display: flex;
+        align-items: center;
+        margin: 1.5rem 0;
+        color: #6b7280;
+        font-size: 0.95rem;
+    }
+
+    .auth-divider::before,
+    .auth-divider::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .auth-divider span {
+        padding: 0 1rem;
+    }
+
+    .btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.875rem 2rem;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+        color: #d1d5db;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-secondary:hover {
+        background: rgba(220, 38, 38, 0.1);
+        border-color: #dc2626;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    /* Modal */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(5px);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+    }
+
+    .modal.active {
+        display: flex;
+    }
+
+    .modal-content {
+        background: linear-gradient(135deg, rgba(17, 24, 39, 0.98), rgba(31, 41, 55, 0.98));
+        border: 1px solid rgba(220, 38, 38, 0.3);
+        border-radius: 16px;
+        width: 100%;
+        max-width: 600px;
+        max-height: 90vh;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-shrink: 0;
+    }
+
+    .modal-header h3 {
+        color: white;
+        font-size: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin: 0;
+        font-weight: 600;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        color: #9ca3af;
+        font-size: 1.25rem;
+        cursor: pointer;
+        padding: 0.25rem;
+        transition: color 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-close:hover {
+        color: white;
+    }
+
+    .modal-body {
+        padding: 1.5rem;
+        overflow-y: auto;
+        flex: 1;
+    }
+
+    .modal-footer {
+        padding: 1.5rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+        flex-shrink: 0;
+    }
+
+    .modal-footer .btn-primary {
+        padding: 0.75rem 2rem;
+        font-size: 1rem;
+        border: none;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #dc2626, #f87171);
+        color: white;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .modal-footer .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(220, 38, 38, 0.3);
+    }
+
+    /* Flash Messages */
+    .flash-messages {
+        margin-bottom: 2rem;
+    }
+
+    .alert {
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+        border: 1px solid transparent;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .alert-success {
+        background: rgba(34, 197, 94, 0.1);
+        border-color: rgba(34, 197, 94, 0.2);
+        color: #22c55e;
+    }
+
+    .alert-danger {
+        background: rgba(239, 68, 68, 0.1);
+        border-color: rgba(239, 68, 68, 0.2);
+        color: #ef4444;
+    }
+
+    .alert-info {
+        background: rgba(59, 130, 246, 0.1);
+        border-color: rgba(59, 130, 246, 0.2);
+        color: #3b82f6;
+    }
+
+    .close {
+        background: none;
+        border: none;
+        color: inherit;
+        font-size: 1.5rem;
+        cursor: pointer;
+        padding: 0;
+        margin-left: 1rem;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .register-header-content {
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .logo-image {
+            width: 80px;
+            height: 80px;
+            font-size: 2.5rem;
+            margin: 0 auto;
+        }
+        
+        .register-info h1 {
+            font-size: 2rem;
+        }
+        
+        .register-features {
+            justify-content: center;
+        }
+        
+        .card-header h3 {
+            font-size: 1.1rem;
+        }
+        
+        .btn-register {
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .btn-secondary {
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .option-content {
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .option-icon {
+            margin: 0 auto;
+        }
+        
+        .security-features {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .register-container {
+            padding: 1rem;
+        }
+        
+        .register-header {
+            padding: 1.5rem;
+        }
+        
+        .modal-content {
+            margin: 0.5rem;
+        }
+        
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+        
+        .option-details small {
+            font-size: 0.75rem;
+        }
+    }
+
+    /* Loading Animation */
+    .fa-spinner {
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    /* Placeholder Styling */
+    ::placeholder {
+        color: #64748b;
+        opacity: 1;
+    }
+
+    /* Focus States */
+    *:focus {
+        outline: none;
+    }
+
+    *:focus-visible {
+        outline: 2px solid #dc2626;
+        outline-offset: 2px;
+    }
+</style>
+{% endblock %}

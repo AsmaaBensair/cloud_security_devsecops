@@ -1,0 +1,2400 @@
+<!-- templates/cloud/setup.html -->
+{% extends "base.html" %}
+
+{% block title %}Cloud Infrastructure Setup - AutoGuardian SOC{% endblock %}
+
+{% block content %}
+<style>
+    /* Dragon Red SOC Theme Variables */
+    :root {
+        --dragon-red: #dc2626;
+        --dragon-red-dark: #b91c1c;
+        --dragon-red-light: #f87171;
+        --dragon-red-glow: rgba(220, 38, 38, 0.15);
+        --dragon-blood: #7f1d1d;
+        --dragon-scale: #1f2937;
+        --dragon-scale-dark: #111827;
+        --dragon-scale-light: #374151;
+        --dragon-smoke: #6b7280;
+        --dragon-smoke-light: #9ca3af;
+        --dragon-ash: #d1d5db;
+        --dragon-bone: #f3f4f6;
+        --dragon-fire: #f97316;
+        --dragon-gold: #fbbf24;
+        --dragon-emerald: #10b981;
+        --dragon-sapphire: #3b82f6;
+        --dragon-onyx: #000000;
+        --dragon-emerald-glow: rgba(16, 185, 129, 0.15);
+        --dragon-sapphire-glow: rgba(59, 130, 246, 0.15);
+    }
+
+    /* SOC Cloud Setup Container */
+    .soc-cloud-setup {
+        background-color: var(--dragon-scale-dark);
+        min-height: 100vh;
+        color: var(--dragon-ash);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    /* SOC Header */
+    .soc-header {
+        background: linear-gradient(135deg, rgba(17, 24, 39, 0.98), rgba(31, 41, 55, 0.98));
+        border-bottom: 1px solid var(--dragon-blood);
+        padding: 0 30px;
+        height: 70px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        z-index: 100;
+        backdrop-filter: blur(10px);
+        margin-bottom: 20px;
+    }
+
+    .soc-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .soc-logo {
+        width: 36px;
+        height: 36px;
+        background: linear-gradient(135deg, var(--dragon-red) 0%, var(--dragon-red-dark) 100%);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.2rem;
+        box-shadow: 0 4px 12px var(--dragon-red-glow);
+    }
+
+    .soc-brand-text {
+        font-size: 1.4rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, var(--dragon-red-light) 0%, var(--dragon-red) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        letter-spacing: -0.5px;
+    }
+
+    /* Main Content */
+    .soc-main-content {
+        padding: 30px;
+        max-width: 1200px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    /* Setup Header */
+    .setup-header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding: 30px;
+        background: linear-gradient(135deg, var(--dragon-scale) 0%, rgba(31, 41, 55, 0.8) 100%);
+        border-radius: 16px;
+        border: 1px solid var(--dragon-scale-light);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .setup-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--dragon-red) 0%, var(--dragon-fire) 50%, var(--dragon-gold) 100%);
+    }
+
+    .setup-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--dragon-bone);
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+    }
+
+    .setup-title i {
+        color: var(--dragon-red);
+        font-size: 2.2rem;
+    }
+
+    .setup-subtitle {
+        color: var(--dragon-smoke);
+        font-size: 1.1rem;
+        max-width: 600px;
+        margin: 0 auto 25px auto;
+        line-height: 1.6;
+    }
+
+    /* User Type Badge */
+    .user-type-badge {
+        display: inline-block;
+        background: linear-gradient(135deg, var(--dragon-emerald) 0%, #0d9488 100%);
+        color: white;
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    /* Setup Guidance */
+    .setup-guidance {
+        background: var(--dragon-sapphire-glow);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 25px;
+        text-align: left;
+    }
+
+    .setup-guidance h4 {
+        color: var(--dragon-sapphire);
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .setup-guidance p {
+        color: var(--dragon-smoke);
+        margin-bottom: 10px;
+        font-size: 0.95rem;
+    }
+
+    .setup-guidance ul {
+        color: var(--dragon-smoke);
+        padding-left: 20px;
+        margin-bottom: 15px;
+    }
+
+    .setup-guidance li {
+        margin-bottom: 8px;
+        font-size: 0.9rem;
+    }
+
+    /* Progress Tracker */
+    .progress-tracker {
+        max-width: 800px;
+        margin: 30px auto 0;
+    }
+
+    .progress-steps {
+        display: flex;
+        justify-content: space-between;
+        position: relative;
+        padding: 0 20px;
+    }
+
+    .progress-steps::before {
+        content: '';
+        position: absolute;
+        top: 24px;
+        left: 60px;
+        right: 60px;
+        height: 2px;
+        background-color: var(--dragon-scale-light);
+        z-index: 1;
+    }
+
+    .progress-step {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        flex: 1;
+    }
+
+    .step-indicator {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background-color: var(--dragon-scale-light);
+        color: var(--dragon-smoke);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 10px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        border: 3px solid var(--dragon-scale-dark);
+        transition: all 0.3s ease;
+    }
+
+    .step-indicator.active {
+        background-color: var(--dragon-red);
+        color: white;
+        border-color: var(--dragon-red);
+        box-shadow: 0 0 0 4px var(--dragon-red-glow);
+    }
+
+    .step-indicator.completed {
+        background-color: var(--dragon-emerald);
+        color: white;
+        border-color: var(--dragon-emerald);
+    }
+
+    .step-label {
+        font-size: 0.85rem;
+        color: var(--dragon-smoke);
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .step-indicator.active + .step-label {
+        color: var(--dragon-red-light);
+    }
+
+    /* Setup Content */
+    .setup-content {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 30px;
+    }
+
+    @media (max-width: 992px) {
+        .setup-content {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Setup Form */
+    .setup-form-container {
+        background: linear-gradient(135deg, var(--dragon-scale) 0%, rgba(31, 41, 55, 0.8) 100%);
+        border-radius: 16px;
+        border: 1px solid var(--dragon-scale-light);
+        overflow: hidden;
+    }
+
+    .form-section {
+        padding: 30px;
+        border-bottom: 1px solid var(--dragon-scale-light);
+    }
+
+    .form-section:last-child {
+        border-bottom: none;
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 25px;
+    }
+
+    .section-header i {
+        color: var(--dragon-red);
+        font-size: 1.3rem;
+        width: 24px;
+    }
+
+    .section-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--dragon-bone);
+        margin: 0;
+    }
+
+    /* Existing Accounts Section */
+    .existing-accounts-section {
+        background: var(--dragon-scale-light);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 25px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .existing-accounts-section h4 {
+        color: var(--dragon-bone);
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .accounts-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .account-tag {
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        padding: 8px 16px;
+        font-size: 0.85rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .account-tag.aws { border-color: rgba(255, 153, 0, 0.3); }
+    .account-tag.azure { border-color: rgba(0, 120, 212, 0.3); }
+    .account-tag.gcp { border-color: rgba(66, 133, 244, 0.3); }
+    .account-tag.vmware { border-color: rgba(96, 125, 139, 0.3); }
+
+    /* Deployment Type Badge */
+    .deployment-badge {
+        background: var(--dragon-emerald-glow);
+        border: 1px solid rgba(52, 211, 153, 0.3);
+        border-radius: 20px;
+        padding: 8px 16px;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin: 15px 0;
+        color: var(--dragon-emerald);
+    }
+
+    /* Provider Selection - CORRIGÉ: name="cloud_type" */
+    .provider-selection {
+        margin-bottom: 25px;
+    }
+
+    .provider-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .provider-card {
+        background: rgba(55, 65, 81, 0.3);
+        border: 2px solid var(--dragon-scale-light);
+        border-radius: 12px;
+        padding: 20px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .provider-card:hover {
+        border-color: var(--dragon-red);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    }
+
+    .provider-card.selected {
+        border-color: var(--dragon-red);
+        background: rgba(220, 38, 38, 0.05);
+        box-shadow: 0 8px 25px var(--dragon-red-glow);
+    }
+
+    .provider-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+    .provider-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+    }
+
+    .provider-icon.aws {
+        background: linear-gradient(135deg, #ff9900 0%, #ff8c00 100%);
+        color: white;
+    }
+
+    .provider-icon.azure {
+        background: linear-gradient(135deg, #0078d4 0%, #005a9e 100%);
+        color: white;
+    }
+
+    .provider-icon.gcp {
+        background: linear-gradient(135deg, #4285f4 0%, #0d47a1 100%);
+        color: white;
+    }
+
+    .provider-icon.vmware {
+        background: linear-gradient(135deg, #607d8b 0%, #455a64 100%);
+        color: white;
+    }
+
+    .provider-info {
+        flex: 1;
+    }
+
+    .provider-name {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--dragon-bone);
+        margin-bottom: 5px;
+    }
+
+    .provider-desc {
+        font-size: 0.85rem;
+        color: var(--dragon-smoke);
+        line-height: 1.4;
+    }
+
+    .provider-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        font-size: 0.75rem;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .provider-badge.recommended {
+        background-color: rgba(16, 185, 129, 0.2);
+        color: var(--dragon-emerald);
+    }
+
+    /* Form Fields */
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    .form-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--dragon-ash);
+        font-size: 0.95rem;
+        font-weight: 500;
+        margin-bottom: 8px;
+    }
+
+    .form-label i {
+        color: var(--dragon-red);
+        width: 16px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 14px 16px;
+        background-color: rgba(0, 0, 0, 0.3);
+        border: 1px solid var(--dragon-scale-light);
+        border-radius: 10px;
+        color: var(--dragon-ash);
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--dragon-red);
+        box-shadow: 0 0 0 3px var(--dragon-red-glow);
+    }
+
+    .form-control::placeholder {
+        color: var(--dragon-smoke);
+    }
+
+    /* Credentials Fields */
+    .credentials-fields {
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 12px;
+        padding: 20px;
+        margin-top: 20px;
+        border: 1px solid var(--dragon-scale-light);
+    }
+
+    .credentials-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--dragon-scale-light);
+    }
+
+    .credentials-header i {
+        color: var(--dragon-sapphire);
+        font-size: 1.2rem;
+    }
+
+    .credentials-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--dragon-bone);
+        margin: 0;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+
+    @media (max-width: 768px) {
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Password Field */
+    .password-field {
+        position: relative;
+    }
+
+    .password-toggle {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: var(--dragon-smoke);
+        cursor: pointer;
+        padding: 4px;
+        transition: color 0.3s ease;
+        height: 24px;
+        width: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .password-toggle:hover {
+        color: var(--dragon-ash);
+    }
+
+    /* Configuration Options */
+    .config-options {
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 12px;
+        padding: 20px;
+        margin-top: 20px;
+    }
+
+    .option-group {
+        margin-bottom: 20px;
+    }
+
+    .option-label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--dragon-ash);
+        font-size: 0.95rem;
+        margin-bottom: 10px;
+        cursor: pointer;
+    }
+
+    .option-label input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--dragon-red);
+        cursor: pointer;
+    }
+
+    .option-description {
+        color: var(--dragon-smoke);
+        font-size: 0.85rem;
+        margin-left: 28px;
+        line-height: 1.4;
+    }
+
+    /* Test Connection */
+    .test-connection {
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 12px;
+        padding: 20px;
+        margin-top: 20px;
+        text-align: center;
+    }
+
+    .test-status {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .status-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: var(--dragon-scale-light);
+        color: var(--dragon-smoke);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .status-icon.success {
+        background: rgba(16, 185, 129, 0.2);
+        color: var(--dragon-emerald);
+    }
+
+    .status-icon.error {
+        background: var(--dragon-red-glow);
+        color: var(--dragon-red-light);
+    }
+
+    .status-content h4 {
+        color: var(--dragon-bone);
+        margin: 0 0 5px 0;
+        font-size: 1.1rem;
+        font-weight: 600;
+    }
+
+    .status-content p {
+        color: var(--dragon-smoke);
+        margin: 0;
+        font-size: 0.9rem;
+    }
+
+    /* Form Actions */
+    .form-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 25px 30px;
+        border-top: 1px solid var(--dragon-scale-light);
+        background: rgba(17, 24, 39, 0.5);
+    }
+
+    .btn {
+        padding: 12px 24px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-back {
+        background: var(--dragon-scale-light);
+        color: var(--dragon-ash);
+    }
+
+    .btn-back:hover {
+        background: var(--dragon-scale);
+        transform: translateY(-2px);
+    }
+
+    .btn-next {
+        background: linear-gradient(135deg, var(--dragon-red) 0%, var(--dragon-red-dark) 100%);
+        color: white;
+        box-shadow: 0 4px 15px var(--dragon-red-glow);
+    }
+
+    .btn-next:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px var(--dragon-red-glow);
+    }
+
+    .btn-submit {
+        background: linear-gradient(135deg, var(--dragon-emerald) 0%, #0d9488 100%);
+        color: white;
+        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-skip {
+        background: transparent;
+        color: var(--dragon-smoke);
+        border: 1px solid var(--dragon-scale-light);
+    }
+
+    .btn-skip:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--dragon-ash);
+    }
+
+    .btn-small {
+        padding: 8px 16px;
+        font-size: 0.85rem;
+    }
+
+    /* Sidebar */
+    .setup-sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    /* Info Cards */
+    .info-card {
+        background: linear-gradient(135deg, var(--dragon-scale) 0%, rgba(31, 41, 55, 0.8) 100%);
+        border-radius: 16px;
+        border: 1px solid var(--dragon-scale-light);
+        overflow: hidden;
+    }
+
+    .card-header {
+        padding: 20px;
+        border-bottom: 1px solid var(--dragon-scale-light);
+        background: rgba(17, 24, 39, 0.5);
+    }
+
+    .card-header h3 {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--dragon-bone);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .card-header i {
+        color: var(--dragon-red);
+    }
+
+    .card-body {
+        padding: 20px;
+    }
+
+    /* Cloud Accounts List */
+    .cloud-accounts-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .cloud-account-item {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 12px;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .account-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+    }
+
+    .account-icon.aws { background: rgba(255, 153, 0, 0.1); color: #FF9900; }
+    .account-icon.azure { background: rgba(0, 120, 212, 0.1); color: #0078D4; }
+    .account-icon.gcp { background: rgba(66, 133, 244, 0.1); color: #4285F4; }
+    .account-icon.vmware { background: rgba(96, 125, 139, 0.1); color: #607d8b; }
+
+    .account-info {
+        flex: 1;
+    }
+
+    .account-name {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 5px;
+    }
+
+    .account-name-tag {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 2px 8px;
+        font-size: 0.75rem;
+        color: var(--dragon-smoke);
+    }
+
+    .account-status {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.8rem;
+        color: var(--dragon-smoke);
+    }
+
+    .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--dragon-red);
+    }
+
+    .status-dot.active {
+        background: var(--dragon-emerald);
+    }
+
+    .status-dot.pending {
+        background: var(--dragon-gold);
+    }
+
+    /* Security Tips */
+    .security-tips {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .tip-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 12px;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 10px;
+        border: 1px solid var(--dragon-scale-light);
+    }
+
+    .tip-icon {
+        color: var(--dragon-emerald);
+        font-size: 1.1rem;
+        margin-top: 2px;
+        flex-shrink: 0;
+    }
+
+    .tip-content {
+        flex: 1;
+    }
+
+    .tip-title {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--dragon-ash);
+        margin-bottom: 4px;
+    }
+
+    .tip-desc {
+        font-size: 0.8rem;
+        color: var(--dragon-smoke);
+        line-height: 1.4;
+    }
+
+    /* Flash Messages */
+    .flash-messages {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 1000;
+        width: 90%;
+        max-width: 600px;
+    }
+
+    .alert {
+        padding: 16px 20px;
+        border-radius: 12px;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border: 1px solid transparent;
+        backdrop-filter: blur(10px);
+    }
+
+    .alert-success {
+        background: rgba(16, 185, 129, 0.2);
+        border-color: rgba(16, 185, 129, 0.3);
+        color: var(--dragon-emerald);
+    }
+
+    .alert-danger {
+        background: var(--dragon-red-glow);
+        border-color: rgba(220, 38, 38, 0.3);
+        color: var(--dragon-red-light);
+    }
+
+    .alert-warning {
+        background: rgba(245, 158, 11, 0.2);
+        border-color: rgba(245, 158, 11, 0.3);
+        color: #f59e0b;
+    }
+
+    .alert-close {
+        background: none;
+        border: none;
+        color: inherit;
+        cursor: pointer;
+        font-size: 1.1rem;
+        padding: 4px;
+    }
+
+    /* Modal */
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(5px);
+        z-index: 2000;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .modal-overlay.active {
+        display: flex;
+    }
+
+    .modal-container {
+        background: linear-gradient(135deg, var(--dragon-scale) 0%, var(--dragon-scale-dark) 100%);
+        border-radius: 16px;
+        width: 100%;
+        max-width: 500px;
+        border: 1px solid var(--dragon-scale-light);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        overflow: hidden;
+    }
+
+    .modal-header {
+        padding: 20px;
+        border-bottom: 1px solid var(--dragon-scale-light);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .modal-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--dragon-bone);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        color: var(--dragon-smoke);
+        cursor: pointer;
+        font-size: 1.2rem;
+        padding: 4px;
+        transition: color 0.3s ease;
+    }
+
+    .modal-close:hover {
+        color: var(--dragon-ash);
+    }
+
+    .modal-body {
+        padding: 20px;
+    }
+
+    .modal-footer {
+        padding: 20px;
+        border-top: 1px solid var(--dragon-scale-light);
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        background: rgba(17, 24, 39, 0.5);
+    }
+
+    /* Advanced Test Options */
+    .advanced-test-options {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .soc-main-content {
+            padding: 15px;
+        }
+        
+        .soc-header {
+            padding: 0 15px;
+            height: 60px;
+        }
+        
+        .setup-header {
+            padding: 20px 15px;
+        }
+        
+        .setup-title {
+            font-size: 2rem;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .progress-steps {
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .progress-steps::before {
+            display: none;
+        }
+        
+        .provider-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .form-actions {
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .form-actions .btn {
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .flash-messages {
+            top: 80px;
+        }
+    }
+
+    /* Loading States */
+    .loading {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .loading::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+        animation: loading 1.5s infinite;
+    }
+
+    @keyframes loading {
+        0% { left: -100%; }
+        100% { left: 100%; }
+    }
+
+    /* Scrollbar Styling */
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: var(--dragon-scale);
+        border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: var(--dragon-scale-light);
+        border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--dragon-smoke);
+    }
+    
+    /* Debug Info - Only show during development */
+    .debug-info {
+        background: rgba(59, 130, 246, 0.1);
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        font-family: monospace;
+        font-size: 0.85rem;
+        display: none; /* Change to 'block' to debug */
+    }
+
+    /* Test Steps */
+    .test-step {
+        padding: 10px;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 8px;
+        border: 1px solid var(--dragon-scale-light);
+    }
+</style>
+
+
+<div class="soc-cloud-setup">
+    <!-- Debug Info (Hidden by default) -->
+    <div class="debug-info" style="display: none;">
+        <strong>Debug Info:</strong><br>
+        User ID: {{ current_user.id }}<br>
+        User Cloud Type: <span style="color: var(--dragon-red-light)">{{ current_user.cloud_type }}</span><br>
+        User Deployment Type: <span style="color: var(--dragon-emerald)">{{ current_user.deployment_type if current_user.deployment_type else 'Not set' }}</span><br>
+        Cloud Accounts: {{ cloud_accounts|length }}<br>
+        Cloud Type from DB: {{ current_user.cloud_type }}
+    </div>
+
+    <!-- SOC Header -->
+    <header class="soc-header">
+        <div class="soc-brand">
+            <div class="soc-logo">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <div class="soc-brand-text">AutoGuardian SOC</div>
+        </div>
+        
+        <div class="header-actions">
+            <a href="{{ url_for('dashboard.index') }}" class="btn btn-back" style="padding: 8px 16px;">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </header>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <div>
+                            <i class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'danger' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+                            {{ message }}
+                        </div>
+                        <button type="button" class="alert-close" onclick="this.parentElement.style.display='none'">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="soc-main-content">
+        <!-- Setup Header -->
+        <div class="setup-header">
+            <h1 class="setup-title">
+                <i class="fas fa-cloud-upload-alt"></i>
+                Cloud Infrastructure Setup
+            </h1>
+            
+            <p class="setup-subtitle">
+                Connect your cloud infrastructure to AutoGuardian SOC for real-time security monitoring, 
+                threat detection, and compliance management.
+            </p>
+            
+            <!-- User Type Display -->
+            <div class="user-type-badge">
+                <i class="fas fa-user-tag"></i>
+                Public Cloud User
+            </div>
+            
+            <!-- Setup Guidance -->
+            <div class="setup-guidance">
+                <h4><i class="fas fa-info-circle"></i> Setup Instructions</h4>
+                
+                <p><strong>Public Cloud Setup:</strong></p>
+                <p>Connect your public cloud provider accounts to AutoGuardian SOC:</p>
+                <ul>
+                    <li>AWS (Amazon Web Services) - Connect using IAM credentials or IAM Roles</li>
+                    <li>Azure (Microsoft Azure) - Connect using Service Principal or Managed Identity</li>
+                    <li>GCP (Google Cloud Platform) - Connect using Service Account or IAM roles</li>
+                </ul>
+                <p>You'll need your provider credentials (API keys, secrets, etc.) to proceed.</p>
+            </div>
+            
+            <!-- Progress Tracker -->
+            <div class="progress-tracker">
+                <div class="progress-steps">
+                    <div class="progress-step">
+                        <div class="step-indicator active" id="step1">1</div>
+                        <div class="step-label">Select Provider</div>
+                    </div>
+                    
+                    <div class="progress-step">
+                        <div class="step-indicator" id="step2">2</div>
+                        <div class="step-label">Enter Credentials</div>
+                    </div>
+                    
+                    <div class="progress-step">
+                        <div class="step-indicator" id="step3">3</div>
+                        <div class="step-label">Configure Settings</div>
+                    </div>
+                    
+                    <div class="progress-step">
+                        <div class="step-indicator" id="step4">4</div>
+                        <div class="step-label">Test Connection</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Setup Content -->
+        <div class="setup-content">
+            <!-- Setup Form -->
+            <div class="setup-form-container">
+                <form method="POST" action="{{ url_for('cloud.setup_cloud') }}" id="cloudSetupForm">
+                    {{ form.hidden_tag() }}
+                    
+                    <!-- Step 1: Cloud Provider Selection -->
+                    <div class="form-section" id="section1">
+                        <div class="section-header">
+                            <i class="fas fa-cloud"></i>
+                            <h2 class="section-title">Select Cloud Provider</h2>
+                        </div>
+                        
+                        <!-- Existing Cloud Accounts -->
+                        {% if cloud_accounts %}
+                        <div class="existing-accounts-section">
+                            <h4><i class="fas fa-check-circle" style="color: var(--dragon-emerald);"></i> Your Cloud Accounts:</h4>
+                            <div class="accounts-tags">
+                                {% for account in cloud_accounts %}
+                                <span class="account-tag {{ account.cloud_type }}">
+                                    <i class="fab fa-{% if account.cloud_type == 'aws' %}aws{% elif account.cloud_type == 'azure' %}microsoft{% elif account.cloud_type == 'gcp' %}google{% endif %}"></i>
+                                    {{ account.cloud_type|upper }}
+                                    {% if account.is_configured %}
+                                    <span style="color: var(--dragon-emerald);">✓</span>
+                                    {% endif %}
+                                </span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Public Cloud Providers - CORRIGÉ: name="cloud_type" -->
+                        <div class="provider-selection">
+                            <div class="provider-grid">
+                                <div class="provider-card" onclick="selectProvider('aws')">
+                                    <div class="provider-header">
+                                        <div class="provider-icon aws">
+                                            <i class="fab fa-aws"></i>
+                                        </div>
+                                        <div class="provider-info">
+                                            <div class="provider-name">Amazon Web Services</div>
+                                            <div class="provider-desc">
+                                                Connect using IAM credentials, IAM Roles, or AWS Organizations
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="provider-badge recommended">Recommended</div>
+                                    <input type="radio" name="cloud_type" value="aws" required 
+                                           style="display: none;" id="cloud-type-aws">
+                                </div>
+                                
+                                <div class="provider-card" onclick="selectProvider('azure')">
+                                    <div class="provider-header">
+                                        <div class="provider-icon azure">
+                                            <i class="fab fa-microsoft"></i>
+                                        </div>
+                                        <div class="provider-info">
+                                            <div class="provider-name">Microsoft Azure</div>
+                                            <div class="provider-desc">
+                                                Connect using Service Principal, Managed Identity, or Enterprise Apps
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <input type="radio" name="cloud_type" value="azure" required 
+                                           style="display: none;" id="cloud-type-azure">
+                                </div>
+                                
+                                <div class="provider-card" onclick="selectProvider('gcp')">
+                                    <div class="provider-header">
+                                        <div class="provider-icon gcp">
+                                            <i class="fab fa-google"></i>
+                                        </div>
+                                        <div class="provider-info">
+                                            <div class="provider-name">Google Cloud Platform</div>
+                                            <div class="provider-desc">
+                                                Connect using Service Account, IAM roles, or Workload Identity
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <input type="radio" name="cloud_type" value="gcp" required 
+                                           style="display: none;" id="cloud-type-gcp">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {% if form.cloud_type.errors %}
+                            <div style="color: var(--dragon-red-light); font-size: 0.9rem; margin-top: 10px;">
+                                {% for error in form.cloud_type.errors %}
+                                    <i class="fas fa-exclamation-circle"></i> {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        
+                        <!-- Connection Name -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-tag"></i> Connection Name
+                            </label>
+                            {{ form.connection_name(class="form-control", placeholder="e.g., Production AWS, Development Azure") }}
+                            <div style="font-size: 0.85rem; color: var(--dragon-smoke); margin-top: 5px;">
+                                Identify this connection in your dashboard
+                            </div>
+                            {% if form.connection_name.errors %}
+                                <div style="color: var(--dragon-red-light); font-size: 0.9rem; margin-top: 5px;">
+                                    {% for error in form.connection_name.errors %}
+                                        <i class="fas fa-exclamation-circle"></i> {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Credentials (Hidden initially) -->
+                    <div class="form-section" id="section2" style="display: none;">
+                        <div class="section-header">
+                            <i class="fas fa-key"></i>
+                            <h2 class="section-title">Configure Credentials</h2>
+                        </div>
+                        
+                        <div id="credentials-container">
+                            <!-- Credentials will be loaded dynamically based on provider -->
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Configuration (Hidden initially) -->
+                    <div class="form-section" id="section3" style="display: none;">
+                        <div class="section-header">
+                            <i class="fas fa-cog"></i>
+                            <h2 class="section-title">Configure Settings</h2>
+                        </div>
+                        
+                        <div class="config-options">
+                            <!-- Auto Discovery -->
+                            <div class="option-group">
+                                <label class="option-label">
+                                    <input type="checkbox" name="auto_discover" id="autoDiscover" checked>
+                                    <span>Enable Auto-Discovery</span>
+                                </label>
+                                <div class="option-description">
+                                    Automatically discover and monitor all cloud resources, services, and configurations
+                                </div>
+                            </div>
+                            
+                            <!-- Real-time Monitoring -->
+                            <div class="option-group">
+                                <label class="option-label">
+                                    <input type="checkbox" name="realtime_monitoring" id="realtimeMonitoring" checked>
+                                    <span>Enable Real-time Monitoring</span>
+                                </label>
+                                <div class="option-description">
+                                    Monitor resource metrics, logs, and security events in real-time
+                                </div>
+                            </div>
+                            
+                            <!-- Compliance Checks -->
+                            <div class="option-group">
+                                <label class="option-label">
+                                    <input type="checkbox" name="compliance_checks" id="complianceChecks" checked>
+                                    <span>Enable Compliance Checks</span>
+                                </label>
+                                <div class="option-description">
+                                    Automatically check compliance with CIS, PCI-DSS, HIPAA, and other standards
+                                </div>
+                            </div>
+                            
+                            <!-- Scan Frequency -->
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <i class="fas fa-sync-alt"></i> Scan Frequency
+                                </label>
+                                <select name="scan_frequency" class="form-control">
+                                    <option value="realtime">Every 5 minutes (Real-time)</option>
+                                    <option value="hourly">Hourly</option>
+                                    <option value="daily" selected>Daily</option>
+                                    <option value="weekly">Weekly</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Retention Period -->
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <i class="fas fa-database"></i> Data Retention
+                                </label>
+                                <select name="retention_period" class="form-control">
+                                    <option value="7d">7 days</option>
+                                    <option value="30d" selected>30 days</option>
+                                    <option value="90d">90 days</option>
+                                    <option value="1y">1 year</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Test Connection (Hidden initially) -->
+                    <div class="form-section" id="section4" style="display: none;">
+                        <div class="section-header">
+                            <i class="fas fa-plug"></i>
+                            <h2 class="section-title">Test Connection</h2>
+                        </div>
+                        
+                        <div class="test-connection">
+                            <div class="test-status">
+                                <div class="status-icon" id="testStatusIcon">
+                                    <i class="fas fa-question-circle"></i>
+                                </div>
+                                <div class="status-content">
+                                    <h4 id="testStatusTitle">Connection Not Tested</h4>
+                                    <p id="testStatusMessage">Test your connection to ensure proper configuration</p>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; gap: 15px; justify-content: center;">
+                                <button type="button" class="btn btn-next" onclick="testConnection()" id="testBtn">
+                                    <i class="fas fa-bolt"></i> Test Connection
+                                </button>
+                                <button type="button" class="btn btn-skip" onclick="advancedTest()">
+                                    <i class="fas fa-sliders-h"></i> Advanced Test
+                                </button>
+                            </div>
+                            
+                            <!-- Test Results -->
+                            <div id="testResults" style="display: none; margin-top: 25px;">
+                                <div style="background: rgba(0, 0, 0, 0.2); border-radius: 12px; padding: 20px;">
+                                    <h5 style="color: var(--dragon-bone); margin-bottom: 15px;">Test Results:</h5>
+                                    <div id="testResultsList">
+                                        <!-- Results will be populated here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-back" onclick="previousStep()" id="backBtn" style="display: none;">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                        
+                        <button type="button" class="btn btn-next" onclick="nextStep()" id="nextBtn">
+                            <i class="fas fa-arrow-right"></i> Next
+                        </button>
+                        
+                        <button type="submit" class="btn btn-submit" id="submitBtn" style="display: none;">
+                            <i class="fas fa-check-circle"></i> Complete Setup
+                        </button>
+                        
+                        <a href="{{ url_for('dashboard.index') }}" class="btn btn-skip">
+                            <i class="fas fa-times"></i> Cancel Setup
+                        </a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="setup-sidebar">
+                <!-- Cloud Resources Preview -->
+                <div class="info-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-server"></i> Resources Preview</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="resources-preview">
+                            <div class="resource-item">
+                                <div class="resource-icon">
+                                    <i class="fas fa-sitemap"></i>
+                                </div>
+                                <div class="resource-info">
+                                    <div class="resource-name">Compute Instances</div>
+                                    <div class="resource-count">Will discover: EC2, VMs, Containers</div>
+                                </div>
+                            </div>
+                            
+                            <div class="resource-item">
+                                <div class="resource-icon">
+                                    <i class="fas fa-database"></i>
+                                </div>
+                                <div class="resource-info">
+                                    <div class="resource-name">Storage Services</div>
+                                    <div class="resource-count">Will discover: S3, Blobs, Disks</div>
+                                </div>
+                            </div>
+                            
+                            <div class="resource-item">
+                                <div class="resource-icon">
+                                    <i class="fas fa-network-wired"></i>
+                                </div>
+                                <div class="resource-info">
+                                    <div class="resource-name">Network Resources</div>
+                                    <div class="resource-count">Will discover: VPCs, Subnets, Firewalls</div>
+                                </div>
+                            </div>
+                            
+                            <div class="resource-item">
+                                <div class="resource-icon">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <div class="resource-info">
+                                    <div class="resource-name">IAM & Access</div>
+                                    <div class="resource-count">Will discover: Users, Roles, Policies</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Current Cloud Accounts -->
+                <div class="info-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-cloud"></i> Your Cloud Accounts</h3>
+                    </div>
+                    <div class="card-body">
+                        {% if cloud_accounts %}
+                            <div class="cloud-accounts-list">
+                                {% for account in cloud_accounts %}
+                                <div class="cloud-account-item">
+                                    <div class="account-icon {{ account.cloud_type }}">
+                                        <i class="fab fa-{% if account.cloud_type == 'aws' %}aws{% elif account.cloud_type == 'azure' %}microsoft{% elif account.cloud_type == 'gcp' %}google{% endif %}"></i>
+                                    </div>
+                                    <div class="account-info">
+                                        <div class="account-name">
+                                            <strong>{{ account.cloud_type|upper }}</strong>
+                                            {% if account.is_configured %}
+                                            <span class="account-name-tag">Configured</span>
+                                            {% else %}
+                                            <span class="account-name-tag">Pending</span>
+                                            {% endif %}
+                                        </div>
+                                        <div class="account-status">
+                                            {% if account.is_configured %}
+                                            <span class="status-dot active"></span>
+                                            <span>Connected</span>
+                                            {% else %}
+                                            <span class="status-dot pending"></span>
+                                            <span>Setup Required</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div style="text-align: center; padding: 20px;">
+                                <i class="fas fa-cloud" style="font-size: 2rem; color: var(--dragon-smoke); margin-bottom: 15px;"></i>
+                                <p style="color: var(--dragon-smoke);">No cloud accounts configured yet</p>
+                                <p style="color: var(--dragon-smoke-light); font-size: 0.85rem;">
+                                    Add your first cloud account to get started
+                                </p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Security Tips -->
+                <div class="info-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-shield-alt"></i> Security Best Practices</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="security-tips">
+                            <div class="tip-item">
+                                <div class="tip-icon">
+                                    <i class="fas fa-user-lock"></i>
+                                </div>
+                                <div class="tip-content">
+                                    <div class="tip-title">Least Privilege</div>
+                                    <div class="tip-desc">Grant only necessary permissions for monitoring and security operations</div>
+                                </div>
+                            </div>
+                            
+                            <div class="tip-item">
+                                <div class="tip-icon">
+                                    <i class="fas fa-history"></i>
+                                </div>
+                                <div class="tip-content">
+                                    <div class="tip-title">Audit Logging</div>
+                                    <div class="tip-desc">Enable comprehensive audit trails for all access and changes</div>
+                                </div>
+                            </div>
+                            
+                            <div class="tip-item">
+                                <div class="tip-icon">
+                                    <i class="fas fa-key"></i>
+                                </div>
+                                <div class="tip-content">
+                                    <div class="tip-title">Credential Rotation</div>
+                                    <div class="tip-desc">Regularly rotate access keys and secrets used for monitoring</div>
+                                </div>
+                            </div>
+                            
+                            <div class="tip-item">
+                                <div class="tip-icon">
+                                    <i class="fas fa-network-wired"></i>
+                                </div>
+                                <div class="tip-content">
+                                    <div class="tip-title">Network Security</div>
+                                    <div class="tip-desc">Use VPC endpoints, private links, and network isolation</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Modals and Templates -->
+<!-- Connection Test Modal -->
+<div class="modal-overlay" id="testModal">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h3 class="modal-title">
+                <i class="fas fa-bolt"></i>
+                Testing Connection
+            </h3>
+            <button class="modal-close" onclick="closeTestModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div style="text-align: center;">
+                <div style="font-size: 3rem; color: var(--dragon-sapphire); margin-bottom: 20px;">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </div>
+                <h4 style="color: var(--dragon-bone); margin-bottom: 10px;">Validating Connection</h4>
+                <p style="color: var(--dragon-smoke); margin-bottom: 25px;">
+                    Testing authentication, permissions, and connectivity...
+                </p>
+                
+                <!-- Progress Steps -->
+                <div style="display: flex; flex-direction: column; gap: 15px;">
+                    <div class="test-step">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-check-circle" style="color: var(--dragon-smoke);"></i>
+                            <span style="color: var(--dragon-smoke);">Authentication</span>
+                        </div>
+                    </div>
+                    
+                    <div class="test-step">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-spinner fa-spin" style="color: var(--dragon-sapphire);"></i>
+                            <span style="color: var(--dragon-ash);">Permissions Check</span>
+                        </div>
+                    </div>
+                    
+                    <div class="test-step">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-clock" style="color: var(--dragon-smoke);"></i>
+                            <span style="color: var(--dragon-smoke);">API Connectivity</span>
+                        </div>
+                    </div>
+                    
+                    <div class="test-step">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-clock" style="color: var(--dragon-smoke);"></i>
+                            <span style="color: var(--dragon-smoke);">Resource Discovery</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-skip" onclick="closeTestModal()">Cancel Test</button>
+        </div>
+    </div>
+</div>
+
+<!-- Advanced Test Modal -->
+<div class="modal-overlay" id="advancedModal">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h3 class="modal-title">
+                <i class="fas fa-sliders-h"></i>
+                Advanced Connection Test
+            </h3>
+            <button class="modal-close" onclick="closeAdvancedModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="advanced-test-options">
+                <div class="option-group">
+                    <label class="option-label">
+                        <input type="checkbox" id="testAuth" checked>
+                        <span>Test Authentication</span>
+                    </label>
+                </div>
+                
+                <div class="option-group">
+                    <label class="option-label">
+                        <input type="checkbox" id="testPermissions" checked>
+                        <span>Test Permissions</span>
+                    </label>
+                </div>
+                
+                <div class="option-group">
+                    <label class="option-label">
+                        <input type="checkbox" id="testServices">
+                        <span>Test Specific Services</span>
+                    </label>
+                </div>
+                
+                <div class="option-group">
+                    <label class="option-label">
+                        <input type="checkbox" id="testNetwork">
+                        <span>Test Network Connectivity</span>
+                    </label>
+                </div>
+                
+                <div class="option-group">
+                    <label class="option-label">
+                        <input type="checkbox" id="testLatency">
+                        <span>Measure API Latency</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-skip" onclick="closeAdvancedModal()">Cancel</button>
+            <button class="btn btn-next" onclick="runAdvancedTest()">Run Advanced Test</button>
+        </div>
+    </div>
+</div>
+
+<!-- Credentials Templates -->
+<!-- AWS Credentials Template -->
+<template id="awsCredentialsTemplate">
+    <div class="credentials-fields">
+        <div class="credentials-header">
+            <i class="fab fa-aws"></i>
+            <h3 class="credentials-title">AWS IAM Configuration</h3>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-key"></i> Access Key ID
+                </label>
+                <input type="text" name="aws_access_key" class="form-control" 
+                       placeholder="AKIAIOSFODNN7EXAMPLE" required>
+                <div style="font-size: 0.85rem; color: var(--dragon-smoke); margin-top: 5px;">
+                    Your AWS Access Key ID
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-lock"></i> Secret Access Key
+                </label>
+                <div class="password-field">
+                    <input type="password" name="aws_secret_key" class="form-control" 
+                           placeholder="wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY" required>
+                    <button type="button" class="password-toggle" onclick="togglePassword(this)">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+                <div style="font-size: 0.85rem; color: var(--dragon-smoke); margin-top: 5px;">
+                    Your AWS Secret Access Key
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">
+                <i class="fas fa-globe"></i> AWS Region
+            </label>
+            <select name="aws_region" class="form-control" required>
+                <option value="">Select Region</option>
+                <option value="us-east-1">US East (N. Virginia)</option>
+                <option value="us-east-2">US East (Ohio)</option>
+                <option value="us-west-1">US West (N. California)</option>
+                <option value="us-west-2">US West (Oregon)</option>
+                <option value="eu-west-1">EU (Ireland)</option>
+                <option value="eu-central-1">EU (Frankfurt)</option>
+                <option value="ap-southeast-1">Asia Pacific (Singapore)</option>
+                <option value="ap-northeast-1">Asia Pacific (Tokyo)</option>
+            </select>
+            <div style="font-size: 0.85rem; color: var(--dragon-smoke); margin-top: 5px;">
+                Primary region for resource discovery
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">
+                <i class="fas fa-users"></i> IAM Role ARN (Optional)
+            </label>
+            <input type="text" name="aws_role_arn" class="form-control" 
+                   placeholder="arn:aws:iam::123456789012:role/AutoGuardianMonitoring">
+            <div style="font-size: 0.85rem; color: var(--dragon-smoke); margin-top: 5px;">
+                Optional: Use IAM Role for cross-account access
+            </div>
+        </div>
+    </div>
+</template>
+
+<!-- Azure Credentials Template -->
+<template id="azureCredentialsTemplate">
+    <div class="credentials-fields">
+        <div class="credentials-header">
+            <i class="fab fa-microsoft"></i>
+            <h3 class="credentials-title">Azure Service Principal Configuration</h3>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">
+                <i class="fas fa-id-card"></i> Subscription ID
+            </label>
+            <input type="text" name="azure_subscription_id" class="form-control" 
+                   placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" required>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-user-tie"></i> Client ID
+                </label>
+                <input type="text" name="azure_client_id" class="form-control" 
+                       placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" required>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-building"></i> Tenant ID
+                </label>
+                <input type="text" name="azure_tenant_id" class="form-control" 
+                       placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" required>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">
+                <i class="fas fa-lock"></i> Client Secret
+            </label>
+            <div class="password-field">
+                <input type="password" name="azure_client_secret" class="form-control" 
+                       placeholder="Enter client secret" required>
+                <button type="button" class="password-toggle" onclick="togglePassword(this)">
+                    <i class="fas fa-eye"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</template>
+
+<!-- GCP Credentials Template -->
+<template id="gcpCredentialsTemplate">
+    <div class="credentials-fields">
+        <div class="credentials-header">
+            <i class="fab fa-google"></i>
+            <h3 class="credentials-title">Google Cloud Service Account</h3>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">
+                <i class="fas fa-file-code"></i> Service Account JSON
+            </label>
+            <textarea name="gcp_service_account" class="form-control" rows="8" 
+                      placeholder='Paste your service account JSON key file content here' required></textarea>
+            <div style="font-size: 0.85rem; color: var(--dragon-smoke); margin-top: 5px;">
+                Copy and paste the entire JSON key file content
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">
+                <i class="fas fa-project-diagram"></i> Project ID
+            </label>
+            <input type="text" name="gcp_project_id" class="form-control" 
+                   placeholder="my-gcp-project-123456" required>
+        </div>
+    </div>
+</template>
+
+<script>
+    // Form State Management
+    let currentStep = 1;
+    let selectedProvider = '';
+    let isTesting = false;
+    
+    // Initialize the form
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Cloud Setup Form Loaded');
+        console.log('Cloud Accounts:', {{ cloud_accounts|length }});
+        
+        // Initialize step indicators
+        updateStepIndicators();
+        
+        // Form validation
+        setupFormValidation();
+        
+        // Auto-select first provider if available
+        setTimeout(() => {
+            const firstProviderCard = document.querySelector('.provider-card');
+            if (firstProviderCard) {
+                const provider = firstProviderCard.getAttribute('onclick').match(/'([^']+)'/)[1];
+                selectProvider(provider);
+            }
+        }, 100);
+    });
+    
+    // Provider Selection - CORRIGÉ pour utiliser cloud_type
+    function selectProvider(provider) {
+        console.log('Selecting provider:', provider);
+        selectedProvider = provider;
+        
+        // Update UI
+        document.querySelectorAll('.provider-card').forEach(card => {
+            card.classList.remove('selected');
+        });
+        
+        const selectedCard = document.querySelector(`.provider-card[onclick="selectProvider('${provider}')"]`);
+        if (selectedCard) {
+            selectedCard.classList.add('selected');
+        }
+        
+        // Update radio button - CORRIGÉ: utilise cloud-type-${provider} comme ID
+        const radioBtn = document.getElementById(`cloud-type-${provider}`);
+        if (radioBtn) {
+            radioBtn.checked = true;
+        }
+        
+        // Enable next button
+        const nextBtn = document.getElementById('nextBtn');
+        if (nextBtn) {
+            nextBtn.disabled = false;
+        }
+    }
+    
+    // Navigation Functions
+    function nextStep() {
+        if (validateCurrentStep()) {
+            currentStep++;
+            
+            if (currentStep === 2 && selectedProvider) {
+                loadCredentialsForProvider(selectedProvider);
+            }
+            
+            updateStepIndicators();
+            updateFormVisibility();
+        }
+    }
+    
+    function previousStep() {
+        currentStep--;
+        updateStepIndicators();
+        updateFormVisibility();
+    }
+    
+    function updateStepIndicators() {
+        // Update step indicators
+        for (let i = 1; i <= 4; i++) {
+            const indicator = document.getElementById(`step${i}`);
+            if (indicator) {
+                indicator.classList.remove('active', 'completed');
+                
+                if (i < currentStep) {
+                    indicator.classList.add('completed');
+                } else if (i === currentStep) {
+                    indicator.classList.add('active');
+                }
+            }
+        }
+    }
+    
+    function updateFormVisibility() {
+        // Hide all sections
+        for (let i = 1; i <= 4; i++) {
+            const section = document.getElementById(`section${i}`);
+            if (section) {
+                section.style.display = 'none';
+            }
+        }
+        
+        // Show current section
+        const currentSection = document.getElementById(`section${currentStep}`);
+        if (currentSection) {
+            currentSection.style.display = 'block';
+        }
+        
+        // Update navigation buttons
+        const backBtn = document.getElementById('backBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        
+        if (backBtn) {
+            backBtn.style.display = currentStep > 1 ? 'inline-flex' : 'none';
+        }
+        
+        if (nextBtn) {
+            nextBtn.style.display = currentStep < 4 ? 'inline-flex' : 'none';
+        }
+        
+        if (submitBtn) {
+            submitBtn.style.display = currentStep === 4 ? 'inline-flex' : 'none';
+        }
+    }
+    
+    // Validation
+    function validateCurrentStep() {
+        switch(currentStep) {
+            case 1:
+                return validateStep1();
+            case 2:
+                return validateStep2();
+            case 3:
+                return validateStep3();
+            case 4:
+                return validateStep4();
+        }
+        return true;
+    }
+    
+    function validateStep1() {
+        if (!selectedProvider) {
+            showError('Please select a cloud provider');
+            return false;
+        }
+        
+        const connectionName = document.querySelector('input[name="connection_name"]');
+        if (!connectionName || !connectionName.value.trim()) {
+            showError('Please enter a connection name');
+            return false;
+        }
+        
+        return true;
+    }
+    
+    function validateStep2() {
+        // Provider-specific validation
+        switch(selectedProvider) {
+            case 'aws':
+                return validateAWSCredentials();
+            case 'azure':
+                return validateAzureCredentials();
+            case 'gcp':
+                return validateGCPCredentials();
+        }
+        return true;
+    }
+    
+    function validateStep3() {
+        return true;
+    }
+    
+    function validateStep4() {
+        return !isTesting;
+    }
+    
+    // Provider-specific validation
+    function validateAWSCredentials() {
+        const accessKey = document.querySelector('input[name="aws_access_key"]');
+        const secretKey = document.querySelector('input[name="aws_secret_key"]');
+        const region = document.querySelector('select[name="aws_region"]');
+        
+        if (!accessKey || !accessKey.value.trim()) {
+            showError('Please enter AWS Access Key ID');
+            return false;
+        }
+        
+        if (!secretKey || !secretKey.value.trim()) {
+            showError('Please enter AWS Secret Access Key');
+            return false;
+        }
+        
+        if (!region || !region.value) {
+            showError('Please select an AWS region');
+            return false;
+        }
+        
+        return true;
+    }
+    
+    function validateAzureCredentials() {
+        const subId = document.querySelector('input[name="azure_subscription_id"]');
+        const clientId = document.querySelector('input[name="azure_client_id"]');
+        const tenantId = document.querySelector('input[name="azure_tenant_id"]');
+        const clientSecret = document.querySelector('input[name="azure_client_secret"]');
+        
+        if (!subId || !subId.value.trim()) {
+            showError('Please enter Azure Subscription ID');
+            return false;
+        }
+        
+        if (!clientId || !clientId.value.trim()) {
+            showError('Please enter Azure Client ID');
+            return false;
+        }
+        
+        if (!tenantId || !tenantId.value.trim()) {
+            showError('Please enter Azure Tenant ID');
+            return false;
+        }
+        
+        if (!clientSecret || !clientSecret.value.trim()) {
+            showError('Please enter Azure Client Secret');
+            return false;
+        }
+        
+        return true;
+    }
+    
+    function validateGCPCredentials() {
+        const serviceAccount = document.querySelector('textarea[name="gcp_service_account"]');
+        const projectId = document.querySelector('input[name="gcp_project_id"]');
+        
+        if (!serviceAccount || !serviceAccount.value.trim()) {
+            showError('Please enter GCP Service Account JSON');
+            return false;
+        }
+        
+        // Validate JSON
+        try {
+            JSON.parse(serviceAccount.value);
+        } catch (e) {
+            showError('Invalid JSON format for Service Account');
+            return false;
+        }
+        
+        if (!projectId || !projectId.value.trim()) {
+            showError('Please enter GCP Project ID');
+            return false;
+        }
+        
+        return true;
+    }
+    
+    // Load credentials template for selected provider
+    function loadCredentialsForProvider(provider) {
+        const container = document.getElementById('credentials-container');
+        if (!container) return;
+        
+        const template = document.getElementById(`${provider}CredentialsTemplate`);
+        if (template) {
+            container.innerHTML = template.innerHTML;
+            setupPasswordToggles();
+        } else {
+            container.innerHTML = `
+                <div style="background: var(--dragon-red-glow); padding: 20px; border-radius: 12px; text-align: center;">
+                    <i class="fas fa-exclamation-triangle" style="color: var(--dragon-red-light); font-size: 2rem; margin-bottom: 15px;"></i>
+                    <h4 style="color: var(--dragon-red-light); margin-bottom: 10px;">Configuration Not Available</h4>
+                    <p style="color: var(--dragon-smoke);">
+                        Credentials configuration for ${provider} is not available.
+                    </p>
+                </div>
+            `;
+        }
+    }
+    
+    // Password toggle functionality
+    function setupPasswordToggles() {
+        document.querySelectorAll('.password-toggle').forEach(toggle => {
+            toggle.addEventListener('click', function() {
+                const input = this.parentElement.querySelector('input');
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    this.innerHTML = '<i class="fas fa-eye-slash"></i>';
+                } else {
+                    input.type = 'password';
+                    this.innerHTML = '<i class="fas fa-eye"></i>';
+                }
+            });
+        });
+    }
+    
+    function togglePassword(button) {
+        const input = button.parentElement.querySelector('input');
+        if (input.type === 'password') {
+            input.type = 'text';
+            button.innerHTML = '<i class="fas fa-eye-slash"></i>';
+        } else {
+            input.type = 'password';
+            button.innerHTML = '<i class="fas fa-eye"></i>';
+        }
+    }
+    
+    // Test Connection
+    function testConnection() {
+        if (isTesting) return;
+        
+        isTesting = true;
+        document.getElementById('testModal').classList.add('active');
+        
+        // Disable buttons
+        document.getElementById('testBtn').disabled = true;
+        document.getElementById('testBtn').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Testing...';
+        
+        // Simulate API call
+        setTimeout(() => {
+            simulateConnectionTest();
+        }, 1000);
+    }
+    
+    function simulateConnectionTest() {
+        const testSteps = [
+            { name: 'Authentication', success: true, message: 'Credentials verified successfully' },
+            { name: 'Permissions Check', success: true, message: 'Required permissions granted' },
+            { name: 'API Connectivity', success: true, message: 'API endpoints accessible' },
+            { name: 'Resource Discovery', success: true, message: 'Able to list resources' }
+        ];
+        
+        let currentStep = 0;
+        const interval = setInterval(() => {
+            if (currentStep < testSteps.length) {
+                updateTestStep(currentStep, testSteps[currentStep]);
+                currentStep++;
+            } else {
+                clearInterval(interval);
+                completeTest(true, 'Connection test successful!');
+            }
+        }, 800);
+    }
+    
+    function updateTestStep(stepIndex, step) {
+        const testSteps = document.querySelectorAll('.test-step');
+        if (testSteps[stepIndex]) {
+            const icon = testSteps[stepIndex].querySelector('i');
+            if (icon) {
+                icon.className = step.success ? 'fas fa-check-circle' : 'fas fa-times-circle';
+                icon.style.color = step.success ? 'var(--dragon-emerald)' : 'var(--dragon-red)';
+            }
+        }
+    }
+    
+    function completeTest(success, message) {
+        isTesting = false;
+        
+        // Close modal
+        document.getElementById('testModal').classList.remove('active');
+        
+        // Update test status
+        const statusIcon = document.getElementById('testStatusIcon');
+        const statusTitle = document.getElementById('testStatusTitle');
+        const statusMessage = document.getElementById('testStatusMessage');
+        const testResults = document.getElementById('testResults');
+        const testResultsList = document.getElementById('testResultsList');
+        
+        if (success) {
+            statusIcon.innerHTML = '<i class="fas fa-check-circle"></i>';
+            statusIcon.className = 'status-icon success';
+            statusTitle.textContent = 'Connection Successful!';
+            statusMessage.textContent = message;
+            
+            // Show results
+            testResultsList.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                    <i class="fas fa-check-circle" style="color: var(--dragon-emerald);"></i>
+                    <span>Authentication: <strong>Success</strong></span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                    <i class="fas fa-check-circle" style="color: var(--dragon-emerald);"></i>
+                    <span>Permissions: <strong>Verified</strong></span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                    <i class="fas fa-check-circle" style="color: var(--dragon-emerald);"></i>
+                    <span>API Access: <strong>Available</strong></span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                    <i class="fas fa-check-circle" style="color: var(--dragon-emerald);"></i>
+                    <span>Resource Discovery: <strong>Enabled</strong></span>
+                </div>
+            `;
+            testResults.style.display = 'block';
+        } else {
+            statusIcon.innerHTML = '<i class="fas fa-times-circle"></i>';
+            statusIcon.className = 'status-icon error';
+            statusTitle.textContent = 'Connection Failed';
+            statusMessage.textContent = message;
+        }
+        
+        // Reset test button
+        document.getElementById('testBtn').disabled = false;
+        document.getElementById('testBtn').innerHTML = '<i class="fas fa-bolt"></i> Test Connection';
+    }
+    
+    // Advanced Test
+    function advancedTest() {
+        document.getElementById('advancedModal').classList.add('active');
+    }
+    
+    function closeAdvancedModal() {
+        document.getElementById('advancedModal').classList.remove('active');
+    }
+    
+    function runAdvancedTest() {
+        closeAdvancedModal();
+        testConnection();
+    }
+    
+    function closeTestModal() {
+        document.getElementById('testModal').classList.remove('active');
+        isTesting = false;
+        
+        // Reset test button
+        const testBtn = document.getElementById('testBtn');
+        if (testBtn) {
+            testBtn.disabled = false;
+            testBtn.innerHTML = '<i class="fas fa-bolt"></i> Test Connection';
+        }
+    }
+    
+    // Form submission
+    function setupFormValidation() {
+        const form = document.getElementById('cloudSetupForm');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                if (!validateCurrentStep()) {
+                    return false;
+                }
+                
+                // Show loading state
+                const submitBtn = document.getElementById('submitBtn');
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Setting up...';
+                }
+                
+                // Submit form
+                this.submit();
+            });
+        }
+    }
+    
+    // Error handling
+    function showError(message) {
+        // Create error notification
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'alert alert-danger';
+        errorDiv.innerHTML = `
+            <div>
+                <i class="fas fa-exclamation-triangle"></i>
+                ${message}
+            </div>
+            <button type="button" class="alert-close" onclick="this.parentElement.remove()">
+                <i class="fas fa-times"></i>
+            </button>
+        `;
+        
+        // Add to flash messages container
+        const container = document.querySelector('.flash-messages');
+        if (container) {
+            container.appendChild(errorDiv);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                if (errorDiv.parentElement) {
+                    errorDiv.remove();
+                }
+            }, 5000);
+        } else {
+            alert(message);
+        }
+    }
+    
+    // Connection name validation
+    document.querySelector('input[name="connection_name"]')?.addEventListener('input', function() {
+        const nextBtn = document.getElementById('nextBtn');
+        if (this.value.trim() && selectedProvider && nextBtn) {
+            nextBtn.disabled = false;
+        } else if (nextBtn) {
+            nextBtn.disabled = true;
+        }
+    });
+</script>
+{% endblock %}

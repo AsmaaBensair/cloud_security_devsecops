@@ -1,0 +1,1885 @@
+<!-- templates/cloud/gcpsetup.html -->
+{% extends "base.html" %}
+
+{% block title %}GCP Setup - AutoGuardian SOC{% endblock %}
+
+{% block content %}
+<style>
+    /* Dragon Red SOC Theme Variables */
+    :root {
+        --dragon-red: #dc2626;
+        --dragon-red-dark: #b91c1c;
+        --dragon-red-light: #f87171;
+        --dragon-red-glow: rgba(220, 38, 38, 0.15);
+        --dragon-blood: #7f1d1d;
+        --dragon-scale: #1f2937;
+        --dragon-scale-dark: #111827;
+        --dragon-scale-light: #374151;
+        --dragon-smoke: #6b7280;
+        --dragon-smoke-light: #9ca3af;
+        --dragon-ash: #d1d5db;
+        --dragon-bone: #f3f4f6;
+        --dragon-fire: #f97316;
+        --dragon-gold: #fbbf24;
+        --dragon-emerald: #10b981;
+        --dragon-sapphire: #3b82f6;
+        --dragon-gcp: #4285F4;
+        --dragon-gcp-dark: #3367D6;
+        --dragon-gcp-light: #5A95F5;
+        --dragon-gcp-glow: rgba(66, 133, 244, 0.15);
+        --dragon-gcp-red: #EA4335;
+        --dragon-gcp-yellow: #FBBC05;
+        --dragon-gcp-green: #34A853;
+    }
+
+    /* Setup Container */
+    .setup-container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 0 1.5rem;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* Header */
+    .setup-header {
+        background: linear-gradient(135deg, rgba(17, 24, 39, 0.95), rgba(31, 41, 55, 0.95));
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        border: 1px solid var(--dragon-gcp-glow);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .setup-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, var(--dragon-gcp-glow) 0%, transparent 70%);
+        animation: pulse 10s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); opacity: 0.5; }
+        50% { transform: scale(1.1); opacity: 0.8; }
+    }
+
+    .header-content {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .gcp-logo {
+        width: 100px;
+        height: 100px;
+        background: white;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3.5rem;
+        color: var(--dragon-gcp);
+        box-shadow: 0 8px 25px var(--dragon-gcp-glow);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .gcp-logo::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--dragon-gcp-red), var(--dragon-gcp-yellow), var(--dragon-gcp-green), var(--dragon-gcp));
+    }
+
+    .header-text h1 {
+        color: white;
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(135deg, var(--dragon-gcp-light), var(--dragon-gcp));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .header-text p {
+        color: var(--dragon-smoke-light);
+        font-size: 1.1rem;
+        line-height: 1.6;
+    }
+
+    .header-text i {
+        color: var(--dragon-gcp);
+        margin-right: 0.5rem;
+    }
+
+    /* Progress Bar */
+    .setup-progress {
+        background: rgba(17, 24, 39, 0.95);
+        border: 1px solid rgba(66, 133, 244, 0.2);
+        border-radius: 16px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .progress-steps {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+        position: relative;
+    }
+
+    .progress-step {
+        flex: 1;
+        text-align: center;
+        position: relative;
+        z-index: 1;
+    }
+
+    .step-indicator {
+        width: 40px;
+        height: 40px;
+        background: rgba(66, 133, 244, 0.1);
+        border: 2px solid rgba(66, 133, 244, 0.3);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 0.5rem;
+        color: var(--dragon-gcp);
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .progress-step.active .step-indicator {
+        background: var(--dragon-gcp);
+        border-color: var(--dragon-gcp);
+        color: white;
+        box-shadow: 0 0 20px var(--dragon-gcp-glow);
+    }
+
+    .progress-step.completed .step-indicator {
+        background: var(--dragon-emerald);
+        border-color: var(--dragon-emerald);
+        color: white;
+    }
+
+    .step-label {
+        color: var(--dragon-smoke);
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .progress-step.active .step-label {
+        color: var(--dragon-gcp);
+    }
+
+    .progress-bar {
+        height: 4px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 2px;
+        margin-top: 1rem;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--dragon-gcp), var(--dragon-gcp-light));
+        width: 0%;
+        transition: width 0.3s ease;
+    }
+
+    /* Main Setup Card */
+    .setup-card {
+        background: rgba(17, 24, 39, 0.95);
+        border: 1px solid rgba(66, 133, 244, 0.2);
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .card-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid rgba(66, 133, 244, 0.2);
+    }
+
+    .card-header i {
+        font-size: 2rem;
+        color: var(--dragon-gcp);
+    }
+
+    .card-header h2 {
+        color: white;
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .card-header p {
+        color: var(--dragon-smoke-light);
+        margin: 0.25rem 0 0 0;
+    }
+
+    /* Form Sections */
+    .form-section {
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 16px;
+        border: 1px solid rgba(66, 133, 244, 0.1);
+    }
+
+    .section-title {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: white;
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+    }
+
+    .section-title i {
+        color: var(--dragon-gcp);
+    }
+
+    /* Form Groups */
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--dragon-ash);
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+    }
+
+    .form-group label i {
+        color: var(--dragon-gcp);
+        width: 18px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.875rem 1rem;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(66, 133, 244, 0.3);
+        border-radius: 10px;
+        color: white;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        font-family: 'Monaco', 'Menlo', monospace;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--dragon-gcp);
+        box-shadow: 0 0 0 3px var(--dragon-gcp-glow);
+        background: rgba(0, 0, 0, 0.4);
+    }
+
+    .form-control::placeholder {
+        color: var(--dragon-smoke);
+        font-family: 'Inter', sans-serif;
+    }
+
+    .form-hint {
+        color: var(--dragon-smoke);
+        font-size: 0.85rem;
+        margin-top: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .form-hint i {
+        color: var(--dragon-gcp);
+        font-size: 0.8rem;
+    }
+
+    .form-hint a {
+        color: var(--dragon-gcp);
+        text-decoration: none;
+    }
+
+    .form-hint a:hover {
+        text-decoration: underline;
+    }
+
+    /* Service Account JSON Upload */
+    .json-upload-area {
+        border: 2px dashed rgba(66, 133, 244, 0.3);
+        border-radius: 12px;
+        padding: 2rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-bottom: 1rem;
+    }
+
+    .json-upload-area:hover {
+        border-color: var(--dragon-gcp);
+        background: rgba(66, 133, 244, 0.05);
+    }
+
+    .json-upload-area i {
+        font-size: 3rem;
+        color: var(--dragon-gcp);
+        margin-bottom: 1rem;
+    }
+
+    .json-upload-area h4 {
+        color: white;
+        margin-bottom: 0.5rem;
+    }
+
+    .json-upload-area p {
+        color: var(--dragon-smoke);
+        margin-bottom: 1rem;
+    }
+
+    .json-upload-area .btn {
+        display: inline-block;
+        padding: 0.75rem 1.5rem;
+        background: rgba(66, 133, 244, 0.1);
+        border: 1px solid rgba(66, 133, 244, 0.3);
+        border-radius: 8px;
+        color: white;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .json-upload-area .btn:hover {
+        background: rgba(66, 133, 244, 0.2);
+    }
+
+    .json-preview {
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(66, 133, 244, 0.2);
+        border-radius: 10px;
+        padding: 1rem;
+        margin-top: 1rem;
+        display: none;
+    }
+
+    .json-preview.active {
+        display: block;
+    }
+
+    .json-preview pre {
+        margin: 0;
+        color: var(--dragon-ash);
+        font-size: 0.8rem;
+        max-height: 200px;
+        overflow-y: auto;
+    }
+
+    /* Zone Selection */
+    .zone-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+        max-height: 400px;
+        overflow-y: auto;
+        padding: 0.5rem;
+    }
+
+    .zone-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .zone-group-title {
+        color: var(--dragon-ash);
+        font-weight: 600;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid rgba(66, 133, 244, 0.2);
+    }
+
+    .zone-option {
+        position: relative;
+        margin-bottom: 0.5rem;
+    }
+
+    .zone-option input[type="checkbox"] {
+        position: absolute;
+        opacity: 0;
+    }
+
+    .zone-option label {
+        display: flex;
+        flex-direction: column;
+        padding: 0.75rem 1rem;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(66, 133, 244, 0.2);
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .zone-option input[type="checkbox"]:checked + label {
+        border-color: var(--dragon-gcp);
+        background: rgba(66, 133, 244, 0.1);
+        box-shadow: 0 0 20px var(--dragon-gcp-glow);
+    }
+
+    .zone-option label:hover {
+        border-color: var(--dragon-gcp);
+        transform: translateY(-2px);
+    }
+
+    .zone-name {
+        color: white;
+        font-weight: 500;
+        margin-bottom: 0.25rem;
+    }
+
+    .zone-value {
+        color: var(--dragon-smoke);
+        font-size: 0.8rem;
+        font-family: monospace;
+    }
+
+    .select-all {
+        margin-bottom: 1rem;
+        padding: 0.75rem;
+        background: rgba(66, 133, 244, 0.1);
+        border: 1px solid rgba(66, 133, 244, 0.3);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .select-all:hover {
+        background: rgba(66, 133, 244, 0.2);
+    }
+
+    .select-all i {
+        color: var(--dragon-gcp);
+    }
+
+    .select-all span {
+        color: white;
+        font-weight: 500;
+    }
+
+    /* Permissions Info */
+    .permissions-card {
+        background: rgba(66, 133, 244, 0.1);
+        border: 1px solid rgba(66, 133, 244, 0.3);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-top: 1.5rem;
+    }
+
+    .permissions-title {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--dragon-gcp);
+        font-weight: 600;
+        margin-bottom: 1rem;
+    }
+
+    .permissions-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 1rem;
+    }
+
+    .permission-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: var(--dragon-ash);
+    }
+
+    .permission-item i {
+        color: var(--dragon-emerald);
+        font-size: 0.9rem;
+    }
+
+    /* Test Connection Button */
+    .test-connection {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 1.5rem;
+        background: rgba(66, 133, 244, 0.1);
+        border: 1px solid rgba(66, 133, 244, 0.3);
+        border-radius: 10px;
+        color: var(--dragon-gcp);
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 1rem;
+    }
+
+    .test-connection:hover {
+        background: rgba(66, 133, 244, 0.2);
+        transform: translateY(-2px);
+    }
+
+    .test-connection i {
+        font-size: 1.1rem;
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        justify-content: flex-end;
+    }
+
+    .btn {
+        padding: 1rem 2rem;
+        border-radius: 12px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        border: none;
+        font-size: 1rem;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--dragon-gcp), var(--dragon-gcp-dark));
+        color: white;
+        box-shadow: 0 8px 25px var(--dragon-gcp-glow);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 35px rgba(66, 133, 244, 0.4);
+    }
+
+    .btn-secondary {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(66, 133, 244, 0.3);
+        color: white;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+        background: rgba(66, 133, 244, 0.2);
+        transform: translateY(-2px);
+    }
+
+    .btn-success {
+        background: rgba(52, 168, 83, 0.2);
+        border: 1px solid rgba(52, 168, 83, 0.3);
+        color: var(--dragon-gcp-green);
+    }
+
+    .btn-success:hover:not(:disabled) {
+        background: rgba(52, 168, 83, 0.3);
+        transform: translateY(-2px);
+    }
+
+    .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    /* Info Cards */
+    .info-card {
+        background: rgba(17, 24, 39, 0.95);
+        border: 1px solid rgba(66, 133, 244, 0.2);
+        border-radius: 16px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .info-card h3 {
+        color: white;
+        font-size: 1.1rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .info-card h3 i {
+        color: var(--dragon-gcp);
+    }
+
+    .info-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .info-list li {
+        color: var(--dragon-ash);
+        padding: 0.5rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .info-list li:last-child {
+        border-bottom: none;
+    }
+
+    .info-list i {
+        color: var(--dragon-gcp);
+        width: 20px;
+    }
+
+    .info-list .text-success {
+        color: var(--dragon-gcp-green);
+    }
+
+    .info-list .text-warning {
+        color: var(--dragon-gcp-yellow);
+    }
+
+    .info-list .text-danger {
+        color: var(--dragon-gcp-red);
+    }
+
+    /* Steps Guide */
+    .steps-guide {
+        counter-reset: step;
+        list-style: none;
+        padding: 0;
+    }
+
+    .steps-guide li {
+        counter-increment: step;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 10px;
+        margin-bottom: 1rem;
+        color: var(--dragon-ash);
+    }
+
+    .steps-guide li::before {
+        content: counter(step);
+        width: 30px;
+        height: 30px;
+        background: var(--dragon-gcp);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        flex-shrink: 0;
+    }
+
+    /* Alert Messages */
+    .alert {
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        border: 1px solid transparent;
+    }
+
+    .alert-success {
+        background: rgba(52, 168, 83, 0.1);
+        border-color: rgba(52, 168, 83, 0.2);
+        color: var(--dragon-gcp-green);
+    }
+
+    .alert-danger {
+        background: rgba(234, 67, 53, 0.1);
+        border-color: rgba(234, 67, 53, 0.2);
+        color: var(--dragon-gcp-red);
+    }
+
+    .alert-warning {
+        background: rgba(251, 188, 5, 0.1);
+        border-color: rgba(251, 188, 5, 0.2);
+        color: var(--dragon-gcp-yellow);
+    }
+
+    .alert-info {
+        background: rgba(66, 133, 244, 0.1);
+        border-color: rgba(66, 133, 244, 0.2);
+        color: var(--dragon-gcp);
+    }
+
+    .alert i {
+        font-size: 1.25rem;
+    }
+
+    /* Loading Spinner */
+    .spinner {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top-color: var(--dragon-gcp);
+        animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    /* Tooltip */
+    .tooltip {
+        position: relative;
+        display: inline-block;
+    }
+
+    .tooltip .tooltip-text {
+        visibility: hidden;
+        background: var(--dragon-scale);
+        color: white;
+        text-align: center;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        position: absolute;
+        z-index: 1;
+        bottom: 125%;
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+        border: 1px solid rgba(66, 133, 244, 0.3);
+        font-size: 0.85rem;
+    }
+
+    .tooltip:hover .tooltip-text {
+        visibility: visible;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .header-content {
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .zone-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .permissions-list {
+            grid-template-columns: 1fr;
+        }
+        
+        .progress-steps {
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .progress-step {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .step-indicator {
+            margin: 0;
+        }
+    }
+</style>
+
+<div class="setup-container">
+    <!-- Header -->
+    <div class="setup-header">
+        <div class="header-content">
+            <div class="gcp-logo">
+                <i class="fab fa-google"></i>
+            </div>
+            <div class="header-text">
+                <h1>Configure GCP Connection</h1>
+                <p><i class="fas fa-info-circle"></i> Connect your Google Cloud Platform account to start monitoring your resources</p>
+                <p><i class="fas fa-shield-alt"></i> All credentials are encrypted before storage</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <i class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'danger' %}exclamation-circle{% elif category == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Progress Bar -->
+    <div class="setup-progress">
+        <div class="progress-steps">
+            <div class="progress-step {% if step >= 1 %}active{% endif %} {% if step > 1 %}completed{% endif %}">
+                <div class="step-indicator">1</div>
+                <div class="step-label">Credentials</div>
+            </div>
+            <div class="progress-step {% if step >= 2 %}active{% endif %} {% if step > 2 %}completed{% endif %}">
+                <div class="step-indicator">2</div>
+                <div class="step-label">Zones</div>
+            </div>
+            <div class="progress-step {% if step >= 3 %}active{% endif %} {% if step > 3 %}completed{% endif %}">
+                <div class="step-indicator">3</div>
+                <div class="step-label">Permissions</div>
+            </div>
+            <div class="progress-step {% if step >= 4 %}active{% endif %}">
+                <div class="step-indicator">4</div>
+                <div class="step-label">Complete</div>
+            </div>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: {{ (step / 4) * 100 }}%"></div>
+        </div>
+    </div>
+
+    <!-- Main Setup Card -->
+    <div class="setup-card">
+        <div class="card-header">
+            <i class="fas fa-key"></i>
+            <div>
+                <h2>GCP Service Account Configuration</h2>
+                <p>Enter your GCP service account details to establish connection</p>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('cloud.setup_gcp') }}" id="gcpSetupForm" enctype="multipart/form-data">
+            {{ form.hidden_tag() }}
+
+            <!-- Step 1: Credentials -->
+            <div class="form-section" id="step1">
+                <div class="section-title">
+                    <i class="fas fa-key"></i>
+                    <span>Step 1: GCP Service Account</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="account_name">
+                        <i class="fas fa-tag"></i> Account Name
+                    </label>
+                    <input type="text" class="form-control" id="account_name" name="account_name" 
+                           value="{{ config.account_name if config else 'GCP Account' }}" 
+                           placeholder="e.g., Production GCP Account">
+                    <div class="form-hint">
+                        <i class="fas fa-info-circle"></i> A friendly name to identify this GCP account
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="project_id">
+                        <i class="fas fa-folder"></i> Project ID *
+                    </label>
+                    <input type="text" class="form-control" id="project_id" name="project_id" 
+                           value="{{ config.project_id if config else '' }}" 
+                           placeholder="my-project-123456" required>
+                    <div class="form-hint">
+                        <i class="fas fa-info-circle"></i> Found in GCP Console > Project settings
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <i class="fas fa-file-code"></i> Service Account JSON *
+                    </label>
+                    
+                    <div class="json-upload-area" id="jsonUploadArea" onclick="document.getElementById('service_account_file').click()">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <h4>Upload Service Account JSON</h4>
+                        <p>Click to browse or drag and drop</p>
+                        <div class="btn">Choose File</div>
+                    </div>
+                    
+                    <input type="file" id="service_account_file" name="service_account_file" 
+                           accept=".json,application/json" style="display: none;" 
+                           onchange="handleFileSelect(this)">
+                    
+                    <textarea class="form-control" id="service_account_json" name="service_account_json" 
+                              rows="8" placeholder='{
+  "type": "service_account",
+  "project_id": "my-project",
+  "private_key_id": "...",
+  "private_key": "-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n",
+  "client_email": "...",
+  "client_id": "...",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token"
+}' style="display: none;">{{ config.service_account_json if config else '' }}</textarea>
+
+                    <div class="json-preview" id="jsonPreview">
+                        <pre id="jsonPreviewContent"></pre>
+                    </div>
+
+                    <div class="form-hint">
+                        <i class="fas fa-info-circle"></i> 
+                        <a href="#" onclick="openModal('serviceAccountModal'); return false;" class="tooltip">
+                            How to create a service account
+                            <span class="tooltip-text">Learn how to create and download service account keys</span>
+                        </a>
+                    </div>
+                </div>
+
+                <button type="button" class="test-connection" onclick="testGCPConnection()" id="testConnectionBtn">
+                    <i class="fas fa-plug"></i> Test Connection
+                </button>
+            </div>
+
+            <!-- Step 2: Zone Selection -->
+            <div class="form-section" id="step2" style="display: none;">
+                <div class="section-title">
+                    <i class="fas fa-globe"></i>
+                    <span>Step 2: Select GCP Zones to Monitor</span>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="scanAllZones" name="scan_all_zones" value="true" 
+                               {% if config and config.scan_all_zones %}checked{% endif %}>
+                        <span>Scan all GCP zones</span>
+                    </label>
+                    <div class="form-hint">
+                        <i class="fas fa-info-circle"></i> If unchecked, you can select specific zones below
+                    </div>
+                </div>
+
+                <div id="zoneSelector" {% if config and config.scan_all_zones %}style="display: none;"{% endif %}>
+                    <div class="select-all" onclick="toggleAllZones()">
+                        <i class="fas fa-check-square"></i>
+                        <span>Select All Zones</span>
+                    </div>
+
+                    {% set regions = {} %}
+                    {% for zone in available_zones %}
+                        {% set region = zone.region %}
+                        {% if region not in regions %}
+                            {% set _ = regions.update({region: []}) %}
+                        {% endif %}
+                        {% set _ = regions[region].append(zone) %}
+                    {% endfor %}
+
+                    <div class="zone-grid">
+                        {% for region, zones in regions.items() %}
+                        <div class="zone-group">
+                            <div class="zone-group-title">
+                                <i class="fas fa-map-marker-alt"></i> {{ region|replace('-', ' ')|title }}
+                            </div>
+                            {% for zone in zones %}
+                            <div class="zone-option">
+                                <input type="checkbox" name="selected_zones" value="{{ zone.value }}" 
+                                       id="zone_{{ zone.value.replace('-', '_').replace('.', '_') }}" 
+                                       {% if config and zone.value in config.selected_zones %}checked{% endif %}>
+                                <label for="zone_{{ zone.value.replace('-', '_').replace('.', '_') }}">
+                                    <span class="zone-name">{{ zone.label }}</span>
+                                    <span class="zone-value">{{ zone.value }}</span>
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Permissions -->
+            <div class="form-section" id="step3" style="display: none;">
+                <div class="section-title">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>Step 3: Required IAM Permissions</span>
+                </div>
+
+                <div class="permissions-card">
+                    <div class="permissions-title">
+                        <i class="fas fa-check-circle"></i>
+                        <span>The service account needs the following roles:</span>
+                    </div>
+
+                    <div class="permissions-list">
+                        <div class="permission-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Compute Viewer (roles/compute.viewer)</span>
+                        </div>
+                        <div class="permission-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Storage Object Viewer (roles/storage.objectViewer)</span>
+                        </div>
+                        <div class="permission-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Cloud SQL Viewer (roles/cloudsql.viewer)</span>
+                        </div>
+                        <div class="permission-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Kubernetes Engine Viewer (roles/container.viewer)</span>
+                        </div>
+                        <div class="permission-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Monitoring Viewer (roles/monitoring.viewer)</span>
+                        </div>
+                        <div class="permission-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Logs Viewer (roles/logging.viewer)</span>
+                        </div>
+                        <div class="permission-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>IAM Security Reviewer (roles/iam.securityReviewer)</span>
+                        </div>
+                        <div class="permission-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Resource Manager (roles/resourcemanager.projectViewer)</span>
+                        </div>
+                    </div>
+
+                    <div class="form-hint" style="margin-top: 1rem;">
+                        <i class="fas fa-info-circle"></i> 
+                        <a href="https://cloud.google.com/iam/docs/understanding-roles" target="_blank">
+                            Learn more about IAM roles
+                        </a>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 1.5rem;">
+                    <label>
+                        <input type="checkbox" id="confirmPermissions" name="confirm_permissions" required>
+                        <span>I have assigned the required roles to my service account</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Step 4: Complete -->
+            <div class="form-section" id="step4" style="display: none;">
+                <div class="section-title">
+                    <i class="fas fa-check-circle" style="color: var(--dragon-gcp-green);"></i>
+                    <span>Step 4: Complete Setup</span>
+                </div>
+
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i>
+                    <div>
+                        <strong>All steps completed!</strong>
+                        <p>Review your configuration below before saving.</p>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <h3><i class="fas fa-server"></i> Configuration Summary</h3>
+                    <ul class="info-list" id="configSummary">
+                        <!-- Will be filled by JavaScript -->
+                    </ul>
+                </div>
+
+                <div class="info-card">
+                    <h3><i class="fas fa-clock"></i> What happens next?</h3>
+                    <ul class="info-list">
+                        <li><i class="fas fa-check-circle text-success"></i> Your GCP connection will be tested</li>
+                        <li><i class="fas fa-check-circle text-success"></i> Resources will be discovered in selected zones</li>
+                        <li><i class="fas fa-check-circle text-success"></i> Security scans will start automatically</li>
+                        <li><i class="fas fa-check-circle text-success"></i> You'll be redirected to the dashboard</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="action-buttons">
+                <button type="button" class="btn btn-secondary" id="prevBtn" onclick="prevStep()" style="display: none;">
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button type="button" class="btn btn-primary" id="nextBtn" onclick="nextStep()">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+                <button type="submit" class="btn btn-success" id="submitBtn" style="display: none;">
+                    <i class="fas fa-save"></i> Save Configuration
+                </button>
+                <a href="{{ url_for('dashboard.dashboard') }}" class="btn btn-secondary" id="cancelBtn">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Right Column: Help & Information -->
+    <div class="info-sidebar">
+        <!-- Quick Steps -->
+        <div class="info-card">
+            <h3><i class="fas fa-list-ol"></i> Quick Setup Guide</h3>
+            <ol class="steps-guide">
+                <li>Create a service account in GCP Console</li>
+                <li>Assign required IAM roles</li>
+                <li>Create and download JSON key</li>
+                <li>Upload JSON key here</li>
+                <li>Select zones to monitor</li>
+                <li>Save and start monitoring</li>
+            </ol>
+        </div>
+
+        <!-- Help Links -->
+        <div class="info-card">
+            <h3><i class="fas fa-question-circle"></i> Helpful Links</h3>
+            <ul class="info-list">
+                <li>
+                    <i class="fas fa-external-link-alt"></i>
+                    <a href="https://console.cloud.google.com/iam-admin/serviceaccounts" target="_blank" style="color: var(--dragon-gcp);">
+                        GCP Service Accounts
+                    </a>
+                </li>
+                <li>
+                    <i class="fas fa-external-link-alt"></i>
+                    <a href="https://cloud.google.com/iam/docs/creating-managing-service-account-keys" target="_blank" style="color: var(--dragon-gcp);">
+                        Create Service Account Keys
+                    </a>
+                </li>
+                <li>
+                    <i class="fas fa-external-link-alt"></i>
+                    <a href="https://cloud.google.com/compute/docs/regions-zones" target="_blank" style="color: var(--dragon-gcp);">
+                        GCP Regions & Zones
+                    </a>
+                </li>
+                <li>
+                    <i class="fas fa-external-link-alt"></i>
+                    <a href="https://cloud.google.com/iam/docs/understanding-roles" target="_blank" style="color: var(--dragon-gcp);">
+                        IAM Roles Documentation
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Security Note -->
+        <div class="info-card">
+            <h3><i class="fas fa-shield-alt"></i> Security Note</h3>
+            <p style="color: var(--dragon-ash); line-height: 1.6;">
+                Your service account JSON key is encrypted using industry-standard AES-256 encryption before being stored. 
+                We never store secrets in plain text and all API calls are made over TLS 1.3.
+            </p>
+            <div class="form-hint" style="margin-top: 1rem;">
+                <i class="fas fa-check-circle text-success"></i> SOC 2 Type II compliant
+            </div>
+            <div class="form-hint">
+                <i class="fas fa-check-circle text-success"></i> GDPR compliant
+            </div>
+        </div>
+
+        <!-- Service Account JSON Format -->
+        <div class="info-card">
+            <h3><i class="fas fa-code"></i> Service Account JSON Format</h3>
+            <pre style="background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 8px; color: var(--dragon-ash); font-size: 0.75rem; overflow-x: auto;">
+{
+  "type": "service_account",
+  "project_id": "your-project-id",
+  "private_key_id": "key-id",
+  "private_key": "-----BEGIN PRIVATE KEY-----\\n...\\n-----END PRIVATE KEY-----\\n",
+  "client_email": "service-account@project.iam.gserviceaccount.com",
+  "client_id": "123456789",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token"
+}
+            </pre>
+        </div>
+    </div>
+</div>
+
+<!-- Service Account Creation Modal -->
+<div class="modal" id="serviceAccountModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-user-cog"></i> How to Create a Service Account</h3>
+            <button class="modal-close" onclick="closeModal('serviceAccountModal')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <ol class="steps-guide" style="counter-reset: step; color: var(--dragon-ash);">
+                <li>Go to <a href="https://console.cloud.google.com/iam-admin/serviceaccounts" target="_blank">GCP Service Accounts</a></li>
+                <li>Select your project or create a new one</li>
+                <li>Click "Create Service Account"</li>
+                <li>Enter a name and description for the service account</li>
+                <li>Click "Create and Continue"</li>
+                <li>Assign the following roles:
+                    <ul style="margin-top: 0.5rem; margin-left: 1.5rem;">
+                        <li>Compute Viewer</li>
+                        <li>Storage Object Viewer</li>
+                        <li>Cloud SQL Viewer</li>
+                        <li>Kubernetes Engine Viewer</li>
+                        <li>Monitoring Viewer</li>
+                        <li>Logs Viewer</li>
+                    </ul>
+                </li>
+                <li>Click "Continue" then "Done"</li>
+                <li>Find the created service account, click on it</li>
+                <li>Go to "Keys" tab, click "Add Key" > "Create New Key"</li>
+                <li>Choose JSON format and click "Create"</li>
+                <li>The JSON key file will be downloaded automatically</li>
+            </ol>
+            <div class="alert alert-warning" style="margin-top: 1rem;">
+                <i class="fas fa-exclamation-triangle"></i>
+                Keep this JSON file secure! It contains private keys that grant access to your GCP resources.
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-primary" onclick="closeModal('serviceAccountModal')">Got it</button>
+        </div>
+    </div>
+</div>
+
+<!-- JSON Validation Modal -->
+<div class="modal" id="jsonValidationModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-file-code"></i> JSON Validation</h3>
+            <button class="modal-close" onclick="closeModal('jsonValidationModal')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body" id="jsonValidationContent">
+            <!-- Will be filled dynamically -->
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-primary" onclick="closeModal('jsonValidationModal')">OK</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentStep = 1;
+    const totalSteps = 4;
+    let uploadedJsonContent = null;
+
+    // Toggle password visibility (if any password fields are added)
+    function togglePassword(fieldId) {
+        const field = document.getElementById(fieldId);
+        const button = field.nextElementSibling;
+        const icon = button.querySelector('i');
+        
+        if (field.type === 'password') {
+            field.type = 'text';
+            icon.className = 'fas fa-eye-slash';
+        } else {
+            field.type = 'password';
+            icon.className = 'fas fa-eye';
+        }
+    }
+
+    // Handle file selection
+    function handleFileSelect(input) {
+        const file = input.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const content = e.target.result;
+                const json = JSON.parse(content);
+                
+                // Validate required fields
+                const requiredFields = ['type', 'project_id', 'private_key_id', 'private_key', 'client_email', 'client_id'];
+                const missingFields = requiredFields.filter(field => !json[field]);
+                
+                if (missingFields.length > 0) {
+                    showValidationError(`Missing required fields: ${missingFields.join(', ')}`);
+                    return;
+                }
+                
+                if (json.type !== 'service_account') {
+                    showValidationError('Invalid JSON: type must be "service_account"');
+                    return;
+                }
+                
+                // Auto-fill project_id if not set
+                const projectIdField = document.getElementById('project_id');
+                if (!projectIdField.value && json.project_id) {
+                    projectIdField.value = json.project_id;
+                }
+                
+                // Store the JSON
+                uploadedJsonContent = content;
+                document.getElementById('service_account_json').value = content;
+                document.getElementById('service_account_json').style.display = 'block';
+                
+                // Show preview
+                const preview = document.getElementById('jsonPreview');
+                const previewContent = document.getElementById('jsonPreviewContent');
+                
+                // Mask private key for preview
+                const previewJson = {...json};
+                if (previewJson.private_key) {
+                    previewJson.private_key = previewJson.private_key.substring(0, 50) + '... [hidden]';
+                }
+                
+                previewContent.textContent = JSON.stringify(previewJson, null, 2);
+                preview.classList.add('active');
+                
+                // Update upload area
+                document.querySelector('.json-upload-area h4').textContent = 'File loaded: ' + file.name;
+                document.querySelector('.json-upload-area p').textContent = 'Click to change file';
+                
+                showNotification('Service account JSON loaded successfully', 'success');
+                
+            } catch (error) {
+                showValidationError('Invalid JSON file: ' + error.message);
+            }
+        };
+        
+        reader.readAsText(file);
+    }
+
+    function showValidationError(message) {
+        const modal = document.getElementById('jsonValidationModal');
+        const content = document.getElementById('jsonValidationContent');
+        content.innerHTML = `
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-circle"></i>
+                ${message}
+            </div>
+        `;
+        openModal('jsonValidationModal');
+    }
+
+    // Navigation functions
+    function nextStep() {
+        if (currentStep < totalSteps) {
+            // Validate current step
+            if (!validateStep(currentStep)) {
+                return;
+            }
+
+            // Hide current step
+            document.getElementById(`step${currentStep}`).style.display = 'none';
+            
+            // Show next step
+            currentStep++;
+            document.getElementById(`step${currentStep}`).style.display = 'block';
+            
+            // Update buttons
+            updateNavigation();
+            
+            // Update progress bar
+            updateProgress();
+            
+            // If we reached step 4, update summary
+            if (currentStep === 4) {
+                updateSummary();
+            }
+        }
+    }
+
+    function prevStep() {
+        if (currentStep > 1) {
+            // Hide current step
+            document.getElementById(`step${currentStep}`).style.display = 'none';
+            
+            // Show previous step
+            currentStep--;
+            document.getElementById(`step${currentStep}`).style.display = 'block';
+            
+            // Update buttons
+            updateNavigation();
+            
+            // Update progress bar
+            updateProgress();
+        }
+    }
+
+    function validateStep(step) {
+        switch(step) {
+            case 1:
+                // Validate credentials
+                const projectId = document.getElementById('project_id').value;
+                const serviceAccountJson = document.getElementById('service_account_json').value;
+                
+                if (!projectId) {
+                    alert('Please enter your GCP Project ID');
+                    return false;
+                }
+                
+                if (!serviceAccountJson && !uploadedJsonContent) {
+                    alert('Please upload your service account JSON file');
+                    return false;
+                }
+                
+                // Validate project ID format
+                const projectIdRegex = /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/;
+                if (!projectIdRegex.test(projectId)) {
+                    alert('Please enter a valid GCP Project ID (lowercase letters, numbers, and hyphens only)');
+                    return false;
+                }
+                return true;
+                
+            case 3:
+                // Validate permissions confirmation
+                const confirmPerms = document.getElementById('confirmPermissions').checked;
+                if (!confirmPerms) {
+                    alert('Please confirm that you have assigned the required IAM roles');
+                    return false;
+                }
+                return true;
+                
+            default:
+                return true;
+        }
+    }
+
+    function updateNavigation() {
+        // Update Previous button
+        const prevBtn = document.getElementById('prevBtn');
+        prevBtn.style.display = currentStep > 1 ? 'inline-flex' : 'none';
+        
+        // Update Next/Submit buttons
+        const nextBtn = document.getElementById('nextBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        
+        if (currentStep === totalSteps) {
+            nextBtn.style.display = 'none';
+            submitBtn.style.display = 'inline-flex';
+        } else {
+            nextBtn.style.display = 'inline-flex';
+            submitBtn.style.display = 'none';
+        }
+    }
+
+    function updateProgress() {
+        // Update progress bar
+        const progressFill = document.querySelector('.progress-fill');
+        progressFill.style.width = (currentStep / totalSteps) * 100 + '%';
+        
+        // Update step indicators
+        document.querySelectorAll('.progress-step').forEach((step, index) => {
+            const stepNum = index + 1;
+            step.classList.remove('active', 'completed');
+            
+            if (stepNum === currentStep) {
+                step.classList.add('active');
+            } else if (stepNum < currentStep) {
+                step.classList.add('completed');
+            }
+        });
+    }
+
+    // Test GCP Connection
+    function testGCPConnection() {
+        const btn = document.getElementById('testConnectionBtn');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Testing...';
+        btn.disabled = true;
+
+        const data = {
+            project_id: document.getElementById('project_id').value,
+            service_account_json: document.getElementById('service_account_json').value || uploadedJsonContent
+        };
+
+        fetch('{{ url_for("cloud.test_gcp_connection") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token() }}'
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showNotification('Connection successful! Found project: ' + data.project_name, 'success');
+            } else {
+                showNotification('Connection failed: ' + data.error, 'error');
+            }
+        })
+        .catch(error => {
+            showNotification('Error testing connection', 'error');
+        })
+        .finally(() => {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+    }
+
+    // Zone selection
+    document.getElementById('scanAllZones').addEventListener('change', function(e) {
+        const zoneSelector = document.getElementById('zoneSelector');
+        zoneSelector.style.display = e.target.checked ? 'none' : 'block';
+    });
+
+    function toggleAllZones() {
+        const checkboxes = document.querySelectorAll('input[name="selected_zones"]');
+        const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+        
+        checkboxes.forEach(cb => {
+            cb.checked = !allChecked;
+        });
+    }
+
+    // Update configuration summary
+    function updateSummary() {
+        const summary = document.getElementById('configSummary');
+        const accountName = document.getElementById('account_name').value || 'GCP Account';
+        const projectId = document.getElementById('project_id').value;
+        const scanAll = document.getElementById('scanAllZones').checked;
+        
+        let zones = [];
+        if (!scanAll) {
+            document.querySelectorAll('input[name="selected_zones"]:checked').forEach(cb => {
+                const label = document.querySelector(`label[for="${cb.id}"] .zone-name`).textContent;
+                zones.push(label);
+            });
+        }
+
+        // Get client email from JSON if available
+        let clientEmail = 'Not provided';
+        try {
+            const json = JSON.parse(document.getElementById('service_account_json').value || uploadedJsonContent);
+            if (json.client_email) {
+                clientEmail = json.client_email;
+            }
+        } catch (e) {
+            // Ignore parsing errors
+        }
+
+        summary.innerHTML = `
+            <li><i class="fas fa-tag"></i> <strong>Account Name:</strong> ${accountName}</li>
+            <li><i class="fas fa-folder"></i> <strong>Project ID:</strong> ${projectId}</li>
+            <li><i class="fas fa-envelope"></i> <strong>Client Email:</strong> ${clientEmail}</li>
+            <li><i class="fas fa-globe"></i> <strong>Zones:</strong> ${scanAll ? 'All zones' : zones.join(', ') || 'None selected'}</li>
+        `;
+    }
+
+    // Notification system
+    function showNotification(message, type) {
+        const toast = document.createElement('div');
+        toast.className = `alert alert-${type}`;
+        toast.innerHTML = `
+            <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+            ${message}
+        `;
+        
+        const container = document.querySelector('.flash-messages') || document.createElement('div');
+        if (!container.parentNode) {
+            container.className = 'flash-messages';
+            document.querySelector('.setup-container').insertBefore(container, document.querySelector('.setup-card'));
+        }
+        
+        container.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.remove();
+        }, 5000);
+    }
+
+    // Modal functions
+    function openModal(modalId) {
+        document.getElementById(modalId).classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).classList.remove('active');
+        document.body.style.overflow = 'auto';
+    }
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        // Hide all steps except first
+        for (let i = 2; i <= totalSteps; i++) {
+            document.getElementById(`step${i}`).style.display = 'none';
+        }
+        
+        // Update navigation
+        updateNavigation();
+        
+        // Close modals when clicking outside
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeModal(this.id);
+                }
+            });
+        });
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal.active').forEach(modal => {
+                    closeModal(modal.id);
+                });
+            }
+        });
+        
+        // Drag and drop support
+        const uploadArea = document.getElementById('jsonUploadArea');
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = 'var(--dragon-gcp)';
+            uploadArea.style.background = 'rgba(66, 133, 244, 0.05)';
+        });
+        
+        uploadArea.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = 'rgba(66, 133, 244, 0.3)';
+            uploadArea.style.background = 'none';
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = 'rgba(66, 133, 244, 0.3)';
+            uploadArea.style.background = 'none';
+            
+            const file = e.dataTransfer.files[0];
+            if (file && file.type === 'application/json') {
+                const input = document.getElementById('service_account_file');
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(file);
+                input.files = dataTransfer.files;
+                handleFileSelect(input);
+            } else {
+                showValidationError('Please drop a valid JSON file');
+            }
+        });
+    });
+</script>
+
+<style>
+    /* Additional styles */
+    .password-field {
+        position: relative;
+    }
+
+    .btn-show-password {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: var(--dragon-smoke);
+        cursor: pointer;
+        padding: 4px;
+        transition: color 0.3s ease;
+        height: 24px;
+        width: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-show-password:hover {
+        color: white;
+    }
+
+    /* Modal styles */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(5px);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+    }
+
+    .modal.active {
+        display: flex;
+    }
+
+    .modal-content {
+        background: linear-gradient(135deg, rgba(17, 24, 39, 0.98), rgba(31, 41, 55, 0.98));
+        border: 1px solid rgba(66, 133, 244, 0.3);
+        border-radius: 16px;
+        width: 100%;
+        max-width: 600px;
+        max-height: 90vh;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .modal-header h3 {
+        color: white;
+        font-size: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin: 0;
+    }
+
+    .modal-header h3 i {
+        color: var(--dragon-gcp);
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        color: var(--dragon-smoke);
+        font-size: 1.25rem;
+        cursor: pointer;
+        transition: color 0.3s ease;
+    }
+
+    .modal-close:hover {
+        color: white;
+    }
+
+    .modal-body {
+        padding: 1.5rem;
+        overflow-y: auto;
+    }
+
+    .modal-footer {
+        padding: 1.5rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    /* Info sidebar */
+    .info-sidebar {
+        margin-top: 2rem;
+    }
+
+    @media (min-width: 992px) {
+        .setup-container {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 2rem;
+        }
+        
+        .info-sidebar {
+            margin-top: 0;
+        }
+    }
+
+    /* Text colors */
+    .text-success {
+        color: var(--dragon-gcp-green);
+    }
+
+    .text-warning {
+        color: var(--dragon-gcp-yellow);
+    }
+
+    .text-danger {
+        color: var(--dragon-gcp-red);
+    }
+
+    .text-gcp {
+        color: var(--dragon-gcp);
+    }
+
+    /* Links */
+    a {
+        color: var(--dragon-gcp);
+        text-decoration: none;
+    }
+
+    a:hover {
+        text-decoration: underline;
+    }
+
+    /* Form validation */
+    .form-control:invalid {
+        border-color: var(--dragon-gcp-red);
+    }
+
+    .form-control:invalid:focus {
+        box-shadow: 0 0 0 3px rgba(234, 67, 53, 0.1);
+    }
+
+    /* Code block */
+    pre {
+        font-family: 'Monaco', 'Menlo', monospace;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+    }
+
+    /* Zone grid scrollbar */
+    .zone-grid::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    .zone-grid::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 4px;
+    }
+
+    .zone-grid::-webkit-scrollbar-thumb {
+        background: var(--dragon-gcp);
+        border-radius: 4px;
+    }
+
+    .zone-grid::-webkit-scrollbar-thumb:hover {
+        background: var(--dragon-gcp-light);
+    }
+
+    /* JSON preview scrollbar */
+    .json-preview pre::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+
+    .json-preview pre::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .json-preview pre::-webkit-scrollbar-thumb {
+        background: var(--dragon-gcp);
+        border-radius: 3px;
+    }
+</style>
+{% endblock %}

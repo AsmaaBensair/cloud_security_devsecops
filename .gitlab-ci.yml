@@ -1,0 +1,136 @@
+# ==========================================
+# AutoGuardian - Secure DevSecOps Pipeline
+# ==========================================
+
+stages:
+  - install
+  - test
+  - security
+  - build
+  - container_scan
+  - deploy
+
+# ------------------------------------------
+# GLOBAL VARIABLES
+# ------------------------------------------
+variables:
+  PYTHON_VERSION: "3.11"
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+  DOCKER_HOST: tcp://docker:2375
+  DOCKER_TLS_CERTDIR: ""
+
+  IMAGE_NAME: "$CI_REGISTRY_IMAGE/backend"
+  IMAGE_TAG: "$CI_COMMIT_SHORT_SHA"
+
+# ==========================================
+# INSTALL DEPENDENCIES
+# ==========================================
+install-dependencies:
+  stage: install
+  image: python:${PYTHON_VERSION}-slim
+  script:
+    - pip install --upgrade pip
+    - pip install -r backend/requirements.txt
+  cache:
+    paths:
+      - .cache/pip/
+
+# ==========================================
+# UNIT TESTS
+# ==========================================
+unit-tests:
+  stage: test
+  image: python:${PYTHON_VERSION}-slim
+  script:
+    - pip install -r backend/requirements.txt
+    - pip install pytest pytest-cov
+    - pytest backend/tests --cov=backend --cov-report=xml
+  artifacts:
+    paths:
+      - coverage.xml
+
+# ==========================================
+# SECURITY — SAST (Code Scan)
+# ==========================================
+sast-scan:
+  stage: security
+  image: python:${PYTHON_VERSION}
+  script:
+    - pip install bandit
+    - bandit -r backend/app -ll
+
+# ==========================================
+# SECURITY — Dependency Vulnerabilities
+# ==========================================
+dependency-scan:
+  stage: security
+  image: python:${PYTHON_VERSION}
+  script:
+    - pip install pip-audit safety
+    - pip-audit -r backend/requirements.txt
+    - safety check -r backend/requirements.txt
+
+# ==========================================
+# BUILD + PUSH DOCKER IMAGE
+# ==========================================
+build-backend-image:
+  stage: build
+  image: docker:24
+  services:
+    - docker:24-dind
+  before_script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+  script:
+    - docker build -t $IMAGE_NAME:$IMAGE_TAG ./backend
+    - docker tag $IMAGE_NAME:$IMAGE_TAG $IMAGE_NAME:latest
+    - docker push $IMAGE_NAME:$IMAGE_TAG
+    - docker push $IMAGE_NAME:latest
+
+# ==========================================
+# SECURITY — CONTAINER IMAGE SCAN
+# ==========================================
+container-scan:
+  stage: container_scan
+  image:
+    name: aquasec/trivy:latest
+    entrypoint: [""]
+  services:
+    - docker:24-dind
+  before_script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+  script:
+    - trivy image --exit-code 1 --severity HIGH,CRITICAL $IMAGE_NAME:$IMAGE_TAG
+
+# ==========================================
+# DEPLOY (Docker Runtime)
+# ==========================================
+deploy-production:
+  stage: deploy
+  image: docker:24
+  services:
+    - docker:24-dind
+  before_script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+  script:
+    # Pull secure image
+    - docker pull $IMAGE_NAME:$IMAGE_TAG
+
+    # Remove old container
+    - docker rm -f autoguardian || true
+
+    # Run new container
+    - |
+      docker run -d \
+        --name autoguardian \
+        -p 8000:5000 \
+        -e DATABASE_URL="$DATABASE_URL" \
+        -e SECRET_KEY="$SECRET_KEY" \
+        -e JWT_SECRET_KEY="$JWT_SECRET_KEY" \
+        -e REDIS_URL="$REDIS_URL" \
+        -e FLASK_ENV=production \
+        -e FLASK_DEBUG=0 \
+        $IMAGE_NAME:$IMAGE_TAG
+
+  only:
+    - main

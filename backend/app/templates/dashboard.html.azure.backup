@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - AutoGuardian{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="container">
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+            <div class="header-left">
+                <h1><i class="fas fa-tachometer-alt"></i> Dashboard</h1>
+                <p class="welcome">Welcome back, <strong>{{ user.name }}</strong>! Last login: Just now</p>
+            </div>
+            <div class="header-right">
+                <div class="quick-actions">
+                    <button class="btn-action" onclick="refreshDashboard()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                    <button class="btn-action">
+                        <i class="fas fa-plus"></i> Add Resource
+                    </button>
+                    <div class="user-dropdown">
+                        <div class="user-avatar">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                        <div class="dropdown-content">
+                            <a href="#"><i class="fas fa-user-cog"></i> Profile Settings</a>
+                            <a href="#"><i class="fas fa-cog"></i> Account Settings</a>
+                            <a href="{{ url_for('auth.logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cloud Status Summary -->
+        <div class="summary-cards">
+            <div class="summary-card">
+                <div class="card-icon primary">
+                    <i class="fas fa-cloud"></i>
+                </div>
+                <div class="card-content">
+                    <h3>Cloud Type</h3>
+                    <p class="card-value">{{ cloud_account.cloud_type|title if cloud_account else 'Not Configured' }}</p>
+                </div>
+            </div>
+            <div class="summary-card">
+                <div class="card-icon success">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="card-content">
+                    <h3>Status</h3>
+                    <p class="card-value">Active</p>
+                </div>
+            </div>
+            <div class="summary-card">
+                <div class="card-icon warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="card-content">
+                    <h3>Alerts</h3>
+                    <p class="card-value">0 Active</p>
+                </div>
+            </div>
+            <div class="summary-card">
+                <div class="card-icon info">
+                    <i class="fas fa-server"></i>
+                </div>
+                <div class="card-content">
+                    <h3>Resources</h3>
+                    <p class="card-value">0 Monitored</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- User Profile Card -->
+            <div class="dashboard-card profile-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-user-circle"></i> User Profile</h3>
+                    <a href="#" class="card-action"><i class="fas fa-edit"></i> Edit</a>
+                </div>
+                <div class="card-body">
+                    <div class="profile-info">
+                        <div class="profile-avatar">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                        <div class="profile-details">
+                            <h4>{{ user.name }}</h4>
+                            <p class="user-email">{{ user.email }}</p>
+                            <div class="profile-stats">
+                                <div class="stat">
+                                    <span class="stat-label">Role:</span>
+                                    <span class="stat-value badge {{ user.role }}">{{ user.role }}</span>
+                                </div>
+                                <div class="stat">
+                                    <span class="stat-label">Member Since:</span>
+                                    <span class="stat-value">{{ user.created_at.strftime('%b %d, %Y') if user.created_at else 'N/A' }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-actions">
+                        <a href="#" class="btn-outline"><i class="fas fa-key"></i> Change Password</a>
+                        <a href="#" class="btn-outline"><i class="fas fa-bell"></i> Notifications</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cloud Configuration Card -->
+            <div class="dashboard-card cloud-config-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-cloud"></i> Cloud Configuration</h3>
+                    <a href="#" class="card-action"><i class="fas fa-cog"></i> Configure</a>
+                </div>
+                <div class="card-body">
+                    {% if cloud_account %}
+                    <div class="cloud-config">
+                        <div class="cloud-badge {{ cloud_account.cloud_type }}">
+                            <i class="fas 
+                                {% if cloud_account.cloud_type == 'private' %}fa-server
+                                {% elif cloud_account.cloud_type == 'public' %}fa-cloud
+                                {% else %}fa-network-wired{% endif %}"></i>
+                            <span>{{ cloud_account.cloud_type|title }} Cloud</span>
+                        </div>
+                        
+                        <div class="config-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Status:</span>
+                                <span class="detail-value success">Connected</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Connection:</span>
+                                <span class="detail-value">Established</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Last Sync:</span>
+                                <span class="detail-value">Just now</span>
+                            </div>
+                        </div>
+
+                        <div class="config-description">
+                            <p>
+                                {% if cloud_account.cloud_type == 'private' %}
+                                Your private cloud infrastructure is ready for monitoring. Install agents on your VMs to begin.
+                                {% elif cloud_account.cloud_type == 'public' %}
+                                Public cloud integration is active. Configure specific services to monitor.
+                                {% else %}
+                                Hybrid cloud setup is configured. Manage both private and public resources.
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="no-config">
+                        <div class="no-config-icon">
+                            <i class="fas fa-cloud-slash"></i>
+                        </div>
+                        <h4>No Cloud Configured</h4>
+                        <p>You haven't configured any cloud environment yet.</p>
+                        <a href="#" class="btn-primary"><i class="fas fa-plus"></i> Add Cloud Configuration</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Quick Actions Card -->
+            <div class="dashboard-card quick-actions-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+                </div>
+                <div class="card-body">
+                    <div class="action-grid">
+                        <a href="#" class="action-item">
+                            <div class="action-icon primary">
+                                <i class="fas fa-plus-circle"></i>
+                            </div>
+                            <span>Add Server</span>
+                        </a>
+                        <a href="#" class="action-item">
+                            <div class="action-icon success">
+                                <i class="fas fa-download"></i>
+                            </div>
+                            <span>Download Agent</span>
+                        </a>
+                        <a href="#" class="action-item">
+                            <div class="action-icon warning">
+                                <i class="fas fa-cog"></i>
+                            </div>
+                            <span>Settings</span>
+                        </a>
+                        <a href="#" class="action-item">
+                            <div class="action-icon info">
+                                <i class="fas fa-chart-bar"></i>
+                            </div>
+                            <span>View Reports</span>
+                        </a>
+                        <a href="#" class="action-item">
+                            <div class="action-icon danger">
+                                <i class="fas fa-bell"></i>
+                            </div>
+                            <span>Alerts</span>
+                        </a>
+                        <a href="{{ url_for('auth.logout') }}" class="action-item">
+                            <div class="action-icon dark">
+                                <i class="fas fa-sign-out-alt"></i>
+                            </div>
+                            <span>Logout</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coming Soon Features -->
+            <div class="dashboard-card features-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-rocket"></i> Coming Soon in Part 2</h3>
+                </div>
+                <div class="card-body">
+                    <div class="features-list">
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="feature-content">
+                                <h4>Real-time Monitoring</h4>
+                                <p>Live metrics and performance tracking</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <div class="feature-content">
+                                <h4>Security Dashboard</h4>
+                                <p>Threat detection and security alerts</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-file-alt"></i>
+                            </div>
+                            <div class="feature-content">
+                                <h4>Log Analysis</h4>
+                                <p>Centralized log management and analysis</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <div class="feature-content">
+                                <h4>Auto-correction</h4>
+                                <p>Automated incident response and remediation</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Getting Started Guide -->
+            <div class="dashboard-card guide-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-graduation-cap"></i> Getting Started</h3>
+                </div>
+                <div class="card-body">
+                    <ol class="guide-steps">
+                        <li>
+                            <strong>Configure Your Cloud</strong>
+                            <p>Set up your {{ cloud_account.cloud_type if cloud_account else 'cloud' }} environment details</p>
+                        </li>
+                        <li>
+                            <strong>Install Monitoring Agent</strong>
+                            <p>Deploy agents on your servers/VMs (for Private Cloud)</p>
+                        </li>
+                        <li>
+                            <strong>Set Up Alerts</strong>
+                            <p>Configure notification rules and thresholds</p>
+                        </li>
+                        <li>
+                            <strong>Review Security Policies</strong>
+                            <p>Set up security rules and compliance checks</p>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="dashboard-card activity-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-history"></i> Recent Activity</h3>
+                </div>
+                <div class="card-body">
+                    <div class="activity-list">
+                        <div class="activity-item">
+                            <div class="activity-icon success">
+                                <i class="fas fa-user-plus"></i>
+                            </div>
+                            <div class="activity-content">
+                                <p>Account created successfully</p>
+                                <span class="activity-time">Just now</span>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-icon info">
+                                <i class="fas fa-cloud"></i>
+                            </div>
+                            <div class="activity-content">
+                                <p>Cloud type configured: {{ cloud_account.cloud_type|title if cloud_account else 'None' }}</p>
+                                <span class="activity-time">Just now</span>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-icon warning">
+                                <i class="fas fa-exclamation-circle"></i>
+                            </div>
+                            <div class="activity-content">
+                                <p>No monitoring agents installed</p>
+                                <span class="activity-time">1 minute ago</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function refreshDashboard() {
+    const refreshBtn = document.querySelector('.btn-action .fa-sync-alt');
+    refreshBtn.classList.add('fa-spin');
+    
+    // Simulate refresh
+    setTimeout(() => {
+        refreshBtn.classList.remove('fa-spin');
+        // In production, this would reload data from API
+        alert('Dashboard refreshed!');
+    }, 1000);
+}
+
+// User dropdown functionality
+document.querySelector('.user-dropdown').addEventListener('click', function(e) {
+    e.stopPropagation();
+    this.classList.toggle('active');
+});
+
+// Close dropdown when clicking outside
+document.addEventListener('click', function() {
+    document.querySelector('.user-dropdown').classList.remove('active');
+});
+</script>
+{% endblock %}

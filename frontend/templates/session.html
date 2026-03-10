@@ -1,0 +1,2102 @@
+{% extends "base.html" %}
+
+{% block title %}Session Management - AutoGuardian{% endblock %}
+
+{% block content %}
+<div class="session-management-container">
+    <!-- Header Section -->
+    <div class="session-header">
+        <div class="header-content">
+            <h1><i class="fas fa-desktop"></i> Session Management</h1>
+            <p class="subtitle">Monitor and manage your active sessions across devices</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn-refresh" onclick="refreshSessions()" title="Refresh sessions">
+                <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+            <button class="btn-logout-all" onclick="logoutAllSessions()" title="Logout from all devices">
+                <i class="fas fa-sign-out-alt"></i> Logout All
+            </button>
+        </div>
+    </div>
+
+    <!-- Current Session Info -->
+    <div class="current-session-card">
+        <div class="card-header">
+            <h3><i class="fas fa-laptop"></i> Current Session</h3>
+            <span class="session-badge active">Active Now</span>
+        </div>
+        <div class="card-body">
+            <div class="session-info">
+                <div class="session-icon">
+                    <i class="fas fa-laptop-house"></i>
+                </div>
+                <div class="session-details">
+                    <h4>{{ current_session.device_info.browser }} on {{ current_session.device_info.os }}</h4>
+                    <div class="session-meta">
+                        <span class="meta-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <strong>Location:</strong> {{ current_session.location.city }}, {{ current_session.location.country }}
+                        </span>
+                        <span class="meta-item">
+                            <i class="fas fa-network-wired"></i>
+                            <strong>IP Address:</strong> {{ current_session.ip_address }}
+                        </span>
+                        <span class="meta-item">
+                            <i class="fas fa-clock"></i>
+                            {% if current_session %}
+                                <strong>Started:</strong> {{ current_session.login_time.strftime('%Y-%m-%d %H:%M:%S') }}
+                            {% else %}
+                                <strong>Started:</strong> N/A
+                            {% endif %}
+                        </span>
+                        <span class="meta-item">
+                            <i class="fas fa-hourglass-half"></i>
+                            <strong>Duration:</strong> {{ current_session.duration }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="session-actions">
+                <button class="btn-session-action" onclick="terminateSession('{{ current_session.session_id }}')" title="Terminate this session">
+                    <i class="fas fa-power-off"></i> Terminate
+                </button>
+                <button class="btn-session-action secondary" onclick="showSessionDetails('{{ current_session.session_id }}')" title="View details">
+                    <i class="fas fa-info-circle"></i> Details
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Sessions -->
+    <div class="sessions-section">
+        <div class="section-header">
+            <h3><i class="fas fa-desktop"></i> Active Sessions</h3>
+            <span class="session-count">{{ active_sessions|length - 1 }} other active sessions</span>
+        </div>
+        
+        {% if active_sessions|length > 1 %}
+        <div class="sessions-grid">
+            {% for session in active_sessions %}
+                {% if session.session_id != current_session.session_id %}
+                <div class="session-card" data-session-id="{{ session.session_id }}">
+                    <div class="session-card-header">
+                        <div class="session-status">
+                            <span class="status-indicator active"></span>
+                            <span class="status-text">Active</span>
+                        </div>
+                        {% if session.device_info.is_mobile %}
+                        <span class="device-type mobile">
+                            <i class="fas fa-mobile-alt"></i> Mobile
+                        </span>
+                        {% else %}
+                        <span class="device-type desktop">
+                            <i class="fas fa-desktop"></i> Desktop
+                        </span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="session-card-body">
+                        <div class="device-info">
+                            <div class="device-icon">
+                                {% if session.device_info.browser == 'Chrome' %}
+                                    <i class="fab fa-chrome"></i>
+                                {% elif session.device_info.browser == 'Firefox' %}
+                                    <i class="fab fa-firefox"></i>
+                                {% elif session.device_info.browser == 'Safari' %}
+                                    <i class="fab fa-safari"></i>
+                                {% elif session.device_info.browser == 'Edge' %}
+                                    <i class="fab fa-edge"></i>
+                                {% else %}
+                                    <i class="fas fa-globe"></i>
+                                {% endif %}
+                            </div>
+                            <div class="device-details">
+                                <h4>{{ session.device_info.browser }}</h4>
+                                <p>{{ session.device_info.os }}</p>
+                                {% if session.device_info.device %}
+                                <p class="device-model">{{ session.device_info.device }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="session-meta-info">
+                            <div class="meta-row">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>{{ session.location.city }}, {{ session.location.country }}</span>
+                            </div>
+                            <div class="meta-row">
+                                <i class="fas fa-clock"></i>
+                                <span>Logged in: {{ session.login_time.strftime('%b %d, %H:%M') }}</span>
+                            </div>
+                            <div class="meta-row">
+                                <i class="fas fa-hourglass-half"></i>
+                                <span>{{ session.duration }}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="session-card-actions">
+                            <button class="btn-action terminate" onclick="terminateSession('{{ session.session_id }}')" title="Terminate session">
+                                <i class="fas fa-power-off"></i>
+                            </button>
+                            <button class="btn-action details" onclick="showSessionDetails('{{ session.session_id }}')" title="View details">
+                                <i class="fas fa-info-circle"></i>
+                            </button>
+                            <button class="btn-action refresh" onclick="refreshSession('{{ session.session_id }}')" title="Refresh session">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-sessions">
+            <i class="fas fa-user-check"></i>
+            <p>No other active sessions found</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Recent Sessions History -->
+    <div class="sessions-history">
+        <div class="section-header">
+            <h3><i class="fas fa-history"></i> Recent Sessions History</h3>
+            <button class="btn-clear-history" onclick="clearSessionHistory()" title="Clear history">
+                <i class="fas fa-trash-alt"></i> Clear History
+            </button>
+        </div>
+        
+        <div class="history-table-container">
+            <table class="sessions-table">
+                <thead>
+                    <tr>
+                        <th>
+                            <input type="checkbox" id="selectAllHistory" onchange="toggleAllHistory(this.checked)">
+                        </th>
+                        <th>Device & Browser</th>
+                        <th>Location</th>
+                        <th>IP Address</th>
+                        <th>Login Time</th>
+                        <th>Logout Time</th>
+                        <th>Duration</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for session in recent_sessions %}
+                    <tr data-session-id="{{ session.session_id }}">
+                        <td>
+                            <input type="checkbox" class="session-checkbox" onchange="updateSelection()">
+                        </td>
+                        <td>
+                            <div class="device-cell">
+                                <div class="device-icon-small">
+                                    {% if session.device_info.browser == 'Chrome' %}
+                                        <i class="fab fa-chrome"></i>
+                                    {% elif session.device_info.browser == 'Firefox' %}
+                                        <i class="fab fa-firefox"></i>
+                                    {% elif session.device_info.browser == 'Safari' %}
+                                        <i class="fab fa-safari"></i>
+                                    {% elif session.device_info.browser == 'Edge' %}
+                                        <i class="fab fa-edge"></i>
+                                    {% else %}
+                                        <i class="fas fa-globe"></i>
+                                    {% endif %}
+                                </div>
+                                <div class="device-info-small">
+                                    <strong>{{ session.device_info.browser }}</strong>
+                                    <span>{{ session.device_info.os }}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="location-cell">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>{{ session.location.city }}, {{ session.location.country_code }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <code class="ip-address">{{ session.ip_address }}</code>
+                            <button class="btn-copy-ip" onclick="copyToClipboard('{{ session.ip_address }}')" title="Copy IP">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </td>
+                        <td>{{ session.login_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>
+                            {% if session.logout_time %}
+                                {{ session.logout_time.strftime('%Y-%m-%d %H:%M') }}
+                            {% else %}
+                                <span class="still-active">Still active</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ session.duration }}</td>
+                        <td>
+                            {% if session.status == 'active' %}
+                                <span class="status-badge active">Active</span>
+                            {% elif session.status == 'expired' %}
+                                <span class="status-badge expired">Expired</span>
+                            {% elif session.status == 'terminated' %}
+                                <span class="status-badge terminated">Terminated</span>
+                            {% else %}
+                                <span class="status-badge normal">Completed</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="table-actions">
+                                <button class="btn-table-action" onclick="showSessionDetails('{{ session.session_id }}')" title="View details">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                {% if session.status == 'active' %}
+                                <button class="btn-table-action terminate" onclick="terminateSession('{{ session.session_id }}')" title="Terminate">
+                                    <i class="fas fa-power-off"></i>
+                                </button>
+                                {% endif %}
+                                <button class="btn-table-action delete" onclick="deleteSessionFromHistory('{{ session.session_id }}')" title="Delete from history">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Bulk Actions -->
+        <div class="bulk-actions" id="bulkActions" style="display: none;">
+            <div class="bulk-actions-content">
+                <span id="selectedCount">0</span> sessions selected
+                <div class="bulk-buttons">
+                    <button class="btn-bulk terminate" onclick="terminateSelectedSessions()">
+                        <i class="fas fa-power-off"></i> Terminate Selected
+                    </button>
+                    <button class="btn-bulk delete" onclick="deleteSelectedSessions()">
+                        <i class="fas fa-trash-alt"></i> Delete Selected
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Session Statistics -->
+    <div class="session-statistics">
+        <h3><i class="fas fa-chart-bar"></i> Session Statistics</h3>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: rgba(59, 130, 246, 0.1);">
+                    <i class="fas fa-desktop" style="color: #3b82f6;"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ statistics.total_sessions }}</h3>
+                    <p>Total Sessions</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: rgba(34, 197, 94, 0.1);">
+                    <i class="fas fa-user-clock" style="color: #22c55e;"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ statistics.avg_session_duration }}</h3>
+                    <p>Avg. Session Duration</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: rgba(234, 179, 8, 0.1);">
+                    <i class="fas fa-globe-americas" style="color: #eab308;"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ statistics.unique_locations }}</h3>
+                    <p>Unique Locations</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: rgba(239, 68, 68, 0.1);">
+                    <i class="fas fa-exclamation-triangle" style="color: #ef4444;"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ statistics.suspicious_sessions }}</h3>
+                    <p>Suspicious Sessions</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Security Tips -->
+    <div class="security-tips">
+        <div class="tips-header">
+            <h3><i class="fas fa-shield-alt"></i> Session Security Tips</h3>
+        </div>
+        <div class="tips-content">
+            <div class="tip-item">
+                <div class="tip-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="tip-text">
+                    <h4>Regularly Review Active Sessions</h4>
+                    <p>Check your active sessions weekly and terminate any unrecognized devices.</p>
+                </div>
+            </div>
+            <div class="tip-item">
+                <div class="tip-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="tip-text">
+                    <h4>Use Strong Passwords</h4>
+                    <p>Ensure your account password is strong and unique to prevent unauthorized access.</p>
+                </div>
+            </div>
+            <div class="tip-item">
+                <div class="tip-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="tip-text">
+                    <h4>Enable Two-Factor Authentication</h4>
+                    <p>Add an extra layer of security to prevent unauthorized sessions.</p>
+                </div>
+            </div>
+            <div class="tip-item">
+                <div class="tip-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="tip-text">
+                    <h4>Logout from Public Computers</h4>
+                    <p>Always logout completely when using public or shared devices.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Session Details Modal -->
+<div class="modal" id="sessionDetailsModal">
+    <div class="modal-content modal-lg">
+        <div class="modal-header">
+            <h3><i class="fas fa-info-circle"></i> Session Details</h3>
+            <button class="modal-close" onclick="closeSessionDetails()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body" id="sessionDetailsContent">
+            <!-- Details will be loaded here -->
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="closeSessionDetails()">Close</button>
+            <button class="btn-primary" id="terminateSessionBtn" style="display: none;" onclick="terminateCurrentSession()">
+                <i class="fas fa-power-off"></i> Terminate Session
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Logout All Confirmation Modal -->
+<div class="modal" id="logoutAllModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-exclamation-triangle"></i> Logout from All Devices</h3>
+            <button class="modal-close" onclick="closeLogoutAllModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="warning-message">
+                <div class="warning-icon">
+                    <i class="fas fa-exclamation-circle"></i>
+                </div>
+                <div class="warning-content">
+                    <h4>Are you sure you want to logout from all devices?</h4>
+                    <p>This will terminate all active sessions except the current one. You'll need to login again on other devices.</p>
+                    <ul>
+                        <li><i class="fas fa-check"></i> All other active sessions will be terminated immediately</li>
+                        <li><i class="fas fa-check"></i> You'll remain logged in on this device</li>
+                        <li><i class="fas fa-check"></i> Other users will need to login again</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="closeLogoutAllModal()">Cancel</button>
+            <button class="btn-danger" onclick="confirmLogoutAll()">
+                <i class="fas fa-sign-out-alt"></i> Logout All Devices
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- CSRF Token -->
+<meta name="csrf-token" content="{{ csrf_token() }}">
+
+<style>
+/* Session Management Styles */
+.session-management-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.session-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #86001dff;
+}
+
+.header-content h1 {
+    font-size: 28px;
+    color: #111c2bff;
+    margin-bottom: 5px;
+}
+
+.subtitle {
+    color: #dae6fcff;
+    font-size: 14px;
+}
+
+.header-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-refresh, .btn-logout-all {
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+}
+
+.btn-refresh {
+    background: #f3f4f6;
+    border: 1px solid #d1d5db;
+    color: #374151;
+}
+
+.btn-refresh:hover {
+    background: #e5e7eb;
+}
+
+.btn-logout-all {
+    background: #ef4444;
+    color: white;
+    border: none;
+}
+
+.btn-logout-all:hover {
+    background: #dc2626;
+}
+
+/* Current Session Card */
+.current-session-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    margin-bottom: 30px;
+    overflow: hidden;
+}
+
+.current-session-card .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    background: linear-gradient(135deg, #000000ff 0%, #ff0062ff 100%);
+    color: white;
+}
+
+.session-badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.session-badge.active {
+    background: rgba(56, 1, 1, 0.2);
+    backdrop-filter: blur(10px);
+}
+
+.card-body {
+    padding: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.session-info {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.session-icon {
+    width: 64px;
+    height: 64px;
+    background: linear-gradient(135deg, #330011ff 0%, #ff0055ff 100%);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 24px;
+}
+
+.session-details h4 {
+    margin: 0 0 10px 0;
+    color: #1f2937;
+    font-size: 18px;
+}
+
+.session-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.meta-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.meta-item i {
+    color: #9ca3af;
+}
+
+.session-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-session-action {
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+    border: none;
+}
+
+.btn-session-action:first-child {
+    background: #ef4444;
+    color: white;
+}
+
+.btn-session-action:first-child:hover {
+    background: #dc2626;
+}
+
+.btn-session-action.secondary {
+    background: #f3f4f6;
+    color: #374151;
+    border: 1px solid #d1d5db;
+}
+
+.btn-session-action.secondary:hover {
+    background: #e5e7eb;
+}
+
+/* Sessions Section */
+.sessions-section {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgba(255, 142, 142, 0.1);
+    margin-bottom: 30px;
+    overflow: hidden;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    border-bottom: 1px solid #da3752ff;
+}
+
+.section-header h3 {
+    margin: 0;
+    color: #1f2937;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.session-count {
+    background: #f3f4f6;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 14px;
+    color: #6b7280;
+}
+
+.sessions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+    padding: 24px;
+}
+
+.session-card {
+    background: #f9fafb;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.session-card:hover {
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
+}
+
+.session-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: white;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.session-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.status-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.status-indicator.active {
+    background: #10b981;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+
+.status-text {
+    font-size: 12px;
+    font-weight: 600;
+    color: #10b981;
+}
+
+.device-type {
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.device-type.mobile {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.device-type.desktop {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.session-card-body {
+    padding: 16px;
+}
+
+.device-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.device-icon {
+    width: 40px;
+    height: 40px;
+    background: white;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #3b82f6;
+    font-size: 20px;
+    border: 1px solid #e5e7eb;
+}
+
+.device-details h4 {
+    margin: 0 0 4px 0;
+    font-size: 14px;
+    color: #1f2937;
+}
+
+.device-details p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 12px;
+}
+
+.device-model {
+    color: #9ca3af;
+    font-style: italic;
+}
+
+.session-meta-info {
+    margin-bottom: 16px;
+}
+
+.meta-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    color: #6b7280;
+    font-size: 12px;
+}
+
+.meta-row i {
+    width: 16px;
+    color: #9ca3af;
+}
+
+.session-card-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-action {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-action.terminate {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.btn-action.terminate:hover {
+    background: #fecaca;
+}
+
+.btn-action.details {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.btn-action.details:hover {
+    background: #bfdbfe;
+}
+
+.btn-action.refresh {
+    background: #fef3c7;
+    color: #d97706;
+}
+
+.btn-action.refresh:hover {
+    background: #fde68a;
+}
+
+.no-sessions {
+    padding: 40px 24px;
+    text-align: center;
+    color: #9ca3af;
+}
+
+.no-sessions i {
+    font-size: 48px;
+    margin-bottom: 16px;
+    color: #d1d5db;
+}
+
+.no-sessions p {
+    font-size: 16px;
+    margin: 0;
+}
+
+/* Sessions History */
+.sessions-history {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    margin-bottom: 30px;
+    overflow: hidden;
+}
+
+.btn-clear-history {
+    background: #f3f4f6;
+    border: 1px solid #d1d5db;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 14px;
+    color: #374151;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+}
+
+.btn-clear-history:hover {
+    background: #e5e7eb;
+}
+
+.history-table-container {
+    overflow-x: auto;
+}
+
+.sessions-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.sessions-table th {
+    background: #f9fafb;
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: #6b7280;
+    text-transform: uppercase;
+    border-bottom: 2px solid #e5e7eb;
+}
+
+.sessions-table td {
+    padding: 16px;
+    border-bottom: 1px solid #e5e7eb;
+    vertical-align: middle;
+}
+
+.sessions-table tbody tr:hover {
+    background: #f9fafb;
+}
+
+.device-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.device-icon-small {
+    width: 32px;
+    height: 32px;
+    background: #f3f4f6;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #3b82f6;
+}
+
+.device-info-small {
+    display: flex;
+    flex-direction: column;
+}
+
+.device-info-small strong {
+    font-size: 14px;
+    color: #1f2937;
+}
+
+.device-info-small span {
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.location-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ip-address {
+    font-family: 'Courier New', monospace;
+    background: #f3f4f6;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #374151;
+}
+
+.btn-copy-ip {
+    background: none;
+    border: none;
+    color: #6b7280;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    margin-left: 4px;
+}
+
+.btn-copy-ip:hover {
+    background: #f3f4f6;
+    color: #374151;
+}
+
+.still-active {
+    color: #10b981;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-badge {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.status-badge.active {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.status-badge.expired {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-badge.terminated {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.status-badge.normal {
+    background: #e0e7ff;
+    color: #3730a3;
+}
+
+.table-actions {
+    display: flex;
+    gap: 4px;
+}
+
+.btn-table-action {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-table-action:first-child {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.btn-table-action:first-child:hover {
+    background: #bfdbfe;
+}
+
+.btn-table-action.terminate {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.btn-table-action.terminate:hover {
+    background: #fecaca;
+}
+
+.btn-table-action.delete {
+    background: #f3f4f6;
+    color: #6b7280;
+}
+
+.btn-table-action.delete:hover {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+/* Bulk Actions */
+.bulk-actions {
+    background: #f9fafb;
+    border-top: 1px solid #e5e7eb;
+    padding: 16px 24px;
+}
+
+.bulk-actions-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.bulk-actions-content span {
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.bulk-buttons {
+    display: flex;
+    gap: 12px;
+}
+
+.btn-bulk {
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: none;
+    transition: all 0.3s ease;
+}
+
+.btn-bulk.terminate {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.btn-bulk.terminate:hover {
+    background: #fecaca;
+}
+
+.btn-bulk.delete {
+    background: #f3f4f6;
+    color: #374151;
+    border: 1px solid #d1d5db;
+}
+
+.btn-bulk.delete:hover {
+    background: #e5e7eb;
+}
+
+/* Statistics */
+.session-statistics {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    margin-bottom: 30px;
+    padding: 24px;
+}
+
+.session-statistics h3 {
+    margin: 0 0 24px 0;
+    color: #1f2937;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.stat-card {
+    background: #f9fafb;
+    border-radius: 8px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+}
+
+.stat-content h3 {
+    margin: 0 0 4px 0;
+    font-size: 24px;
+    color: #1f2937;
+}
+
+.stat-content p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+/* Security Tips */
+.security-tips {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    padding: 24px;
+}
+
+.tips-header h3 {
+    margin: 0 0 20px 0;
+    color: #1f2937;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.tips-content {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.tip-item {
+    display: flex;
+    gap: 16px;
+}
+
+.tip-icon {
+    width: 40px;
+    height: 40px;
+    background: #d1fae5;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #10b981;
+    flex-shrink: 0;
+}
+
+.tip-text h4 {
+    margin: 0 0 8px 0;
+    font-size: 16px;
+    color: #1f2937;
+}
+
+.tip-text p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* Modals */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal.active {
+    display: flex;
+}
+
+.modal-content {
+    background: white;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.modal-lg {
+    max-width: 800px;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.modal-header h3 {
+    margin: 0;
+    color: #1f2937;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 18px;
+    color: #6b7280;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+}
+
+.modal-close:hover {
+    background: #f3f4f6;
+    color: #374151;
+}
+
+.modal-body {
+    padding: 24px;
+}
+
+.warning-message {
+    background: #fef3c7;
+    border: 1px solid #f59e0b;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.warning-icon {
+    width: 48px;
+    height: 48px;
+    background: #fbbf24;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 24px;
+    margin: 0 auto 16px auto;
+}
+
+.warning-content h4 {
+    margin: 0 0 12px 0;
+    color: #92400e;
+    text-align: center;
+}
+
+.warning-content p {
+    color: #92400e;
+    margin: 0 0 16px 0;
+    text-align: center;
+}
+
+.warning-content ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.warning-content li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    color: #92400e;
+}
+
+.warning-content li i {
+    color: #10b981;
+}
+
+.modal-footer {
+    padding: 20px 24px;
+    border-top: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.btn-secondary, .btn-primary, .btn-danger {
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: none;
+    transition: all 0.3s ease;
+}
+
+.btn-secondary {
+    background: #f3f4f6;
+    color: #374151;
+    border: 1px solid #d1d5db;
+}
+
+.btn-secondary:hover {
+    background: #e5e7eb;
+}
+
+.btn-primary {
+    background: #3b82f6;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #2563eb;
+}
+
+.btn-danger {
+    background: #ef4444;
+    color: white;
+}
+
+.btn-danger:hover {
+    background: #dc2626;
+}
+
+/* Toast Notifications */
+.toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 16px 24px;
+    border-radius: 8px;
+    color: white;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 10000;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+.toast.success {
+    background: #10b981;
+}
+
+.toast.error {
+    background: #ef4444;
+}
+
+.toast.warning {
+    background: #f59e0b;
+}
+
+.toast.info {
+    background: #3b82f6;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .session-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+    }
+    
+    .header-actions {
+        justify-content: flex-start;
+    }
+    
+    .card-body {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 20px;
+    }
+    
+    .session-actions {
+        justify-content: center;
+    }
+    
+    .sessions-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .tips-content {
+        grid-template-columns: 1fr;
+    }
+    
+    .modal-content {
+        width: 95%;
+        margin: 10px;
+    }
+}
+</style>
+
+<script>
+// Get CSRF token
+function getCSRFToken() {
+    return document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+}
+
+// Show toast notification
+function showToast(message, type = 'info') {
+    // Remove existing toasts
+    document.querySelectorAll('.toast').forEach(toast => toast.remove());
+    
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    
+    let icon = 'info-circle';
+    switch(type) {
+        case 'success': icon = 'check-circle'; break;
+        case 'error': icon = 'exclamation-circle'; break;
+        case 'warning': icon = 'exclamation-triangle'; break;
+        default: icon = 'info-circle';
+    }
+    
+    toast.innerHTML = `
+        <i class="fas fa-${icon}"></i>
+        <span>${message}</span>
+    `;
+    
+    document.body.appendChild(toast);
+    
+    // Auto remove after 5 seconds
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+    }, 5000);
+}
+
+// Refresh sessions
+function refreshSessions() {
+    const refreshBtn = document.querySelector('.btn-refresh');
+    const originalHTML = refreshBtn.innerHTML;
+    
+    // Show loading state
+    refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...';
+    refreshBtn.disabled = true;
+    
+    fetch('{{ url_for("home.refresh_sessions_api") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast('Sessions refreshed successfully', 'success');
+            // Reload the page to show updated sessions
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+        } else {
+            showToast('Failed to refresh sessions', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showToast('Failed to refresh sessions', 'error');
+    })
+    .finally(() => {
+        refreshBtn.innerHTML = originalHTML;
+        refreshBtn.disabled = false;
+    });
+}
+
+// Refresh specific session
+function refreshSession(sessionId) {
+    // Note: Cette fonction n'existe pas dans le blueprint, vous pouvez la supprimer
+    // ou créer l'endpoint correspondant
+    showToast('Refresh individual session not implemented', 'info');
+}
+
+// Show logout all confirmation modal
+function logoutAllSessions() {
+    document.getElementById('logoutAllModal').classList.add('active');
+}
+
+function closeLogoutAllModal() {
+    document.getElementById('logoutAllModal').classList.remove('active');
+}
+
+function confirmLogoutAll() {
+    closeLogoutAllModal();
+    
+    fetch('{{ url_for("home.terminate_all_sessions_api") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast('Logged out from all other devices', 'success');
+            // Reload page after 2 seconds
+            setTimeout(() => {
+                window.location.reload();
+            }, 2000);
+        } else {
+            showToast(data.error || 'Failed to logout from all sessions', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showToast('Failed to logout from all sessions', 'error');
+    });
+}
+
+// Show session details modal
+function showSessionDetails(sessionId) {
+    const modal = document.getElementById('sessionDetailsModal');
+    const content = document.getElementById('sessionDetailsContent');
+    const terminateBtn = document.getElementById('terminateSessionBtn');
+    
+    // Show loading state
+    content.innerHTML = `
+        <div style="text-align: center; padding: 40px;">
+            <i class="fas fa-spinner fa-spin fa-2x" style="color: #3b82f6;"></i>
+            <p style="margin-top: 16px; color: #6b7280;">Loading session details...</p>
+        </div>
+    `;
+    
+    modal.classList.add('active');
+    
+    fetch(`{{ url_for("home.get_session_details_api") }}?session_id=${sessionId}`)
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const session = data.session;
+            
+            let statusBadge = '';
+            if (session.status === 'active') {
+                statusBadge = '<span class="status-badge active">Active</span>';
+                terminateBtn.style.display = 'block';
+                terminateBtn.dataset.sessionId = sessionId;
+                terminateBtn.onclick = () => terminateSession(sessionId);
+            } else if (session.status === 'expired') {
+                statusBadge = '<span class="status-badge expired">Expired</span>';
+                terminateBtn.style.display = 'none';
+            } else if (session.status === 'terminated') {
+                statusBadge = '<span class="status-badge terminated">Terminated</span>';
+                terminateBtn.style.display = 'none';
+            } else {
+                statusBadge = '<span class="status-badge normal">Completed</span>';
+                terminateBtn.style.display = 'none';
+            }
+            
+            // Format dates properly
+            const formatDate = (dateStr) => {
+                if (!dateStr) return 'Unknown';
+                const date = new Date(dateStr);
+                return date.toLocaleString();
+            };
+            
+            content.innerHTML = `
+                <div class="session-details-content">
+                    <div class="details-header">
+                        <div class="session-icon-large">
+                            <i class="fas fa-${session.device_info.is_mobile ? 'mobile-alt' : 'desktop'}"></i>
+                        </div>
+                        <div class="session-title">
+                            <h4>${session.device_info.browser} on ${session.device_info.os}</h4>
+                            <div class="session-status-large">
+                                ${statusBadge}
+                                <span class="device-type-large">
+                                    <i class="fas fa-${session.device_info.is_mobile ? 'mobile-alt' : 'desktop'}"></i>
+                                    ${session.device_info.is_mobile ? 'Mobile Device' : 'Desktop/Laptop'}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="details-section">
+                        <h5><i class="fas fa-laptop"></i> Device Information</h5>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="info-label">Browser</span>
+                                <span class="info-value">${session.device_info.browser} ${session.device_info.browser_version || ''}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Operating System</span>
+                                <span class="info-value">${session.device_info.os}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Device</span>
+                                <span class="info-value">${session.device_info.device || 'Unknown'}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Platform</span>
+                                <span class="info-value">${session.device_info.platform || 'Unknown'}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="details-section">
+                        <h5><i class="fas fa-map-marker-alt"></i> Location Information</h5>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="info-label">IP Address</span>
+                                <span class="info-value"><code>${session.ip_address}</code></span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Location</span>
+                                <span class="info-value">${session.location.city}, ${session.location.country}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Region</span>
+                                <span class="info-value">${session.location.region || 'Unknown'}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">ISP</span>
+                                <span class="info-value">${session.location.isp || 'Unknown'}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="details-section">
+                        <h5><i class="fas fa-clock"></i> Timing Information</h5>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="info-label">Login Time</span>
+                                <span class="info-value">${formatDate(session.login_time)}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Last Activity</span>
+                                <span class="info-value">${formatDate(session.last_activity) || 'Unknown'}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Duration</span>
+                                <span class="info-value">${session.duration}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="details-section">
+                        <h5><i class="fas fa-shield-alt"></i> Security Information</h5>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="info-label">Session ID</span>
+                                <span class="info-value"><code style="font-size: 12px;">${session.session_id}</code></span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">User Agent</span>
+                                <span class="info-value" style="font-size: 12px; word-break: break-all;">${session.user_agent || 'Not available'}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Authentication Method</span>
+                                <span class="info-value">${session.auth_method || 'Password'}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Security Flags</span>
+                                <span class="info-value">
+                                    ${session.is_suspicious ? '<span class="warning-badge"><i class="fas fa-exclamation-triangle"></i> Suspicious</span>' : '<span class="safe-badge"><i class="fas fa-check-circle"></i> Normal</span>'}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Add some CSS for the modal content
+            const style = document.createElement('style');
+            style.textContent = `
+                .session-details-content {
+                    padding: 10px;
+                }
+                .details-header {
+                    display: flex;
+                    align-items: center;
+                    gap: 20px;
+                    margin-bottom: 30px;
+                    padding-bottom: 20px;
+                    border-bottom: 1px solid #e5e7eb;
+                }
+                .session-icon-large {
+                    width: 64px;
+                    height: 64px;
+                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                    border-radius: 12px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    color: white;
+                    font-size: 28px;
+                }
+                .session-title h4 {
+                    margin: 0 0 8px 0;
+                    color: #1f2937;
+                    font-size: 20px;
+                }
+                .session-status-large {
+                    display: flex;
+                    gap: 12px;
+                    align-items: center;
+                }
+                .device-type-large {
+                    background: #e0e7ff;
+                    color: #3730a3;
+                    padding: 4px 8px;
+                    border-radius: 6px;
+                    font-size: 12px;
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 4px;
+                }
+                .details-section {
+                    margin-bottom: 24px;
+                }
+                .details-section h5 {
+                    margin: 0 0 16px 0;
+                    color: #1f2937;
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                }
+                .info-grid {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                    gap: 16px;
+                }
+                .info-item {
+                    background: #f9fafb;
+                    padding: 12px;
+                    border-radius: 6px;
+                }
+                .info-label {
+                    display: block;
+                    font-size: 12px;
+                    color: #6b7280;
+                    margin-bottom: 4px;
+                    text-transform: uppercase;
+                    letter-spacing: 0.5px;
+                }
+                .info-value {
+                    display: block;
+                    color: #1f2937;
+                    font-weight: 500;
+                }
+                .warning-badge {
+                    background: #fef3c7;
+                    color: #92400e;
+                    padding: 4px 8px;
+                    border-radius: 4px;
+                    font-size: 12px;
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 4px;
+                }
+                .safe-badge {
+                    background: #d1fae5;
+                    color: #065f46;
+                    padding: 4px 8px;
+                    border-radius: 4px;
+                    font-size: 12px;
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 4px;
+                }
+            `;
+            content.appendChild(style);
+        } else {
+            content.innerHTML = `
+                <div style="text-align: center; padding: 40px; color: #6b7280;">
+                    <i class="fas fa-exclamation-circle fa-2x" style="color: #ef4444; margin-bottom: 16px;"></i>
+                    <p>${data.error || 'Failed to load session details'}</p>
+                </div>
+            `;
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        content.innerHTML = `
+            <div style="text-align: center; padding: 40px; color: #6b7280;">
+                <i class="fas fa-exclamation-circle fa-2x" style="color: #ef4444; margin-bottom: 16px;"></i>
+                <p>Failed to load session details</p>
+            </div>
+        `;
+    });
+}
+
+function closeSessionDetails() {
+    document.getElementById('sessionDetailsModal').classList.remove('active');
+}
+
+function terminateCurrentSession() {
+    const sessionId = document.getElementById('terminateSessionBtn').dataset.sessionId;
+    if (sessionId) {
+        terminateSession(sessionId);
+    }
+}
+
+// Terminate a specific session
+function terminateSession(sessionId) {
+    if (!confirm('Are you sure you want to terminate this session?')) {
+        return;
+    }
+    
+    fetch('{{ url_for("home.terminate_session_api") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+        },
+        body: JSON.stringify({ session_id: sessionId })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast('Session terminated successfully', 'success');
+            
+            // Close modal if open
+            closeSessionDetails();
+            
+            // Remove session from UI
+            const sessionCard = document.querySelector(`[data-session-id="${sessionId}"]`);
+            if (sessionCard) {
+                sessionCard.style.opacity = '0.5';
+                setTimeout(() => {
+                    sessionCard.style.display = 'none';
+                }, 500);
+            }
+            
+            // Reload page after 2 seconds
+            setTimeout(() => {
+                window.location.reload();
+            }, 2000);
+        } else {
+            showToast(data.error || 'Failed to terminate session', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showToast('Failed to terminate session', 'error');
+    });
+}
+
+// Copy IP to clipboard
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text)
+        .then(() => showToast('IP address copied to clipboard', 'success'))
+        .catch(() => showToast('Failed to copy IP address', 'error'));
+}
+
+// Clear session history
+function clearSessionHistory() {
+    if (!confirm('Are you sure you want to clear all session history? This action cannot be undone.')) {
+        return;
+    }
+    
+    fetch('{{ url_for("home.clear_all_history_api") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast('Session history cleared successfully', 'success');
+            // Reload page after 1 second
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+        } else {
+            showToast(data.error || 'Failed to clear history', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showToast('Failed to clear history', 'error');
+    });
+}
+
+// Delete session from history
+function deleteSessionFromHistory(sessionId) {
+    if (!confirm('Are you sure you want to delete this session from history?')) {
+        return;
+    }
+    
+    fetch('{{ url_for("home.delete_session_history_api") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+        },
+        body: JSON.stringify({ session_id: sessionId })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast('Session deleted from history', 'success');
+            // Remove row from table
+            const row = document.querySelector(`tr[data-session-id="${sessionId}"]`);
+            if (row) {
+                row.style.opacity = '0';
+                setTimeout(() => row.remove(), 300);
+            }
+        } else {
+            showToast(data.error || 'Failed to delete session', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showToast('Failed to delete session', 'error');
+    });
+}
+
+// Bulk selection functionality
+function toggleAllHistory(checked) {
+    const checkboxes = document.querySelectorAll('.session-checkbox');
+    checkboxes.forEach(checkbox => {
+        checkbox.checked = checked;
+    });
+    updateSelection();
+}
+
+function updateSelection() {
+    const checkboxes = document.querySelectorAll('.session-checkbox');
+    const selectedCount = Array.from(checkboxes).filter(cb => cb.checked).length;
+    const bulkActions = document.getElementById('bulkActions');
+    const selectedCountSpan = document.getElementById('selectedCount');
+    
+    if (selectedCount > 0) {
+        bulkActions.style.display = 'block';
+        selectedCountSpan.textContent = selectedCount;
+    } else {
+        bulkActions.style.display = 'none';
+    }
+}
+
+function terminateSelectedSessions() {
+    const selectedCheckboxes = Array.from(document.querySelectorAll('.session-checkbox:checked'));
+    const sessionIds = selectedCheckboxes.map(cb => cb.closest('tr').dataset.sessionId);
+    
+    if (sessionIds.length === 0) {
+        showToast('No sessions selected', 'warning');
+        return;
+    }
+    
+    if (!confirm(`Are you sure you want to terminate ${sessionIds.length} selected session(s)?`)) {
+        return;
+    }
+    
+    // Note: Vous devez créer cet endpoint ou utiliser terminate_session_api en boucle
+    // Pour l'instant, on va terminer chaque session individuellement
+    let completed = 0;
+    let errors = 0;
+    
+    sessionIds.forEach(sessionId => {
+        fetch('{{ url_for("home.terminate_session_api") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            },
+            body: JSON.stringify({ session_id: sessionId })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (!data.success) {
+                errors++;
+            }
+            completed++;
+            
+            if (completed === sessionIds.length) {
+                if (errors === 0) {
+                    showToast(`Successfully terminated ${sessionIds.length} session(s)`, 'success');
+                    setTimeout(() => window.location.reload(), 2000);
+                } else {
+                    showToast(`Terminated ${sessionIds.length - errors} session(s), ${errors} failed`, 'warning');
+                }
+            }
+        })
+        .catch(() => {
+            errors++;
+            completed++;
+            
+            if (completed === sessionIds.length) {
+                showToast(`Terminated ${sessionIds.length - errors} session(s), ${errors} failed`, 'warning');
+            }
+        });
+    });
+}
+
+function deleteSelectedSessions() {
+    const selectedCheckboxes = Array.from(document.querySelectorAll('.session-checkbox:checked'));
+    const sessionIds = selectedCheckboxes.map(cb => cb.closest('tr').dataset.sessionId);
+    
+    if (sessionIds.length === 0) {
+        showToast('No sessions selected', 'warning');
+        return;
+    }
+    
+    if (!confirm(`Are you sure you want to delete ${sessionIds.length} selected session(s) from history?`)) {
+        return;
+    }
+    
+    fetch('{{ url_for("home.delete_session_history_api") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+        },
+        body: JSON.stringify({ session_ids: sessionIds })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast(`Deleted ${data.count || sessionIds.length} session(s) from history`, 'success');
+            // Reload page after 2 seconds
+            setTimeout(() => {
+                window.location.reload();
+            }, 2000);
+        } else {
+            showToast(data.error || 'Failed to delete sessions', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showToast('Failed to delete sessions', 'error');
+    });
+}
+
+// Initialize page
+document.addEventListener('DOMContentLoaded', function() {
+    // Set up event listeners for session cards
+    document.querySelectorAll('.session-card').forEach(card => {
+        card.addEventListener('click', function(e) {
+            // Only show details if not clicking on action buttons
+            if (!e.target.closest('.session-card-actions')) {
+                const sessionId = this.dataset.sessionId;
+                showSessionDetails(sessionId);
+            }
+        });
+    });
+    
+    // Check for URL parameters for automatic actions
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.has('refresh') && urlParams.get('refresh') === 'true') {
+        setTimeout(refreshSessions, 500);
+    }
+});
+</script>
+{% endblock %}

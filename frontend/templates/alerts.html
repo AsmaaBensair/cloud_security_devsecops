@@ -1,0 +1,1086 @@
+<!-- frontend/templates/alerts.html -->
+{% extends "base.html" %}
+
+{% block title %}Alerts & Notifications - AutoGuardian{% endblock %}
+
+{% block content %}
+<div class="alerts-management-container">
+    <!-- Header Section -->
+    <div class="alerts-header">
+        <div class="header-content">
+            <h1><i class="fas fa-bell"></i> Alerts & Notifications</h1>
+            <p class="subtitle">Monitor and manage all security alerts and system notifications</p>
+        </div>
+        <div class="header-actions">
+            <div class="alert-filters">
+                <select class="filter-select" id="severityFilter">
+                    <option value="all" {% if request.args.get('severity') == 'all' or not request.args.get('severity') %}selected{% endif %}>All Severities</option>
+                    <option value="CRITICAL" {% if request.args.get('severity') == 'CRITICAL' %}selected{% endif %}>Critical</option>
+                    <option value="HIGH" {% if request.args.get('severity') == 'HIGH' %}selected{% endif %}>High</option>
+                    <option value="MEDIUM" {% if request.args.get('severity') == 'MEDIUM' %}selected{% endif %}>Medium</option>
+                    <option value="LOW" {% if request.args.get('severity') == 'LOW' %}selected{% endif %}>Low</option>
+                    <option value="INFO" {% if request.args.get('severity') == 'INFO' %}selected{% endif %}>Info</option>
+                </select>
+                <select class="filter-select" id="statusFilter">
+                    <option value="all" {% if request.args.get('status') == 'all' or not request.args.get('status') %}selected{% endif %}>All Status</option>
+                    <option value="ACTIVE" {% if request.args.get('status') == 'ACTIVE' %}selected{% endif %}>Active</option>
+                    <option value="ACKNOWLEDGED" {% if request.args.get('status') == 'ACKNOWLEDGED' %}selected{% endif %}>Acknowledged</option>
+                    <option value="RESOLVED" {% if request.args.get('status') == 'RESOLVED' %}selected{% endif %}>Resolved</option>
+                    <option value="SUPPRESSED" {% if request.args.get('status') == 'SUPPRESSED' %}selected{% endif %}>Suppressed</option>
+                </select>
+                <button class="btn-filter" onclick="applyFilters()">
+                    <i class="fas fa-filter"></i> Apply Filters
+                </button>
+            </div>
+            <div class="bulk-actions">
+                <button class="btn-bulk-acknowledge" onclick="bulkAcknowledge()" title="Acknowledge selected">
+                    <i class="fas fa-check-double"></i> Acknowledge
+                </button>
+                <button class="btn-bulk-resolve" onclick="bulkResolve()" title="Resolve selected">
+                    <i class="fas fa-check-circle"></i> Resolve
+                </button>
+                <button class="btn-refresh" onclick="refreshAlerts()" title="Refresh alerts">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Statistics -->
+    <div class="alert-statistics">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon critical">
+                    <i class="fas fa-fire"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ stats.critical_alerts }}</h3>
+                    <p>Critical Alerts</p>
+                </div>
+                <div class="stat-trend {% if stats.critical_trend > 0 %}up{% else %}down{% endif %}">
+                    <i class="fas fa-arrow-{% if stats.critical_trend > 0 %}up{% else %}down{% endif %}"></i>
+                    {{ stats.critical_trend|abs }}%
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon high">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ stats.high_alerts }}</h3>
+                    <p>High Priority</p>
+                </div>
+                <div class="stat-trend {% if stats.high_trend > 0 %}up{% else %}down{% endif %}">
+                    <i class="fas fa-arrow-{% if stats.high_trend > 0 %}up{% else %}down{% endif %}"></i>
+                    {{ stats.high_trend|abs }}%
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon medium">
+                    <i class="fas fa-exclamation-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ stats.medium_alerts }}</h3>
+                    <p>Medium Priority</p>
+                </div>
+                <div class="stat-trend {% if stats.medium_trend > 0 %}up{% else %}down{% endif %}">
+                    <i class="fas fa-arrow-{% if stats.medium_trend > 0 %}up{% else %}down{% endif %}"></i>
+                    {{ stats.medium_trend|abs }}%
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon response">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ stats.avg_response_time }}</h3>
+                    <p>Avg. Response Time</p>
+                </div>
+                <div class="stat-trend {% if stats.response_trend > 0 %}up{% else %}down{% endif %}">
+                    <i class="fas fa-arrow-{% if stats.response_trend > 0 %}up{% else %}down{% endif %}"></i>
+                    {{ stats.response_trend|abs }}%
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="alerts-main-content">
+        <!-- Active Alerts Table -->
+        <div class="alerts-table-section">
+            <div class="section-header">
+                <h3><i class="fas fa-list"></i> Active Alerts</h3>
+                <div class="section-actions">
+                    <button class="btn-export" onclick="exportAlerts()">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                    <button class="btn-create-alert" onclick="showCreateAlertModal()">
+                        <i class="fas fa-plus"></i> Create Alert
+                    </button>
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table class="alerts-table">
+                    <thead>
+                        <tr>
+                            <th width="50">
+                                <input type="checkbox" id="selectAllAlerts" onchange="toggleAllAlerts(this.checked)">
+                            </th>
+                            <th width="100">Severity</th>
+                            <th>Alert Details</th>
+                            <th width="150">Resource</th>
+                            <th width="120">Status</th>
+                            <th width="150">First Seen</th>
+                            <th width="150">Last Updated</th>
+                            <th width="120">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for alert in alerts %}
+                        <tr class="alert-row severity-{{ alert.severity|lower }} status-{{ alert.status|lower }}" 
+                            data-alert-id="{{ alert.id }}">
+                            <td>
+                                <input type="checkbox" class="alert-checkbox" onchange="updateAlertSelection()">
+                            </td>
+                            <td>
+                                <div class="severity-badge {{ alert.severity|lower }}">
+                                    <i class="fas 
+                                        {% if alert.severity == 'CRITICAL' %}fa-fire
+                                        {% elif alert.severity == 'HIGH' %}fa-exclamation-triangle
+                                        {% elif alert.severity == 'MEDIUM' %}fa-exclamation-circle
+                                        {% elif alert.severity == 'LOW' %}fa-info-circle
+                                        {% else %}fa-bell{% endif %}"></i>
+                                    {{ alert.severity }}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="alert-details">
+                                    <h4 class="alert-title">{{ alert.title }}</h4>
+                                    <p class="alert-description">{{ alert.description or 'No description' }}</p>
+                                    <div class="alert-meta">
+                                        {% if alert.resource_type %}
+                                        <span class="meta-item">
+                                            <i class="fas fa-tag"></i>
+                                            {{ alert.resource_type|title }}
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                {% if alert.resource_name %}
+                                <div class="resource-info">
+                                    <div class="resource-icon">
+                                        {% if alert.resource_type == 'server' %}
+                                        <i class="fas fa-server"></i>
+                                        {% elif alert.resource_type == 'database' %}
+                                        <i class="fas fa-database"></i>
+                                        {% elif alert.resource_type == 'network' %}
+                                        <i class="fas fa-network-wired"></i>
+                                        {% elif alert.resource_type == 'application' %}
+                                        <i class="fas fa-code"></i>
+                                        {% else %}
+                                        <i class="fas fa-cloud"></i>
+                                        {% endif %}
+                                    </div>
+                                    <div class="resource-details">
+                                        <strong>{{ alert.resource_name }}</strong>
+                                        {% if alert.resource_type %}
+                                        <span>{{ alert.resource_type|title }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% else %}
+                                <span class="no-resource">No resource</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="status-indicator {{ alert.status|lower }}">
+                                    <span class="status-dot"></span>
+                                    {{ alert.status|title }}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="timestamp">
+                                    <div class="date">{{ alert.created_at.strftime('%b %d') }}</div>
+                                    <div class="time">{{ alert.created_at.strftime('%H:%M') }}</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="timestamp">
+                                    <div class="date">{{ alert.updated_at.strftime('%b %d') }}</div>
+                                    <div class="time">{{ alert.updated_at.strftime('%H:%M') }}</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="alert-actions">
+                                    {% if alert.status == 'ACTIVE' %}
+                                    <button class="btn-action acknowledge" 
+                                            onclick="acknowledgeAlert('{{ alert.id }}')" 
+                                            title="Acknowledge">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    {% endif %}
+                                    <button class="btn-action view" 
+                                            onclick="viewAlertDetails('{{ alert.id }}')" 
+                                            title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    {% if alert.status != 'RESOLVED' %}
+                                    <button class="btn-action resolve" 
+                                            onclick="resolveAlert('{{ alert.id }}')" 
+                                            title="Resolve">
+                                        <i class="fas fa-check-circle"></i>
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        
+                        {% if alerts|length == 0 %}
+                        <tr class="no-alerts-row">
+                            <td colspan="8">
+                                <div class="empty-state">
+                                    <i class="fas fa-check-circle"></i>
+                                    <h4>No Active Alerts</h4>
+                                    <p>All systems are operating normally</p>
+                                    <button class="btn-primary" onclick="showCreateAlertModal()">
+                                        <i class="fas fa-plus"></i> Create Test Alert
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            {% if pagination.pages > 1 %}
+            <div class="pagination">
+                <div class="pagination-info">
+                    Showing {{ pagination.start }} to {{ pagination.end }} of {{ pagination.total }} alerts
+                </div>
+                <div class="pagination-controls">
+                    <button class="btn-pagination {% if not pagination.has_prev %}disabled{% endif %}" 
+                            onclick="changePage({{ pagination.prev_num }})">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    
+                    {% for page_num in pagination.page_numbers %}
+                        {% if page_num == pagination.page %}
+                        <button class="btn-pagination active">{{ page_num }}</button>
+                        {% else %}
+                        <button class="btn-pagination" onclick="changePage({{ page_num }})">{{ page_num }}</button>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    <button class="btn-pagination {% if not pagination.has_next %}disabled{% endif %}" 
+                            onclick="changePage({{ pagination.next_num }})">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar: Alert Filters & Quick Stats -->
+        <div class="alerts-sidebar">
+            <!-- Quick Statistics -->
+            <div class="sidebar-section">
+                <h4><i class="fas fa-chart-pie"></i> Quick Stats</h4>
+                <div class="quick-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">Total Alerts:</span>
+                        <span class="stat-value">{{ stats.total_alerts }}</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Active:</span>
+                        <span class="stat-value">{{ stats.active_alerts }}</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Resolved:</span>
+                        <span class="stat-value">{{ stats.resolved_alerts }}</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Avg Age:</span>
+                        <span class="stat-value">{{ stats.avg_age }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resource Types -->
+            <div class="sidebar-section">
+                <h4><i class="fas fa-sitemap"></i> By Resource Type</h4>
+                <div class="resource-types-list">
+                    <div class="resource-type-item">
+                        <span class="resource-type-name">Servers</span>
+                        <span class="resource-type-count">{{ stats.server_alerts }}</span>
+                    </div>
+                    <div class="resource-type-item">
+                        <span class="resource-type-name">Databases</span>
+                        <span class="resource-type-count">{{ stats.database_alerts }}</span>
+                    </div>
+                    <div class="resource-type-item">
+                        <span class="resource-type-name">Network</span>
+                        <span class="resource-type-count">{{ stats.network_alerts }}</span>
+                    </div>
+                    <div class="resource-type-item">
+                        <span class="resource-type-name">Applications</span>
+                        <span class="resource-type-count">{{ stats.application_alerts }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Time Filters -->
+            <div class="sidebar-section">
+                <h4><i class="fas fa-clock"></i> Time Range</h4>
+                <div class="time-filters">
+                    <button class="time-filter" onclick="setTimeFilter('24h')">
+                        <i class="fas fa-history"></i>
+                        <span>Last 24h</span>
+                    </button>
+                    <button class="time-filter" onclick="setTimeFilter('7d')">
+                        <i class="fas fa-calendar-week"></i>
+                        <span>Last 7 days</span>
+                    </button>
+                    <button class="time-filter" onclick="setTimeFilter('30d')">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Last 30 days</span>
+                    </button>
+                    <button class="time-filter" onclick="setTimeFilter('all')">
+                        <i class="fas fa-infinity"></i>
+                        <span>All time</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Trends Chart -->
+    <div class="alerts-trends-section">
+        <div class="section-header">
+            <h3><i class="fas fa-chart-area"></i> Alert Trends (Last 30 Days)</h3>
+            <div class="chart-controls">
+                <select class="chart-metric" id="trendMetric">
+                    <option value="count">Alert Count</option>
+                    <option value="severity">By Severity</option>
+                    <option value="status">By Status</option>
+                </select>
+                <button class="btn-export-chart" onclick="exportChart()">
+                    <i class="fas fa-download"></i> Export Chart
+                </button>
+            </div>
+        </div>
+        <div class="chart-container">
+            <canvas id="alertsTrendChart" height="120"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Alert Details Modal -->
+<div class="modal" id="alertDetailsModal">
+    <div class="modal-content modal-lg">
+        <div class="modal-header">
+            <h3><i class="fas fa-info-circle"></i> Alert Details</h3>
+            <button class="modal-close" onclick="closeModal('alertDetailsModal')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body" id="alertDetailsContent">
+            <!-- Content loaded via JavaScript -->
+        </div>
+        <div class="modal-footer">
+            <div class="modal-footer-right">
+                <button class="btn-secondary" onclick="closeModal('alertDetailsModal')">Close</button>
+                <button class="btn-primary" id="resolveAlertBtn" onclick="resolveCurrentAlert()">
+                    <i class="fas fa-check-circle"></i> Resolve Alert
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create Alert Modal -->
+<div class="modal" id="createAlertModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-plus"></i> Create New Alert</h3>
+            <button class="modal-close" onclick="closeModal('createAlertModal')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <form id="createAlertForm">
+                <div class="form-group">
+                    <label class="form-label">Alert Title *</label>
+                    <input type="text" class="form-control" name="title" placeholder="Enter alert title" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Severity *</label>
+                        <select class="form-control" name="severity" required>
+                            <option value="">Select severity</option>
+                            <option value="CRITICAL">Critical</option>
+                            <option value="HIGH">High</option>
+                            <option value="MEDIUM">Medium</option>
+                            <option value="LOW">Low</option>
+                            <option value="INFO">Info</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Status *</label>
+                        <select class="form-control" name="status" required>
+                            <option value="ACTIVE">Active</option>
+                            <option value="ACKNOWLEDGED">Acknowledged</option>
+                            <option value="RESOLVED">Resolved</option>
+                            <option value="SUPPRESSED">Suppressed</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-control" name="description" rows="3" placeholder="Describe the alert..."></textarea>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Resource Name</label>
+                        <input type="text" class="form-control" name="resource_name" placeholder="e.g., web-server-01">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Resource Type</label>
+                        <select class="form-control" name="resource_type">
+                            <option value="">Select type</option>
+                            <option value="server">Server</option>
+                            <option value="database">Database</option>
+                            <option value="network">Network</option>
+                            <option value="application">Application</option>
+                            <option value="storage">Storage</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Resource IP</label>
+                        <input type="text" class="form-control" name="resource_ip" placeholder="e.g., 10.0.0.1">
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal('createAlertModal')">Cancel</button>
+                    <button type="submit" class="btn-primary">Create Alert</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Bulk Actions Panel -->
+<div class="bulk-actions-panel" id="bulkActionsPanel" style="display: none;">
+    <div class="bulk-panel-content">
+        <span id="selectedAlertsCount">0</span> alerts selected
+        <div class="bulk-panel-buttons">
+            <button class="btn-bulk-action acknowledge" onclick="bulkAcknowledge()">
+                <i class="fas fa-check"></i> Acknowledge
+            </button>
+            <button class="btn-bulk-action resolve" onclick="bulkResolve()">
+                <i class="fas fa-check-circle"></i> Resolve
+            </button>
+            <button class="btn-bulk-close" onclick="clearSelection()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- CSRF Token -->
+<meta name="csrf-token" content="{{ csrf_token() }}">
+
+<style>
+/* Alerts Management Styles - AutoGuardian Theme */
+.alerts-management-container {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 30px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+}
+
+/* ... (keep all your existing CSS from the previous alerts.html) ... */
+/* I'll only show the new/modified CSS for brevity */
+
+/* New CSS for sidebar sections */
+.quick-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.stat-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.stat-item:last-child {
+    border-bottom: none;
+}
+
+.stat-label {
+    font-size: 14px;
+    color: #6b7280;
+}
+
+.stat-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1f2937;
+    background: #f3f4f6;
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+
+.resource-types-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.resource-type-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+}
+
+.resource-type-name {
+    font-size: 14px;
+    color: #374151;
+}
+
+.resource-type-count {
+    font-size: 12px;
+    color: #6b7280;
+    background: #f3f4f6;
+    padding: 2px 8px;
+    border-radius: 12px;
+    min-width: 24px;
+    text-align: center;
+}
+
+.time-filters {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.time-filter {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    color: #374151;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: left;
+    width: 100%;
+    border: none;
+}
+
+.time-filter:hover {
+    background: #f3f4f6;
+    transform: translateX(4px);
+}
+
+.time-filter i {
+    width: 16px;
+    color: #764ba2;
+}
+
+.no-resource {
+    color: #9ca3af;
+    font-size: 14px;
+    font-style: italic;
+}
+</style>
+
+<script>
+// Get CSRF token
+function getCSRFToken() {
+    return document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+}
+
+// Apply filters
+function applyFilters() {
+    const severity = document.getElementById('severityFilter').value;
+    const status = document.getElementById('statusFilter').value;
+    
+    let url = new URL(window.location.href);
+    if (severity !== 'all') {
+        url.searchParams.set('severity', severity);
+    } else {
+        url.searchParams.delete('severity');
+    }
+    
+    if (status !== 'all') {
+        url.searchParams.set('status', status);
+    } else {
+        url.searchParams.delete('status');
+    }
+    
+    url.searchParams.set('page', '1');
+    window.location.href = url.toString();
+}
+
+// Set time filter
+function setTimeFilter(timeRange) {
+    let url = new URL(window.location.href);
+    url.searchParams.set('time_range', timeRange);
+    url.searchParams.set('page', '1');
+    window.location.href = url.toString();
+}
+
+// Alert selection
+function toggleAllAlerts(checked) {
+    document.querySelectorAll('.alert-checkbox').forEach(checkbox => {
+        checkbox.checked = checked;
+    });
+    updateAlertSelection();
+}
+
+function updateAlertSelection() {
+    const checkboxes = document.querySelectorAll('.alert-checkbox:checked');
+    const bulkPanel = document.getElementById('bulkActionsPanel');
+    const selectedCount = document.getElementById('selectedAlertsCount');
+    
+    if (checkboxes.length > 0) {
+        selectedCount.textContent = checkboxes.length;
+        bulkPanel.style.display = 'block';
+    } else {
+        bulkPanel.style.display = 'none';
+    }
+}
+
+function clearSelection() {
+    document.querySelectorAll('.alert-checkbox').forEach(checkbox => {
+        checkbox.checked = false;
+    });
+    document.getElementById('selectAllAlerts').checked = false;
+    updateAlertSelection();
+}
+
+// Alert actions
+function acknowledgeAlert(alertId) {
+    if (!confirm('Are you sure you want to acknowledge this alert?')) return;
+    
+    fetch('{{ url_for("alerts.acknowledge_alert_api") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+        },
+        body: JSON.stringify({ alert_id: alertId })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast('Alert acknowledged successfully', 'success');
+            // Refresh the page to show updated status
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+        } else {
+            showToast(data.error || 'Failed to acknowledge alert', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showToast('Failed to acknowledge alert', 'error');
+    });
+}
+
+function resolveAlert(alertId) {
+    if (!confirm('Are you sure you want to resolve this alert?')) return;
+    
+    fetch('{{ url_for("alerts.resolve_alert_api") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+        },
+        body: JSON.stringify({ alert_id: alertId })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast('Alert resolved successfully', 'success');
+            // Refresh the page to show updated status
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+        } else {
+            showToast(data.error || 'Failed to resolve alert', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showToast('Failed to resolve alert', 'error');
+    });
+}
+
+function resolveCurrentAlert() {
+    const alertId = document.getElementById('resolveAlertBtn').dataset.alertId;
+    if (alertId) {
+        resolveAlert(alertId);
+        closeModal('alertDetailsModal');
+    }
+}
+
+function viewAlertDetails(alertId) {
+    const modal = document.getElementById('alertDetailsModal');
+    const content = document.getElementById('alertDetailsContent');
+    
+    // Show loading state
+    content.innerHTML = `
+        <div style="text-align: center; padding: 40px;">
+            <i class="fas fa-spinner fa-spin fa-2x" style="color: #3b82f6;"></i>
+            <p style="margin-top: 16px; color: #6b7280;">Loading alert details...</p>
+        </div>
+    `;
+    
+    modal.style.display = 'flex';
+    
+    fetch(`{{ url_for("alerts.get_alert_details_api") }}?alert_id=${alertId}`)
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const alert = data.alert;
+            
+            let statusBadge = '';
+            if (alert.status === 'ACTIVE') {
+                statusBadge = '<span class="status-badge active">Active</span>';
+            } else if (alert.status === 'ACKNOWLEDGED') {
+                statusBadge = '<span class="status-badge acknowledged">Acknowledged</span>';
+            } else if (alert.status === 'RESOLVED') {
+                statusBadge = '<span class="status-badge resolved">Resolved</span>';
+            } else {
+                statusBadge = '<span class="status-badge suppressed">Suppressed</span>';
+            }
+            
+            let severityBadge = '';
+            if (alert.severity === 'CRITICAL') {
+                severityBadge = '<span class="severity-badge critical"><i class="fas fa-fire"></i> CRITICAL</span>';
+            } else if (alert.severity === 'HIGH') {
+                severityBadge = '<span class="severity-badge high"><i class="fas fa-exclamation-triangle"></i> HIGH</span>';
+            } else if (alert.severity === 'MEDIUM') {
+                severityBadge = '<span class="severity-badge medium"><i class="fas fa-exclamation-circle"></i> MEDIUM</span>';
+            } else if (alert.severity === 'LOW') {
+                severityBadge = '<span class="severity-badge low"><i class="fas fa-info-circle"></i> LOW</span>';
+            } else {
+                severityBadge = '<span class="severity-badge info"><i class="fas fa-bell"></i> INFO</span>';
+            }
+            
+            content.innerHTML = `
+                <div class="alert-details-content">
+                    <div class="details-header">
+                        <div class="alert-title-section">
+                            <h4>${alert.title}</h4>
+                            <div class="alert-meta-header">
+                                ${severityBadge}
+                                ${statusBadge}
+                            </div>
+                        </div>
+                        <div class="alert-timestamps">
+                            <div class="timestamp-item">
+                                <span class="timestamp-label">Created:</span>
+                                <span class="timestamp-value">${new Date(alert.created_at).toLocaleString()}</span>
+                            </div>
+                            <div class="timestamp-item">
+                                <span class="timestamp-label">Last Updated:</span>
+                                <span class="timestamp-value">${new Date(alert.updated_at).toLocaleString()}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="details-section">
+                        <h5><i class="fas fa-file-alt"></i> Description</h5>
+                        <div class="section-content">
+                            <p>${alert.description || 'No description provided'}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="details-grid">
+                        <div class="details-section">
+                            <h5><i class="fas fa-server"></i> Resource Information</h5>
+                            <div class="section-content">
+                                <div class="info-item">
+                                    <span class="info-label">Resource Name:</span>
+                                    <span class="info-value">${alert.resource_name || 'N/A'}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Resource Type:</span>
+                                    <span class="info-value">${alert.resource_type || 'N/A'}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">IP Address:</span>
+                                    <span class="info-value">${alert.resource_ip || 'N/A'}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Set up resolve button
+            const resolveBtn = document.getElementById('resolveAlertBtn');
+            resolveBtn.dataset.alertId = alert.id;
+            
+        } else {
+            content.innerHTML = `
+                <div style="text-align: center; padding: 40px; color: #6b7280;">
+                    <i class="fas fa-exclamation-circle fa-2x" style="color: #ef4444; margin-bottom: 16px;"></i>
+                    <p>${data.error || 'Failed to load alert details'}</p>
+                </div>
+            `;
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        content.innerHTML = `
+            <div style="text-align: center; padding: 40px; color: #6b7280;">
+                <i class="fas fa-exclamation-circle fa-2x" style="color: #ef4444; margin-bottom: 16px;"></i>
+                <p>Failed to load alert details</p>
+            </div>
+        `;
+    });
+}
+
+function closeModal(modalId) {
+    document.getElementById(modalId).style.display = 'none';
+}
+
+// Show create alert modal
+function showCreateAlertModal() {
+    document.getElementById('createAlertModal').style.display = 'flex';
+}
+
+// Handle create alert form
+document.getElementById('createAlertForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const data = Object.fromEntries(formData.entries());
+    
+    fetch('{{ url_for("alerts.create_alert_api") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast('Alert created successfully', 'success');
+            closeModal('createAlertModal');
+            // Refresh the page after 2 seconds
+            setTimeout(() => {
+                window.location.reload();
+            }, 2000);
+        } else {
+            showToast(data.error || 'Failed to create alert', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showToast('Failed to create alert', 'error');
+    });
+});
+
+// Bulk actions
+function bulkAcknowledge() {
+    const selectedAlerts = getSelectedAlertIds();
+    if (selectedAlerts.length === 0) {
+        showToast('No alerts selected', 'warning');
+        return;
+    }
+    
+    if (!confirm(`Are you sure you want to acknowledge ${selectedAlerts.length} alert(s)?`)) return;
+    
+    fetch('{{ url_for("alerts.bulk_acknowledge_api") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+        },
+        body: JSON.stringify({ alert_ids: selectedAlerts })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast(`Acknowledged ${data.count} alert(s)`, 'success');
+            clearSelection();
+            // Refresh page after 2 seconds
+            setTimeout(() => {
+                window.location.reload();
+            }, 2000);
+        } else {
+            showToast(data.error || 'Failed to acknowledge alerts', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showToast('Failed to acknowledge alerts', 'error');
+    });
+}
+
+function bulkResolve() {
+    const selectedAlerts = getSelectedAlertIds();
+    if (selectedAlerts.length === 0) {
+        showToast('No alerts selected', 'warning');
+        return;
+    }
+    
+    if (!confirm(`Are you sure you want to resolve ${selectedAlerts.length} alert(s)?`)) return;
+    
+    fetch('{{ url_for("alerts.bulk_resolve_api") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+        },
+        body: JSON.stringify({ alert_ids: selectedAlerts })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast(`Resolved ${data.count} alert(s)`, 'success');
+            clearSelection();
+            // Refresh page after 2 seconds
+            setTimeout(() => {
+                window.location.reload();
+            }, 2000);
+        } else {
+            showToast(data.error || 'Failed to resolve alerts', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showToast('Failed to resolve alerts', 'error');
+    });
+}
+
+function getSelectedAlertIds() {
+    const checkboxes = document.querySelectorAll('.alert-checkbox:checked');
+    return Array.from(checkboxes).map(checkbox => {
+        return checkbox.closest('tr').dataset.alertId;
+    });
+}
+
+// Pagination
+function changePage(page) {
+    let url = new URL(window.location.href);
+    url.searchParams.set('page', page);
+    window.location.href = url.toString();
+}
+
+// Refresh alerts
+function refreshAlerts() {
+    window.location.reload();
+}
+
+// Export alerts
+function exportAlerts() {
+    const params = new URLSearchParams(window.location.search);
+    window.location.href = '{{ url_for("alerts.export_alerts_api") }}?' + params.toString();
+}
+
+// Toast notification
+function showToast(message, type = 'info') {
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    
+    let icon = 'info-circle';
+    switch(type) {
+        case 'success': icon = 'check-circle'; break;
+        case 'error': icon = 'exclamation-circle'; break;
+        case 'warning': icon = 'exclamation-triangle'; break;
+        default: icon = 'info-circle';
+    }
+    
+    toast.innerHTML = `
+        <i class="fas fa-${icon}"></i>
+        <span>${message}</span>
+    `;
+    
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+    }, 5000);
+}
+
+// Initialize chart
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize alerts trend chart if we have data
+    {% if trend_labels and trend_data %}
+    const ctx = document.getElementById('alertsTrendChart').getContext('2d');
+    const trendChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: {{ trend_labels|safe }},
+            datasets: [{
+                label: 'Alert Count',
+                data: {{ trend_data|safe }},
+                borderColor: '#764ba2',
+                backgroundColor: 'rgba(118, 75, 162, 0.1)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    mode: 'index',
+                    intersect: false
+                }
+            },
+            scales: {
+                x: {
+                    grid: {
+                        display: false
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+    {% endif %}
+});
+</script>
+{% endblock %}

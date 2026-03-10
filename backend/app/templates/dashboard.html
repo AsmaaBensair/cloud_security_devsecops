@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - AutoGuardian{% endblock %}
+
+{% block content %}
+
+<!-- ✅ CSRF TOKEN OBLIGATOIRE -->
+<meta name="csrf-token" content="{{ csrf_token() }}">
+
+<div class="dashboard">
+    <div class="container">
+
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+            <div class="header-left">
+                <h1><i class="fas fa-tachometer-alt"></i> Dashboard</h1>
+                <p class="welcome">
+                    Welcome back, <strong>{{ current_user.username }}</strong>!
+                </p>
+            </div>
+            <div class="header-right">
+                <button class="btn-action" id="refresh-dashboard-btn">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+        </div>
+
+        <!-- Cloud Accounts -->
+        {% if cloud_accounts %}
+            {% for account in cloud_accounts %}
+            <div class="cloud-account-card">
+
+                <!-- Cloud Header -->
+                <div class="cloud-header">
+                    <h3 class="cloud-title {{ account.cloud_type }}">
+                        {{ account.cloud_type|upper }} - {{ account.name }}
+                    </h3>
+                    <span class="status-badge {{ 'active' if account.is_active else 'inactive' }}">
+                        {{ 'ACTIVE' if account.is_active else 'INACTIVE' }}
+                    </span>
+                </div>
+
+                <!-- Cloud Stats -->
+                <div class="cloud-stats">
+                    <div class="stat-item">
+                        <div class="stat-value">
+                            {{ account.resources|length if account.resources else 0 }}
+                        </div>
+                        <div class="stat-label">Resources</div>
+                    </div>
+
+                    <div class="stat-item">
+                        <div class="stat-value">0</div>
+                        <div class="stat-label">Alerts</div>
+                    </div>
+
+                    <div class="stat-item">
+                        <div class="stat-value">
+                            {{ account.last_scan.strftime('%H:%M') if account.last_scan else 'Never' }}
+                        </div>
+                        <div class="stat-label">Last Scan</div>
+                    </div>
+                </div>
+
+                <!-- Cloud Actions -->
+                <div class="cloud-actions">
+                    <button
+                        class="btn-scan scan-account-btn"
+                        data-account-id="{{ account.id }}">
+                        🚀 SCAN {{ account.cloud_type|upper }}
+                    </button>
+
+                    <a href="{{ url_for('cloud.account_details', account_id=account.id) }}"
+                       class="btn-details">
+                        📋 Details
+                    </a>
+                </div>
+
+                <!-- ================= CLOUD RESOURCES ================= -->
+                {% if account.resources %}
+                <table class="resources-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Type</th>
+                            <th>Vulnerabilities</th>
+                            <th>Last Checked</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for resource in account.resources %}
+                        <tr>
+                            <td>{{ resource.name }}</td>
+                            <td>{{ resource.type }}</td>
+
+                            <!-- 🔴🟢 Flèches pour vulnérabilités -->
+                            <td class="text-center">
+                                {% if resource.vulnerabilities_count > 0 %}
+                                    <span class="text-red-500 font-bold" 
+                                          title="Critical: {{ resource.critical }}, High: {{ resource.high }}">
+                                        &#x2193; {{ resource.vulnerabilities_count }}
+                                    </span>
+                                {% else %}
+                                    <span class="text-green-500 font-bold">&#x2191; Clean</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ resource.last_scan.strftime('%H:%M') if resource.last_scan else 'Never' }}
+                            </td>
+
+                            <td>
+                                <a href="{{ url_for('cloud.resource_details', resource_id=resource.id) }}" 
+                                   class="btn-details">📋 Details</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                    <p class="no-resources">No resources found for this account.</p>
+                {% endif %}
+
+            </div> <!-- end cloud-account-card -->
+            {% endfor %}
+        {% else %}
+            <div class="no-accounts">
+                <h3>No Cloud Accounts Configured</h3>
+                <a href="{{ url_for('cloud.setup_cloud') }}" class="btn-setup">
+                    Setup Cloud Account
+                </a>
+            </div>
+        {% endif %}
+
+    </div> <!-- end container -->
+</div> <!-- end dashboard -->
+
+<!-- ================= SCRIPT ================= -->
+<script>
+(() => {
+    const csrfToken = document
+        .querySelector('meta[name="csrf-token"]')
+        ?.getAttribute('content');
+
+    if (!csrfToken) {
+        alert("CSRF token missing – scan disabled");
+        return;
+    }
+
+    document.querySelectorAll('.scan-account-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const accountId = btn.dataset.accountId;
+            btn.disabled = true;
+
+            try {
+                const res = await fetch(`/cloud/api/accounts/${accountId}/scan`, {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': csrfToken }
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) {
+                    throw new Error(data.error || 'Scan failed');
+                }
+
+                alert(`Scan completed\nResources found: ${data.resources_found}`);
+                window.location.href = '/cloud/resources';
+
+            } catch (err) {
+                console.error(err);
+                alert(err.message);
+                btn.disabled = false;
+            }
+        });
+    });
+
+    document.getElementById('refresh-dashboard-btn')
+        ?.addEventListener('click', () => location.reload());
+})();
+</script>
+
+{% endblock %}
